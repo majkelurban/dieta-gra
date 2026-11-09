@@ -19,3 +19,20 @@
 
 ## Do ustalenia
 - Kiedy start (Linux obok Windowsa), hosting (Tailscale vs VPS), czy ktoś poza Majkelem ma używać.
+
+## Dwa pomysły (głosówka Majkla, 9.11.2026)
+
+### A. Marketplace przepisów dla twórców (fit-influencerzy)
+- Twórcy sprzedają dziś e-booki/PDF-y z jadłospisami, niewygodne w użyciu; własnej apki nie mają.
+- Panel sterowania dla twórcy: dodawanie przepisów, jadłospisów.
+- Użytkownik korzysta z apki i ma jadłospisy danego twórcy.
+- Premium: komponowanie własnych dni z przepisów różnych twórców, autoplaner (lubi / nie lubi, oceny posiłków -> układanie dni).
+
+### B. Apka do grywalizacji, odchudzania i celów
+- Tak jak obecna spejs-app (XP, streak, bossy, kroki, wyjścia, plan, zakupy).
+- Otwarty problem: skąd brać przepisy? Użytkownicy sami wgrywają PDF-y/własne? Inny sposób?
+
+### Uwagi Spejsa (do dyskusji, niesprawdzone)
+- A i B się łączą: B jest klientem, A jest źródłem treści. A rozwiązuje problem przepisów z B.
+- Ryzyka A: prawa autorskie, umowy z twórcami, płatności/podział przychodu, zimny start (bez twórców brak użytkowników).
+- Ryzyko B z wgrywaniem PDF-ów: parsowanie niespójnych PDF-ów (pokazała to praca przy przepisach dietetyczki), prawa autorskie przy udostępnianiu.
