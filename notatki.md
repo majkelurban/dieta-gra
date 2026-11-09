@@ -39,3 +39,7 @@
 
 ## Cel (9.11.2026)
 - Na razie dla siebie, ale z zamiarem zarabiania (własny produkt). Architektura od razu pod wielu userów i twórców (User, user_id, autor przepisu, role).
+
+## Zakres produktu vs moduły prywatne (9.11.2026)
+- Wyjścia z domu (drabinka, odczucia) i leki/suplementy to funkcje specyficzne dla Majkla. W produkcie dla innych ich nie ma; fokus: jedzenie, plan, zakupy, trening, postępy, grywalizacja.
+- Architektura: moduły włączane per user (feature flags), żeby Majkel miał swoje, a reszta nie. Dane z tych modułów nie wchodzą do gita ani do produktu.
