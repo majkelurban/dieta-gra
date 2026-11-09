@@ -47,3 +47,10 @@
 ## Suplementy w produkcie (9.11.2026)
 - Funkcja nazywa się "suplementy": użytkownik sam wpisuje nazwy i odznacza przyjęcie. Apka niczego nie podpowiada, nie ocenia, nie radzi dawek ani interakcji.
 - Jeśli ktoś wpisze tam lek, to jego decyzja. W regulaminie: apka to checklista, nie porada medyczna.
+
+## Decyzje schematu (9.11.2026, v2)
+- ID: uuid (UUIDv7). user_settings -> user_goals. Makra produktu w osobnych polach.
+- Warianty przepisu pod cel kcal (1600/1800/2000/2400): każdy wariant ma własne gramy (variant_ingredients); auto = przeliczony, manual = ręcznie dopracowany przez twórcę; scale_mode linear|fixed.
+- Kroki przepisu jako rekordy (recipe_steps), z czasem i flagą aktywny.
+- Listy zakupów jako byty (shopping_lists/items/item_sources, product_packages), pozycje ręczne.
+- Grywalizacja w tabelach (levels, quest/boss definitions, challenges twórców), plan_features dla premium.
