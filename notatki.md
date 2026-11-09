@@ -36,3 +36,6 @@
 - A i B się łączą: B jest klientem, A jest źródłem treści. A rozwiązuje problem przepisów z B.
 - Ryzyka A: prawa autorskie, umowy z twórcami, płatności/podział przychodu, zimny start (bez twórców brak użytkowników).
 - Ryzyko B z wgrywaniem PDF-ów: parsowanie niespójnych PDF-ów (pokazała to praca przy przepisach dietetyczki), prawa autorskie przy udostępnianiu.
+
+## Cel (9.11.2026)
+- Na razie dla siebie, ale z zamiarem zarabiania (własny produkt). Architektura od razu pod wielu userów i twórców (User, user_id, autor przepisu, role).
