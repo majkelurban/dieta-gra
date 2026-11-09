@@ -43,3 +43,7 @@
 ## Zakres produktu vs moduły prywatne (9.11.2026)
 - Wyjścia z domu (drabinka, odczucia) to funkcja specyficzna dla Majkla, w produkcie dla innych jej nie ma. Suplementy/leki ZOSTAJĄ jako funkcja produktu (odznaczanie i pilnowanie przyjmowania; korekta Majkla). Fokus: jedzenie, plan, zakupy, trening, suplementy, postępy, grywalizacja.
 - Architektura: moduły włączane per user (feature flags), żeby Majkel miał swoje, a reszta nie. Dane z tych modułów nie wchodzą do gita ani do produktu.
+
+## Suplementy w produkcie (9.11.2026)
+- Funkcja nazywa się "suplementy": użytkownik sam wpisuje nazwy i odznacza przyjęcie. Apka niczego nie podpowiada, nie ocenia, nie radzi dawek ani interakcji.
+- Jeśli ktoś wpisze tam lek, to jego decyzja. W regulaminie: apka to checklista, nie porada medyczna.
