@@ -4,7 +4,7 @@ RSpec.describe UserGoal do
   let!(:user) { create_user }
   subject(:goal) { user.user_goal }
 
-  it "is created with defaults together with the user" do
+  it "has the default values" do
     expect(goal).to have_attributes(calorie_goal: 2000, protein_goal_g: 130, steps_goal: 7000,
                                     fat_goal_g: nil, carbs_goal_g: nil, weight_goal_kg: nil)
   end

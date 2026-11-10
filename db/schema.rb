@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_10_202420) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_10_204242) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -41,6 +41,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_202420) do
     t.check_constraint "weight_goal_kg IS NULL OR weight_goal_kg > 0::numeric AND weight_goal_kg < 1000::numeric", name: "user_goals_weight_goal_kg_check"
   end
 
+  create_table "user_modules", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "name", null: false
+    t.boolean "enabled", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "name"], name: "index_user_modules_on_user_id_and_name", unique: true
+    t.index ["user_id"], name: "index_user_modules_on_user_id"
+  end
+
   create_table "users", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
     t.citext "email_address", null: false
     t.string "password_digest", null: false
@@ -55,4 +65,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_202420) do
 
   add_foreign_key "sessions", "users"
   add_foreign_key "user_goals", "users", on_delete: :cascade
+  add_foreign_key "user_modules", "users", on_delete: :cascade
 end
