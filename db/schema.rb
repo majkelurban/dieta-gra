@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_10_210239) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_10_214214) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -22,6 +22,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_210239) do
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_product_categories_on_name", unique: true
     t.check_constraint "\"position\" >= 0 AND \"position\" <= 32767", name: "product_categories_position_check"
+  end
+
+  create_table "product_packages", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "product_id", null: false
+    t.string "name", null: false
+    t.decimal "grams", precision: 9, scale: 2, null: false
+    t.integer "pieces"
+    t.string "store"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["product_id", "name"], name: "index_product_packages_on_product_id_and_name", unique: true
+    t.check_constraint "btrim(name::text) <> ''::text", name: "product_packages_name_check"
+    t.check_constraint "grams > 0::numeric AND grams <= 100000::numeric", name: "product_packages_grams_check"
+    t.check_constraint "pieces IS NULL OR pieces >= 1 AND pieces <= 10000", name: "product_packages_pieces_check"
   end
 
   create_table "products", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -99,6 +113,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_210239) do
     t.check_constraint "role::text = ANY (ARRAY['user'::character varying, 'creator'::character varying, 'admin'::character varying]::text[])", name: "users_role_check"
   end
 
+  add_foreign_key "product_packages", "products", on_delete: :cascade
   add_foreign_key "products", "product_categories", column: "category_id"
   add_foreign_key "products", "users", column: "owner_user_id", on_delete: :cascade
   add_foreign_key "sessions", "users"
