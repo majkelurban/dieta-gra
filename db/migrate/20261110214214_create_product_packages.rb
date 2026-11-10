@@ -2,7 +2,7 @@ class CreateProductPackages < ActiveRecord::Migration[8.1]
   def change
     create_table :product_packages, id: :uuid, default: -> { "uuidv7()" } do |t|
       t.references :product, null: false, type: :uuid, index: false, foreign_key: { on_delete: :cascade }
-      t.string :name, null: false
+      t.column :name, :citext, null: false
       t.decimal :grams, precision: 9, scale: 2, null: false
       t.integer :pieces
       t.string :store

@@ -26,7 +26,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_214214) do
 
   create_table "product_packages", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
     t.uuid "product_id", null: false
-    t.string "name", null: false
+    t.citext "name", null: false
     t.decimal "grams", precision: 9, scale: 2, null: false
     t.integer "pieces"
     t.string "store"
