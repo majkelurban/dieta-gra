@@ -5,6 +5,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_one :user_goal, dependent: :destroy, inverse_of: :user
   has_many :user_modules, dependent: :destroy, inverse_of: :user
+  has_many :products, foreign_key: :owner_user_id, dependent: :destroy, inverse_of: :owner_user
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :display_name, with: ->(n) { n.strip }
