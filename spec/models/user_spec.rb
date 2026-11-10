@@ -57,4 +57,17 @@ RSpec.describe User do
       expect(user).not_to be_user
     end
   end
+
+  describe "goals" do
+    it "creates default goals on creation" do
+      user.save!
+      expect(user.user_goal).to be_persisted
+    end
+
+    it "does not save the user when goals cannot be created" do
+      allow_any_instance_of(UserGoal).to receive(:valid?).and_return(false)
+      expect { user.save! }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(described_class.where(email_address: "a@example.com")).to be_empty
+    end
+  end
 end
