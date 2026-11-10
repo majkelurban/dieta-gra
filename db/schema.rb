@@ -33,7 +33,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_202420) do
     t.decimal "weight_goal_kg", precision: 5, scale: 1
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.check_constraint "calorie_goal > 0 AND protein_goal_g >= 0 AND steps_goal >= 0 AND (fat_goal_g IS NULL OR fat_goal_g >= 0) AND (carbs_goal_g IS NULL OR carbs_goal_g >= 0) AND (weight_goal_kg IS NULL OR weight_goal_kg > 0::numeric)", name: "user_goals_positive_check"
+    t.check_constraint "calorie_goal >= 1 AND calorie_goal <= 20000", name: "user_goals_calorie_goal_check"
+    t.check_constraint "carbs_goal_g IS NULL OR carbs_goal_g >= 0 AND carbs_goal_g <= 2000", name: "user_goals_carbs_goal_g_check"
+    t.check_constraint "fat_goal_g IS NULL OR fat_goal_g >= 0 AND fat_goal_g <= 1000", name: "user_goals_fat_goal_g_check"
+    t.check_constraint "protein_goal_g >= 0 AND protein_goal_g <= 1000", name: "user_goals_protein_goal_g_check"
+    t.check_constraint "steps_goal >= 0 AND steps_goal <= 200000", name: "user_goals_steps_goal_check"
+    t.check_constraint "weight_goal_kg IS NULL OR weight_goal_kg > 0::numeric AND weight_goal_kg < 1000::numeric", name: "user_goals_weight_goal_kg_check"
   end
 
   create_table "users", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
