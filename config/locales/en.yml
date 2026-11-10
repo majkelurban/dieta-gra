@@ -29,3 +29,15 @@
 
 en:
   hello: "Hello world"
+
+  activerecord:
+    errors:
+      models:
+        product:
+          attributes:
+            base:
+              not_allowed: "You are not allowed to create this kind of product"
+              macros_exceed_100_g: "Protein, fat and carbs cannot add up to more than 100 g per 100 g"
+            quality:
+              not_allowed: "Only an admin can mark a product as usda"
+

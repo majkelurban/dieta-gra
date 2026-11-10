@@ -10,10 +10,47 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_10_204242) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_10_210239) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "product_categories", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.citext "name", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_product_categories_on_name", unique: true
+    t.check_constraint "\"position\" >= 0 AND \"position\" <= 32767", name: "product_categories_position_check"
+  end
+
+  create_table "products", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "owner_user_id"
+    t.uuid "category_id", null: false
+    t.citext "name", null: false
+    t.decimal "kcal_100g", precision: 7, scale: 2, null: false
+    t.decimal "protein_100g", precision: 6, scale: 2, null: false
+    t.decimal "fat_100g", precision: 6, scale: 2, null: false
+    t.decimal "carbs_100g", precision: 6, scale: 2, null: false
+    t.decimal "fiber_100g", precision: 6, scale: 2
+    t.decimal "density_g_ml", precision: 6, scale: 3
+    t.decimal "grams_per_piece", precision: 8, scale: 2
+    t.string "source"
+    t.string "quality", default: "estimate", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_products_on_category_id"
+    t.index ["name"], name: "index_products_on_global_name", unique: true, where: "(owner_user_id IS NULL)"
+    t.index ["owner_user_id", "name"], name: "index_products_on_owner_and_name", unique: true, where: "(owner_user_id IS NOT NULL)"
+    t.check_constraint "carbs_100g >= 0::numeric AND carbs_100g <= 100::numeric", name: "products_carbs_100g_check"
+    t.check_constraint "density_g_ml IS NULL OR density_g_ml > 0::numeric AND density_g_ml <= 20::numeric", name: "products_density_g_ml_check"
+    t.check_constraint "fat_100g >= 0::numeric AND fat_100g <= 100::numeric", name: "products_fat_100g_check"
+    t.check_constraint "fiber_100g IS NULL OR fiber_100g >= 0::numeric AND fiber_100g <= 100::numeric", name: "products_fiber_100g_check"
+    t.check_constraint "grams_per_piece IS NULL OR grams_per_piece > 0::numeric AND grams_per_piece <= 10000::numeric", name: "products_grams_per_piece_check"
+    t.check_constraint "kcal_100g >= 0::numeric AND kcal_100g <= 1000::numeric", name: "products_kcal_100g_check"
+    t.check_constraint "protein_100g >= 0::numeric AND protein_100g <= 100::numeric", name: "products_protein_100g_check"
+    t.check_constraint "quality::text = ANY (ARRAY['usda'::character varying, 'estimate'::character varying]::text[])", name: "products_quality_check"
+  end
 
   create_table "sessions", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
@@ -62,6 +99,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_204242) do
     t.check_constraint "role::text = ANY (ARRAY['user'::character varying, 'creator'::character varying, 'admin'::character varying]::text[])", name: "users_role_check"
   end
 
+  add_foreign_key "products", "product_categories", column: "category_id"
+  add_foreign_key "products", "users", column: "owner_user_id", on_delete: :cascade
   add_foreign_key "sessions", "users"
   add_foreign_key "user_goals", "users", on_delete: :cascade
   add_foreign_key "user_modules", "users", on_delete: :cascade
