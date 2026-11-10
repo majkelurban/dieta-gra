@@ -5,6 +5,8 @@ class Product < ApplicationRecord
   belongs_to :owner_user, class_name: "User", optional: true, inverse_of: :products
   belongs_to :category, class_name: "ProductCategory", inverse_of: :products
 
+  has_many :packages, class_name: "ProductPackage", dependent: :destroy, inverse_of: :product
+
   normalizes :name, with: ->(n) { n.squish }
 
   validates :name, presence: true, uniqueness: { case_sensitive: false, scope: :owner_user_id }

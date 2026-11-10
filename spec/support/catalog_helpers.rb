@@ -1,6 +1,10 @@
 module CatalogHelpers
   def create_category(name: "Dairy")
-    ProductCategory.create!(name:)
+    ProductCategory.find_or_create_by!(name:)
+  end
+
+  def create_product(owner: nil, category: create_category, **overrides)
+    Product.create!(product_attributes(**overrides).merge(category:, owner_user: owner))
   end
 
   def product_attributes(**overrides)

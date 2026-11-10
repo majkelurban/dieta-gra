@@ -40,4 +40,7 @@ en:
               macros_exceed_100_g: "Protein, fat and carbs cannot add up to more than 100 g per 100 g"
             quality:
               not_allowed: "Only an admin can mark a product as usda"
-
+        product_package:
+          attributes:
+            base:
+              not_allowed: "You are not allowed to change packages of this product"
