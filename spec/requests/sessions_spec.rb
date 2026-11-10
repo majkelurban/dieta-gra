@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Sessions" do
-  let!(:user) { User.create!(email_address: "a@example.com", password: "secret123") }
+  let!(:user) { create_user }
 
   it "logs in with valid credentials" do
     post session_path, params: { email_address: "a@example.com", password: "secret123" }
