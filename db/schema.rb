@@ -21,6 +21,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_210239) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_product_categories_on_name", unique: true
+    t.check_constraint "\"position\" >= 0 AND \"position\" <= 32767", name: "product_categories_position_check"
   end
 
   create_table "products", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -38,10 +39,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_210239) do
     t.string "quality", default: "estimate", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index "lower((name)::text)", name: "index_products_on_global_name", unique: true, where: "(owner_user_id IS NULL)"
-    t.index "owner_user_id, lower((name)::text)", name: "index_products_on_owner_and_name", unique: true, where: "(owner_user_id IS NOT NULL)"
     t.index ["category_id"], name: "index_products_on_category_id"
-    t.index ["owner_user_id"], name: "index_products_on_owner_user_id"
+    t.index ["name"], name: "index_products_on_global_name", unique: true, where: "(owner_user_id IS NULL)"
+    t.index ["owner_user_id", "name"], name: "index_products_on_owner_and_name", unique: true, where: "(owner_user_id IS NOT NULL)"
     t.check_constraint "carbs_100g >= 0::numeric AND carbs_100g <= 100::numeric", name: "products_carbs_100g_check"
     t.check_constraint "density_g_ml IS NULL OR density_g_ml > 0::numeric AND density_g_ml <= 20::numeric", name: "products_density_g_ml_check"
     t.check_constraint "fat_100g >= 0::numeric AND fat_100g <= 100::numeric", name: "products_fat_100g_check"

@@ -1,7 +1,7 @@
 class CreateProducts < ActiveRecord::Migration[8.1]
   def change
     create_table :products, id: :uuid, default: -> { "uuidv7()" } do |t|
-      t.references :owner_user, null: true, type: :uuid, foreign_key: { to_table: :users, on_delete: :cascade }
+      t.references :owner_user, null: true, type: :uuid, index: false, foreign_key: { to_table: :users, on_delete: :cascade }
       t.references :category, null: false, type: :uuid, foreign_key: { to_table: :product_categories }
       t.column :name, :citext, null: false
       t.decimal :kcal_100g, precision: 7, scale: 2, null: false
@@ -17,10 +17,11 @@ class CreateProducts < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :products, "lower(name)", unique: true, where: "owner_user_id IS NULL",
-                                         name: "index_products_on_global_name"
-    add_index :products, "owner_user_id, lower(name)", unique: true, where: "owner_user_id IS NOT NULL",
-                                                       name: "index_products_on_owner_and_name"
+    # name is citext, so these indexes are already case-insensitive and serve plain `name = ...` lookups.
+    # The per-owner index also covers lookups by owner_user_id alone (FK cascade, "my products").
+    add_index :products, :name, unique: true, where: "owner_user_id IS NULL", name: "index_products_on_global_name"
+    add_index :products, %i[owner_user_id name], unique: true, where: "owner_user_id IS NOT NULL",
+                                                 name: "index_products_on_owner_and_name"
 
     add_check_constraint :products, "kcal_100g BETWEEN 0 AND 1000", name: "products_kcal_100g_check"
     add_check_constraint :products, "protein_100g BETWEEN 0 AND 100", name: "products_protein_100g_check"

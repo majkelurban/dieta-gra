@@ -7,5 +7,6 @@ class CreateProductCategories < ActiveRecord::Migration[8.1]
       t.timestamps
     end
     add_index :product_categories, :name, unique: true
+    add_check_constraint :product_categories, "position BETWEEN 0 AND 32767", name: "product_categories_position_check"
   end
 end

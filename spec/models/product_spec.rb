@@ -89,6 +89,20 @@ RSpec.describe Product do
       end
     end
 
+    it "rejects macros adding up to more than 100 g" do
+      product = build_product(protein_100g: 50, fat_100g: 40, carbs_100g: 20)
+      expect(product).not_to be_valid
+      expect(product.errors.full_messages.to_sentence).not_to include("Translation missing")
+    end
+
+    it "accepts macros adding up to exactly 100 g" do
+      expect(build_product(protein_100g: 50, fat_100g: 30, carbs_100g: 20)).to be_valid
+    end
+
+    it "squishes the name" do
+      expect(build_product(name: "  Cottage   cheese ").name).to eq("Cottage cheese")
+    end
+
     it "accepts zero nutrients (water, salt)" do
       expect(build_product(kcal_100g: 0, protein_100g: 0, fat_100g: 0, carbs_100g: 0)).to be_valid
     end
@@ -104,6 +118,12 @@ RSpec.describe Product do
         expect { product.save!(validate: false) }
           .to raise_error(ActiveRecord::CheckViolation, /products_#{attr}_check/)
       end
+    end
+  end
+
+  describe ".visible_to" do
+    it "raises for a missing user instead of silently leaking" do
+      expect { described_class.visible_to(nil) }.to raise_error(NoMethodError)
     end
   end
 

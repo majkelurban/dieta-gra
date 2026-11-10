@@ -38,11 +38,57 @@ RSpec.describe Products::Create do
     expect(result.product.errors[:kcal_100g]).to be_present
   end
 
-  it "fails for a duplicate name without raising, even when validation misses it (race)" do
+  it "fails for a duplicate private name" do
     call
-    allow_any_instance_of(Product).to receive(:valid?).and_return(true)
     result = call
     expect(result).not_to be_success
     expect(result.product.errors[:name]).to be_present
+  end
+
+  it "fails for a duplicate global name" do
+    call(as: admin, global: true)
+    result = call(as: admin, global: true)
+    expect(result).not_to be_success
+    expect(result.product.errors[:name]).to be_present
+  end
+
+  it "returns a failed result instead of raising when the unique index is hit after validation (race)" do
+    call
+    allow(Product).to receive(:new).and_wrap_original do |original, *args|
+      original.call(*args).tap { |product| allow(product).to receive(:save).and_raise(ActiveRecord::RecordNotUnique) }
+    end
+    result = call
+    expect(result).not_to be_success
+    expect(result.product.errors[:name]).to be_present
+  end
+
+  it "fails when the category was deleted in the meantime" do
+    allow(Product).to receive(:new).and_wrap_original do |original, *args|
+      original.call(*args).tap { |product| allow(product).to receive(:save).and_raise(ActiveRecord::InvalidForeignKey) }
+    end
+    result = call
+    expect(result).not_to be_success
+    expect(result.product.errors[:category]).to be_present
+  end
+
+  it "fails without a category" do
+    result = described_class.call(user:, category: nil, **product_attributes)
+    expect(result).not_to be_success
+    expect(result.product.errors[:category]).to be_present
+  end
+
+  it "lets only an admin set the usda quality" do
+    expect(call(quality: "usda")).not_to be_success
+    expect(call(as: admin, quality: "usda")).to be_success
+  end
+
+  it "stores the source and defaults to estimate quality" do
+    product = call(source: "label").product
+    expect(product).to have_attributes(source: "label", quality: "estimate")
+  end
+
+  it "gives a readable message when refusing a global product" do
+    result = call(global: true)
+    expect(result.product.errors.full_messages.to_sentence).not_to include("Translation missing")
   end
 end
