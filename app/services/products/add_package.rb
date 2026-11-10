@@ -3,8 +3,13 @@ module Products
   # Allowed for the owner of a private product, or for an admin on any product.
   # Only package attributes are accepted (symbol keys); unknown keys are ignored.
   #
-  # Returns a Result with `package` and `success?`. Validation failures, a duplicate
-  # name (even under a race) and a product deleted in the meantime give a failed Result.
+  # The package is built detached (by product_id), so a refused or invalid package
+  # never shows up in `product.packages` in memory.
+  #
+  # Returns a Result with `package` and `success?`. Refusals (including a missing user),
+  # a missing product, validation failures, a duplicate name (even under a race) and a
+  # product deleted in the meantime give a failed Result. The save uses a savepoint, so
+  # the service is safe to call inside a larger transaction.
   class AddPackage
     ATTRIBUTES = %i[name grams pieces store].freeze
 
@@ -21,10 +26,13 @@ module Products
     end
 
     def call
-      package = @product.packages.build(@attributes)
+      return failure(ProductPackage.new(@attributes), :product, :blank) if @product.nil?
+
+      package = ProductPackage.new(@attributes.merge(product_id: @product.id))
       return failure(package, :base, :not_allowed) unless allowed?
 
-      Result.new(package:, success: package.save)
+      saved = ActiveRecord::Base.transaction(requires_new: true) { package.save }
+      Result.new(package:, success: saved)
     rescue ActiveRecord::RecordNotUnique
       failure(package, :name, :taken)
     rescue ActiveRecord::InvalidForeignKey
@@ -34,7 +42,7 @@ module Products
     private
 
     def allowed?
-      @user.admin? || @product.owner_user_id == @user.id
+      @user.present? && (@user.admin? || @product.owner_user_id == @user.id)
     end
 
     def failure(package, attribute, error)

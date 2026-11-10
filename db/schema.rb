@@ -33,9 +33,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_214214) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["product_id", "name"], name: "index_product_packages_on_product_id_and_name", unique: true
-    t.check_constraint "btrim(name::text) <> ''::text", name: "product_packages_name_check"
+    t.check_constraint "btrim(name::text) <> ''::text AND char_length(name::text) <= 255", name: "product_packages_name_check"
     t.check_constraint "grams > 0::numeric AND grams <= 100000::numeric", name: "product_packages_grams_check"
     t.check_constraint "pieces IS NULL OR pieces >= 1 AND pieces <= 10000", name: "product_packages_pieces_check"
+    t.check_constraint "store IS NULL OR char_length(store::text) <= 255", name: "product_packages_store_check"
   end
 
   create_table "products", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|

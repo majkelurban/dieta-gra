@@ -22,7 +22,18 @@ RSpec.describe ProductPackage do
   end
 
   it "requires a product" do
-    expect(described_class.new(name: "X", grams: 10)).not_to be_valid
+    package = described_class.new(name: "X", grams: 10)
+    expect(package).not_to be_valid
+    expect(package.errors[:product]).to be_present
+  end
+
+  it "limits name and store to 255 characters in the model and the database" do
+    expect(build_package(name: "a" * 256)).not_to be_valid
+    expect(build_package(store: "a" * 256)).not_to be_valid
+    expect { build_package(name: "a" * 256).save!(validate: false) }
+      .to raise_error(ActiveRecord::CheckViolation, /product_packages_name_check/)
+    expect { build_package(store: "a" * 256).save!(validate: false) }
+      .to raise_error(ActiveRecord::CheckViolation, /product_packages_store_check/)
   end
 
   it "requires a name" do

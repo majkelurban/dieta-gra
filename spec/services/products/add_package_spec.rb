@@ -23,7 +23,31 @@ RSpec.describe Products::AddPackage do
     result = nil
     expect { result = call(product: global) }.not_to change(ProductPackage, :count)
     expect(result).not_to be_success
-    expect(result.package.errors.full_messages.to_sentence).not_to include("Translation missing")
+    expect(result.package.errors[:base]).to eq([ "You are not allowed to change packages of this product" ])
+  end
+
+  it "does not leave a refused or invalid package in the product's in-memory packages" do
+    call(product: global)
+    call(product: mine, grams: -1)
+    expect(global.packages.to_a).to be_empty
+    expect(mine.packages.to_a).to be_empty
+  end
+
+  it "refuses a missing user and a missing product without raising" do
+    expect(call(as: nil)).not_to be_success
+    result = described_class.call(user:, product: nil, name: "X", grams: 1)
+    expect(result).not_to be_success
+    expect(result.package.errors[:product]).to eq([ "can't be blank" ])
+  end
+
+  it "works inside an outer transaction after a failed duplicate" do
+    call
+    ActiveRecord::Base.transaction do
+      allow(ProductPackage).to receive(:new).and_wrap_original do |original, *args|
+        original.call(*args).tap { |package| allow(package).to receive(:save).and_raise(ActiveRecord::RecordNotUnique) }
+      end
+      expect(call).not_to be_success
+    end
   end
 
   it "refuses a user on someone else's private product" do
@@ -50,16 +74,16 @@ RSpec.describe Products::AddPackage do
 
   it "returns a failed result instead of raising when the unique index is hit after validation (race)" do
     call
-    allow(mine.packages).to receive(:build).and_wrap_original do |original, *args|
+    allow(ProductPackage).to receive(:new).and_wrap_original do |original, *args|
       original.call(*args).tap { |package| allow(package).to receive(:save).and_raise(ActiveRecord::RecordNotUnique) }
     end
     result = call
     expect(result).not_to be_success
-    expect(result.package.errors[:name]).to be_present
+    expect(result.package.errors[:name]).to eq([ "has already been taken" ])
   end
 
   it "fails when the product was deleted in the meantime" do
-    allow(mine.packages).to receive(:build).and_wrap_original do |original, *args|
+    allow(ProductPackage).to receive(:new).and_wrap_original do |original, *args|
       original.call(*args).tap { |package| allow(package).to receive(:save).and_raise(ActiveRecord::InvalidForeignKey) }
     end
     result = call
