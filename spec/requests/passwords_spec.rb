@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Passwords" do
   include ActiveJob::TestHelper
 
-  let!(:user) { User.create!(email_address: "a@example.com", password: "secret123") }
+  let!(:user) { create_user }
 
   it "sends reset email for existing user" do
     expect { post passwords_path, params: { email_address: "a@example.com" } }
