@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe UserModule do
-  let(:user) { create_user }
+  let!(:user) { create_user }
 
   it "uses UUIDv7 ids" do
     expect(user.user_modules.first.id).to match(/\A\h{8}-\h{4}-7\h{3}-[89ab]\h{3}-\h{12}\z/)
@@ -24,8 +24,11 @@ RSpec.describe UserModule do
     expect(described_class.new(name: "training")).not_to be_valid
   end
 
+  it "is destroyed with the user" do
+    expect { user.destroy }.to change(described_class, :count).by(-UserModule::NAMES.size)
+  end
+
   it "is removed by the database cascade when the user is deleted" do
-    user
     expect { User.where(id: user.id).delete_all }.to change(described_class, :count).by(-UserModule::NAMES.size)
   end
 
@@ -35,6 +38,7 @@ RSpec.describe UserModule do
       expect(user.module_enabled?(:supplements)).to be(true)
       expect(user.module_enabled?(:training)).to be(false)
       expect(user.module_enabled?(:bogus)).to be(false)
+      expect(user.module_enabled?("supplements")).to be(true)
     end
   end
 end

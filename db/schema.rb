@@ -48,7 +48,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_204242) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id", "name"], name: "index_user_modules_on_user_id_and_name", unique: true
-    t.index ["user_id"], name: "index_user_modules_on_user_id"
   end
 
   create_table "users", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|

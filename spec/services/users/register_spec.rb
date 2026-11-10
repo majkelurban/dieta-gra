@@ -20,9 +20,17 @@ RSpec.describe Users::Register do
         .to match_array(UserModule::NAMES.map { |name| [ name, true ] })
     end
 
-    it "passes extra attributes to the user" do
-      user = described_class.call(**params, role: "creator", time_zone: "Europe/London").user
-      expect(user).to have_attributes(role: "creator", time_zone: "Europe/London")
+    it "accepts a time zone" do
+      user = described_class.call(**params, time_zone: "Europe/London").user
+      expect(user.time_zone).to eq("Europe/London")
+    end
+
+    it "always creates a plain user" do
+      expect(result.user.role).to eq("user")
+    end
+
+    it "does not accept a role from the caller" do
+      expect { described_class.call(**params, role: "admin") }.to raise_error(ArgumentError)
     end
   end
 
@@ -43,11 +51,33 @@ RSpec.describe Users::Register do
     end
   end
 
+  context "when two signups race on the same email" do
+    it "returns a failed result instead of raising" do
+      allow_any_instance_of(User).to receive(:valid?).and_return(true)
+      described_class.call(**params)
+      result = nil
+      expect { result = described_class.call(**params) }.not_to change(User, :count)
+      expect(result).not_to be_success
+      expect(result.user.errors[:email_address]).to be_present
+    end
+  end
+
   context "when a later step fails" do
-    it "rolls back the user" do
-      allow_any_instance_of(UserGoal).to receive(:valid?).and_return(false)
+    it "rolls back the user when goals fail" do
+      allow_any_instance_of(User).to receive(:create_user_goal!).and_raise(ActiveRecord::RecordInvalid.new(UserGoal.new))
       result = nil
       expect { result = described_class.call(**params) }.not_to change { [ User.count, UserGoal.count ] }
+      expect(result).not_to be_success
+      expect(result.user.errors).to be_present
+    end
+
+    it "rolls back the user and goals when a module fails" do
+      allow(UserModule).to receive(:create!).and_call_original
+      allow_any_instance_of(ActiveRecord::Associations::CollectionProxy)
+        .to receive(:create!).and_raise(ActiveRecord::RecordInvalid.new(UserModule.new))
+      result = nil
+      expect { result = described_class.call(**params) }
+        .not_to change { [ User.count, UserGoal.count, UserModule.count ] }
       expect(result).not_to be_success
     end
   end
