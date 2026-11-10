@@ -20,6 +20,9 @@ class User < ApplicationRecord
     define_method(:"#{name}?") { role == name }
   end
 
+  # Creators and admins may publish recipes and mark them as dietitian-made.
+  def can_publish_recipes? = creator? || admin?
+
   def module_enabled?(name)
     user_modules.exists?(name: name.to_s, enabled: true)
   end

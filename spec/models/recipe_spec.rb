@@ -96,14 +96,35 @@ RSpec.describe Recipe do
 
   describe ".visible_to" do
     it "returns public recipes and the user's own, never somebody else's private ones" do
-      creator = create_user(email_address: "c@example.com")
-      creator.update!(role: "creator")
+      creator = create_user(email_address: "c@example.com", role: "creator")
       pub = create_recipe(author: creator, name: "Public", visibility: "public")
       create_recipe(author: creator, name: "Hidden")
       mine = create_recipe(author: author, name: "Mine")
 
       expect(described_class.visible_to(author)).to contain_exactly(pub, mine)
       expect(described_class.public_recipes).to contain_exactly(pub)
+    end
+  end
+
+  describe ".visible_to (extra cases)" do
+    let!(:creator) { create_user(email_address: "c@example.com", role: "creator") }
+    let!(:public_one) { create_recipe(author: creator, name: "Public", visibility: "public") }
+    let!(:hidden) { create_recipe(author: creator, name: "Hidden") }
+    let!(:mine) { create_recipe(author: author, name: "Mine") }
+
+    it "returns only public recipes for a guest (nil user)" do
+      expect(described_class.visible_to(nil)).to contain_exactly(public_one)
+    end
+
+    it "keeps the boundary when combined with other scopes and joins" do
+      expect(described_class.where(meal_type: "breakfast").visible_to(author)).to contain_exactly(public_one, mine)
+      expect(described_class.joins(:author).visible_to(author)).to contain_exactly(public_one, mine)
+      expect(described_class.visible_to(author)).not_to include(hidden)
+    end
+
+    it "shows a creator's private recipe only to that creator, not even to an admin" do
+      admin = create_user(email_address: "admin@example.com", role: "admin")
+      expect(described_class.visible_to(admin)).to contain_exactly(public_one)
     end
   end
 

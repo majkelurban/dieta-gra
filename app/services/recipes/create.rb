@@ -4,6 +4,9 @@ module Recipes
   # an admin. Only recipe attributes are accepted (symbol keys), so the author cannot be
   # set through params; unknown keys are ignored.
   #
+  # The role is checked when publishing, not afterwards: if an author later loses the creator
+  # role, recipes already published stay public; they just cannot create new public ones.
+  #
   # Returns a Result with `recipe` and `success?`. A missing user, refusals, validation
   # failures, a duplicate name (even under a race) and an author deleted in the meantime
   # give a failed Result. The save uses a savepoint, so the service is safe inside a
@@ -23,25 +26,21 @@ module Recipes
     end
 
     def call
-      return failure(Recipe.new(@attributes), :author, :blank) if @user.nil?
+      return failure(Recipe.new(@attributes), :author, :required) if @user.nil?
 
       recipe = Recipe.new(@attributes.merge(author_id: @user.id))
-      return failure(recipe, :visibility, :not_allowed) if recipe.visibility == "public" && !trusted?
-      return failure(recipe, :quality, :not_allowed) if recipe.quality == "dietitian" && !trusted?
+      return failure(recipe, :visibility, :not_allowed) if recipe.visibility == "public" && !@user.can_publish_recipes?
+      return failure(recipe, :quality, :not_allowed) if recipe.quality == "dietitian" && !@user.can_publish_recipes?
 
       saved = ActiveRecord::Base.transaction(requires_new: true) { recipe.save }
       Result.new(recipe:, success: saved)
     rescue ActiveRecord::RecordNotUnique
       failure(recipe, :name, :taken)
     rescue ActiveRecord::InvalidForeignKey
-      failure(recipe, :author, :blank)
+      failure(recipe, :author, :required)
     end
 
     private
-
-    def trusted?
-      @user.creator? || @user.admin?
-    end
 
     def failure(recipe, attribute, error)
       recipe.errors.add(attribute, error)

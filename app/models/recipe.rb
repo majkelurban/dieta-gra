@@ -20,5 +20,6 @@ class Recipe < ApplicationRecord
 
   scope :public_recipes, -> { where(visibility: "public") }
   # Public recipes plus the user's own (private ones are never visible to anybody else).
-  scope :visible_to, ->(user) { public_recipes.or(where(author_id: user.id)) }
+  # Without a user (guest) only public recipes. Controllers must apply this scope last and never OR onto it.
+  scope :visible_to, ->(user) { user ? public_recipes.or(where(author_id: user.id)) : public_recipes }
 end
