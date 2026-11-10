@@ -3,6 +3,7 @@ class User < ApplicationRecord
 
   has_secure_password
   has_many :sessions, dependent: :destroy
+  has_one :user_goal, dependent: :destroy
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :display_name, with: ->(n) { n.strip }
@@ -11,6 +12,8 @@ class User < ApplicationRecord
   validates :display_name, presence: true
   validates :role, inclusion: { in: ROLES }
   validates :time_zone, inclusion: { in: ActiveSupport::TimeZone.all.map { |z| z.tzinfo.name }.uniq }
+
+  after_create :create_user_goal!
 
   ROLES.each do |name|
     define_method(:"#{name}?") { role == name }

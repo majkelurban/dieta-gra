@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_10_201341) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_10_202420) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -22,6 +22,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_201341) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
+  create_table "user_goals", primary_key: "user_id", id: :uuid, default: nil, force: :cascade do |t|
+    t.integer "calorie_goal", default: 2000, null: false
+    t.integer "protein_goal_g", default: 130, null: false
+    t.integer "fat_goal_g"
+    t.integer "carbs_goal_g"
+    t.integer "steps_goal", default: 7000, null: false
+    t.decimal "weight_goal_kg", precision: 5, scale: 1
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.check_constraint "calorie_goal > 0 AND protein_goal_g >= 0 AND steps_goal >= 0 AND (fat_goal_g IS NULL OR fat_goal_g >= 0) AND (carbs_goal_g IS NULL OR carbs_goal_g >= 0) AND (weight_goal_kg IS NULL OR weight_goal_kg > 0::numeric)", name: "user_goals_positive_check"
   end
 
   create_table "users", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -37,4 +49,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_201341) do
   end
 
   add_foreign_key "sessions", "users"
+  add_foreign_key "user_goals", "users", on_delete: :cascade
 end
