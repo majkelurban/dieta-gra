@@ -69,24 +69,58 @@ RSpec.describe "Pantry" do
       expect(PantryItem.count).to eq(0)
     end
 
-    it "uses the product's current unit (flag set later does not break old rows)" do
+    it "keeps the row's own unit when the product's flag changes later, in both directions" do
       call
       chicken.update!(grams_per_piece: 100, counted_in_pieces: true)
-      r = described_class.call(user:, product: chicken, pieces: 2)
-      expect(r).not_to be_success
-      expect(PantryItem.first).to have_attributes(unit: "g", quantity: 500)
+      expect(described_class.call(user:, product: chicken, pieces: 2)).not_to be_success
+      r = described_class.call(user:, product: chicken, grams: 100)
+      expect(r).to be_success
+      expect(PantryItem.first).to have_attributes(unit: "g", quantity: 600)
+      described_class.call(user:, product: egg, pieces: 4)
+      egg.update_columns(counted_in_pieces: false)
+      expect(described_class.call(user:, product: egg, pieces: 1).item.quantity).to eq(5)
+      expect(described_class.call(user:, product: egg, grams: 10)).not_to be_success
     end
 
-    it "survives two first adds racing on the unique index" do
+    it "refuses a total above the cap with a clear message and leaves the row alone" do
+      call(grams: 999_999)
+      r = call(grams: 2)
+      expect(r.item.errors[:base]).to eq([ "The total quantity would be too large" ])
+      expect(call(grams: 1)).to be_success
+      expect(PantryItem.first.quantity).to eq(1_000_000)
+    end
+
+    it "retries when two first adds race on the unique index" do
+      # The other request already created the row, but our first read does not see it and our save
+      # goes straight to the unique index (validations skipped, as they would pass in a real race).
+      PantryItem.insert!({ user_id: user.id, product_id: chicken.id, unit: "g", quantity: 100 })
+      blind = true
       allow(PantryItem).to receive(:lock).and_wrap_original do |m, *args|
-        scope = m.call(*args)
-        PantryItem.insert!({ user_id: user.id, product_id: chicken.id, unit: "g", quantity: 100 }) if PantryItem.count.zero?
-        scope
+        blind ? (blind = false; PantryItem.none) : m.call(*args)
       end
+      allow_any_instance_of(PantryItem).to receive(:save).and_wrap_original { |m, *_| m.call(validate: false) }
       r = call
       expect(r).to be_success
       expect(PantryItem.count).to eq(1)
       expect(PantryItem.first.quantity).to eq(600)
+    end
+
+    it "gives up with a message when the race repeats" do
+      allow_any_instance_of(PantryItem).to receive(:save).and_raise(ActiveRecord::RecordNotUnique)
+      r = call
+      expect(r).not_to be_success
+      expect(r.item.errors[:product]).to eq([ "is already in the pantry" ])
+    end
+
+    it "gives readable messages for a bad expiry and a missing user or product" do
+      expect(call(expires_on: "nope").item.errors[:expires_on]).to eq([ "is not a valid date" ])
+      expect(described_class.call(user: nil, product: chicken, grams: 1).item.errors[:user]).to be_present
+    end
+
+    it "handles a product deleted between the lookup and the save" do
+      allow_any_instance_of(PantryItem).to receive(:save).and_raise(ActiveRecord::InvalidForeignKey)
+      r = call
+      expect(r.item.errors[:base]).to eq([ "This item no longer exists" ])
     end
   end
 
@@ -105,6 +139,28 @@ RSpec.describe "Pantry" do
       expect(item.reload).to have_attributes(expires_on: Date.new(2026, 12, 24), note: "a")
       described_class.call(user:, item:, grams: 100, note: "b")
       expect(item.reload.note).to eq("b")
+    end
+
+    it "keeps the expiry when none is given, clears it on request, and takes blank as unchanged" do
+      described_class.call(user:, item:, grams: 100, expires_on: "2026-12-24")
+      described_class.call(user:, item:, grams: 90)
+      described_class.call(user:, item:, grams: 90, expires_on: "")
+      expect(item.reload.expires_on).to eq(Date.new(2026, 12, 24))
+      described_class.call(user:, item:, grams: 90, clear_expiry: true)
+      expect(item.reload.expires_on).to be_nil
+    end
+
+    it "rounds and respects the cap boundary" do
+      expect(described_class.call(user:, item:, grams: 1_000_000)).to be_success
+      expect(described_class.call(user:, item:, grams: 1_000_000.004)).to be_success
+      expect(described_class.call(user:, item:, grams: 1_000_000.01)).not_to be_success
+    end
+
+    it "still works on a row whose product was flagged as pieces later" do
+      chicken.update!(grams_per_piece: 100, counted_in_pieces: true)
+      expect(described_class.call(user:, item:, grams: 300, note: "x")).to be_success
+      expect(described_class.call(user:, item:, pieces: 3)).not_to be_success
+      expect(item.reload).to have_attributes(unit: "g", quantity: 300, note: "x")
     end
 
     it "refuses the wrong unit, negative amounts, another user's row and missing input" do

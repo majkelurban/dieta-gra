@@ -73,12 +73,16 @@ en:
           attributes:
             unit:
               wrong_for_product: "does not match how this product is counted"
+            expires_on:
+              invalid: "is not a valid date"
+            product:
+              taken: "is already in the pantry"
             base:
               not_visible: "This item is not available to you"
               not_found: "This pantry item does not exist"
               wrong_unit: "This product is counted in another unit"
-              invalid_quantity: "Quantity must be a number above zero (zero is allowed when setting)"
-              too_much: "Quantity is too large"
+              invalid_quantity: "Quantity must be a number above zero (a stock-take may set zero)"
+              too_much: "The total quantity would be too large"
               no_longer_exists: "This item no longer exists"
         meal_plan_entry:
           attributes:

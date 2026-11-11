@@ -19,6 +19,18 @@ RSpec.describe PantryItem do
     expect(build_item(unit: "kg")).not_to be_valid
   end
 
+  it "checks the unit against the product only on create" do
+    item = build_item.tap(&:save!)
+    chicken.update!(grams_per_piece: 100, counted_in_pieces: true)
+    item.note = "still editable"
+    expect(item.save).to be(true)
+  end
+
+  it "is removed through user.pantry_items" do
+    build_item.save!
+    expect { user.pantry_items.destroy_all }.to change(described_class, :count).by(-1)
+  end
+
   it "validates quantity and note, and squishes the note" do
     expect(build_item(quantity: -1)).not_to be_valid
     expect(build_item(quantity: 0)).to be_valid

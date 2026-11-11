@@ -8,13 +8,14 @@ module Pantry
       Result.new(item:, success: false)
     end
 
-    # Reads the amount given as `grams:` or `pieces:` for the product's unit.
+    # Reads the amount given as `grams:` or `pieces:` for a row unit ("g" or "piece").
     # Returns [quantity, nil] or [nil, error]. Only one of the two may be given, and it has to
-    # match how the product is counted. `allow_zero` is for setting a quantity.
-    def quantity_for(product, grams:, pieces:, allow_zero: false)
+    # match the unit. `allow_zero` is for setting a quantity. Numbers only (a controller has to
+    # convert params).
+    def quantity_for(unit, grams:, pieces:, allow_zero: false)
       return [ nil, :invalid_quantity ] if grams.nil? == pieces.nil?
 
-      return [ nil, :wrong_unit ] if product.counted_in_pieces ? !grams.nil? : !pieces.nil?
+      return [ nil, :wrong_unit ] if unit == "piece" ? !grams.nil? : !pieces.nil?
 
       value = grams.nil? ? pieces : grams
       return [ nil, :invalid_quantity ] unless value.is_a?(Integer) || value.is_a?(Float) || value.is_a?(BigDecimal)
@@ -25,6 +26,13 @@ module Pantry
       return [ nil, :too_much ] if quantity > PantryItem::MAX_QUANTITY
 
       [ quantity, nil ]
+    end
+
+    # nil or blank means "leave as is"; otherwise a Date or ISO 8601 string, or :invalid.
+    def parse_expiry(value)
+      return nil if value.nil? || (value.is_a?(String) && value.strip.empty?)
+
+      FoodLog::Entries.parse_date(value) || :invalid
     end
 
     # Runs the block with the user's pantry row locked (re-read by id AND owner inside the lock, so a
