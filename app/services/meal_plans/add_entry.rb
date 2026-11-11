@@ -8,6 +8,8 @@ module MealPlans
   # the new entry is for today or later; the caller asks the user what to do with them). Failures: missing user or recipe, invisible or deleted
   # recipe, bad date, validation errors.
   class AddEntry
+    MAX_OVERDUE = 50
+
     def self.call(...) = new(...).call
 
     def initialize(user:, recipe:, planned_on:, meal_type: nil, source: "manual", target_kcal: nil)
@@ -48,16 +50,14 @@ module MealPlans
 
     private
 
-    MAX_OVERDUE = 50
-
     # Earlier entries the user never marked as eaten. Asked about whenever a meal is planned for
     # today or later, so the pantry is not left reserving food that was (or was not) eaten. Nothing
-    # is changed here: the user decides per entry (MarkEaten, RemoveEntry or Pantry::Release).
+    # is changed here (oldest first, so a long backlog is worked through from the start): the user decides per entry (MarkEaten, RemoveEntry or Pantry::Release).
     def overdue_entries(entry)
       today = FoodLog::Entries.today_for(@user)
       return [] if entry.planned_on < today
 
-      MealPlanEntry.uneaten.where(user_id: @user.id).where(planned_on: ...today).ordered.limit(MAX_OVERDUE).to_a
+      MealPlanEntry.uneaten.where(user_id: @user.id).where(planned_on: ...today).ordered.includes(:recipe).limit(MAX_OVERDUE).to_a
     end
 
     def lock_slot(date, meal_type)

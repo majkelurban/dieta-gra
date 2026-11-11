@@ -40,6 +40,8 @@ module MealPlans
       ActiveRecord::Base.transaction(requires_new: true) do
         # Pantry rows first (same order as Allocate and MarkEaten). The new target changes what the
         # meals need, so their reservations are dropped; Pantry::Allocate makes new ones.
+        # Reservations are dropped for every matched entry, even when the target stays the same
+        # (simple and safe: the next Allocate rebuilds them).
         Pantry::Support.lock_items(@user).pluck(:id)
         ids = scope.order(:id).lock.pluck(:id)
         PantryAllocation.where(meal_plan_entry_id: ids).delete_all

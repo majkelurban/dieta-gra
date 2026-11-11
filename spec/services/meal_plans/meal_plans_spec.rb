@@ -292,6 +292,8 @@ RSpec.describe "MealPlans" do
 end
 
 RSpec.describe "Meal plans and the pantry" do
+  include ActiveSupport::Testing::TimeHelpers
+
   let!(:user) { create_user }
   let!(:chicken) { create_product(name: "Chicken") }
   let!(:recipe) { create_recipe(author: user, name: "Chicken").tap { |r| add_ingredient(recipe: r, product: chicken, grams: 200) } }
@@ -331,14 +333,49 @@ RSpec.describe "Meal plans and the pantry" do
   it "drops the reservations of adjusted entries only" do
     inside = planned
     outside = planned(planned_on: today + 3)
-    eaten_later = planned(planned_on: today + 1, meal_type: "dinner")
+    next_day_dinner = planned(planned_on: today + 1, meal_type: "dinner")
     allocate
     res = MealPlans::Adjust.call(user:, from: today, to: today + 1, target_kcal: 300)
     expect(res.count).to eq(2)
     expect(reserved_for(inside)).to eq(0)
-    expect(reserved_for(eaten_later)).to eq(0)
+    expect(reserved_for(next_day_dinner)).to eq(0)
     expect(reserved_for(outside)).to eq(1)
     expect(inside.reload.target_kcal).to eq(300)
+  end
+
+  it "keeps reservations when replacing with the same recipe, and refuses eaten entries" do
+    e = planned
+    allocate
+    MealPlans::ReplaceEntry.call(user:, entry: e, recipe:)
+    expect(reserved_for(e)).to eq(1)
+    MealPlans::MarkEaten.call(user:, entry: e)
+    expect(MealPlans::ReplaceEntry.call(user:, entry: e, recipe: other_recipe)).not_to be_success
+    expect(MealPlans::RemoveEntry.call(user:, entry: e)).not_to be_success
+  end
+
+  it "adjusts only the given meal type and only the user's own entries" do
+    lunch = planned
+    dinner = planned(meal_type: "dinner")
+    other = create_user(email_address: "o@example.com")
+    theirs = create_plan_entry(user: other, recipe: create_recipe(author: other, name: "Theirs"))
+    Pantry::AddItem.call(user: other, product: chicken, grams: 1000)
+    Pantry::Allocate.call(user: other, from: today, to: today)
+    allocate
+    expect(MealPlans::Adjust.call(user:, from: today, to: today, target_kcal: 300, meal_type: "lunch").count).to eq(1)
+    expect(reserved_for(lunch)).to eq(0)
+    expect(reserved_for(dinner)).to eq(1)
+    expect(theirs.reload.target_kcal).to be_nil
+  end
+
+  it "uses the user's time zone for what is overdue" do
+    user.update!(time_zone: "Pacific/Auckland")
+    travel_to Time.utc(2026, 11, 11, 23, 30) do
+      local_today = Time.use_zone("Pacific/Auckland") { Time.zone.today }
+      yesterday = planned(planned_on: local_today - 1)
+      planned(planned_on: local_today)
+      res = MealPlans::AddEntry.call(user:, recipe:, planned_on: local_today + 1)
+      expect(res.overdue).to eq([ yesterday ])
+    end
   end
 
   it "leaves the reservations alone when adjusting is refused" do
@@ -379,7 +416,7 @@ RSpec.describe "Meal plans and the pantry" do
     end
 
     it "caps the list" do
-      60.times { |i| planned(planned_on: today - 1 - i / 4, meal_type: Recipe::MEAL_TYPES[i % 4], position: i) }
+      60.times { |i| planned(planned_on: today - 1 - i / Recipe::MEAL_TYPES.size, meal_type: Recipe::MEAL_TYPES[i % Recipe::MEAL_TYPES.size], position: i) }
       expect(MealPlans::AddEntry.call(user:, recipe:, planned_on: today).overdue.size).to eq(50)
     end
   end
