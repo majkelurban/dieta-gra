@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_155937) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_164505) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -188,7 +188,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_155937) do
     t.integer "prep_minutes"
     t.text "source_text"
     t.string "source"
-    t.string "quality", default: "estimate", null: false
     t.text "notes"
     t.string "visibility", default: "private", null: false
     t.datetime "created_at", null: false
@@ -199,7 +198,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_155937) do
     t.check_constraint "meal_type::text = ANY (ARRAY['breakfast'::character varying, 'lunch'::character varying, 'dinner'::character varying, 'snack'::character varying]::text[])", name: "recipes_meal_type_check"
     t.check_constraint "notes IS NULL OR char_length(notes) <= 20000", name: "recipes_notes_check"
     t.check_constraint "prep_minutes IS NULL OR prep_minutes >= 0 AND prep_minutes <= 10000", name: "recipes_prep_minutes_check"
-    t.check_constraint "quality::text = ANY (ARRAY['dietitian'::character varying, 'estimate'::character varying]::text[])", name: "recipes_quality_check"
     t.check_constraint "source IS NULL OR char_length(source::text) <= 255", name: "recipes_source_check"
     t.check_constraint "source_text IS NULL OR char_length(source_text) <= 50000", name: "recipes_source_text_check"
     t.check_constraint "visibility::text = ANY (ARRAY['private'::character varying, 'public'::character varying]::text[])", name: "recipes_visibility_check"

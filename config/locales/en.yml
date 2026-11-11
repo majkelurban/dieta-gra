@@ -59,8 +59,6 @@ en:
           attributes:
             visibility:
               not_allowed: "Only creators and admins can publish recipes"
-            quality:
-              not_allowed: "Only creators and admins can mark a recipe as dietitian"
         recipe_ingredient:
           attributes:
             base:

@@ -17,7 +17,7 @@ RSpec.describe Recipes::Create do
   it "creates a private recipe authored by the user" do
     result = call(batch_servings: 2, prep_minutes: 10, notes: "Soak overnight")
     expect(result).to be_success
-    expect(result.recipe).to have_attributes(author: user, visibility: "private", quality: "estimate", batch_servings: 2)
+    expect(result.recipe).to have_attributes(author: user, visibility: "private", batch_servings: 2)
   end
 
   describe "publishing and the dietitian mark" do
@@ -26,35 +26,18 @@ RSpec.describe Recipes::Create do
       expect(call(as: admin, visibility: "public")).to be_success
     end
 
-    it "lets a creator set public and dietitian together" do
-      expect(call(as: creator, visibility: "public", quality: "dietitian")).to be_success
-    end
-
     it "refuses a public recipe from a regular user and saves nothing" do
       result = nil
       expect { result = call(visibility: "public") }.not_to change(Recipe, :count)
       expect(result.recipe.errors[:visibility]).to eq([ "Only creators and admins can publish recipes" ])
     end
 
-    it "refuses the dietitian quality from a regular user" do
-      result = call(quality: "dietitian")
-      expect(result).not_to be_success
-      expect(result.recipe.errors[:quality]).to eq([ "Only creators and admins can mark a recipe as dietitian" ])
-      expect(call(as: creator, quality: "dietitian")).to be_success
-    end
-
-    it "reports only the visibility error when both guards trip" do
-      result = call(visibility: "public", quality: "dietitian")
-      expect(result.recipe.errors.attribute_names).to eq([ :visibility ])
-    end
-
     it "applies the guard to symbol values too" do
       expect(call(visibility: :public)).not_to be_success
-      expect(call(quality: :dietitian)).not_to be_success
     end
 
     it "rejects bogus and nil values from a regular user through validation" do
-      %i[visibility quality].each do |attr|
+      %i[visibility].each do |attr|
         [ "bogus", nil ].each do |value|
           result = nil
           expect { result = call(attr => value) }.not_to change(Recipe, :count)
