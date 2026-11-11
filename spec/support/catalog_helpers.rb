@@ -25,3 +25,15 @@ module CatalogHelpers
 end
 
 RSpec.configure { |c| c.include CatalogHelpers }
+
+module VariantHelpers
+  def variant_attributes(**overrides)
+    { brand: "Piatnica", name: "High protein", kcal_100g: 60, protein_100g: 10, fat_100g: 0.2, carbs_100g: 4 }.merge(overrides)
+  end
+
+  def create_variant(product:, owner: nil, **overrides)
+    ProductVariant.create!(variant_attributes(**overrides).merge(product:, owner_user: owner))
+  end
+end
+
+RSpec.configure { |c| c.include VariantHelpers }
