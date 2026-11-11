@@ -165,7 +165,7 @@ RSpec.describe "Pantry allocation" do
       expect(PantryAllocation.where(meal_plan_entry: e).count).to eq(0)
       # an old row left behind (e.g. from before this rule) is not counted either
       PantryAllocation.insert!({ pantry_item_id: c.id, meal_plan_entry_id: e.id, quantity: 200 })
-      expect(c.reload.free_quantity).to eq(500)
+      expect(c.reload.free_quantity).to eq(300) # 500 minus the 200 g eaten
       later = entry(day: today + 1)
       expect(allocate.shortages).to be_empty
       expect(later.pantry_allocations.where(pantry_item: c).sum(:quantity)).to eq(200)

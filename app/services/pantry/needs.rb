@@ -1,0 +1,32 @@
+module Pantry
+  # What a planned meal needs from the pantry. Shared by Allocate (reserving) and Consume (eating).
+  module Needs
+    module_function
+
+    # [[product, grams], ...] for ONE portion, or [nil, reason]. Uses Recipes::Scale when the entry
+    # has a target kcal, otherwise the recipe's stored grams.
+    def for_entry(entry)
+      recipe = entry.recipe
+      if entry.target_kcal
+        scaled = Recipes::Scale.call(recipe:, target_kcal: entry.target_kcal)
+        return [ nil, scaled.error ] unless scaled.success?
+
+        [ scaled.lines.map { |line| [ line.ingredient.product, line.grams ] }, nil ]
+      else
+        ingredients = recipe.ingredients.to_a
+        return [ nil, :no_ingredients ] if ingredients.empty?
+
+        [ ingredients.map { |ing| [ ing.product, ing.grams ] }, nil ]
+      end
+    end
+
+    # The need in the unit of the pantry row; pieces are rounded UP to whole pieces. nil when a
+    # pieces row has no piece weight to convert with.
+    def in_unit(item, grams)
+      return grams.ceil(2) unless item.pieces?
+
+      weight = item.product.grams_per_piece
+      weight && (grams / weight).ceil.to_d
+    end
+  end
+end
