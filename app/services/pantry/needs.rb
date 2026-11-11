@@ -3,21 +3,26 @@ module Pantry
   module Needs
     module_function
 
-    # [[product, grams], ...] for ONE portion, or [nil, reason]. Uses Recipes::Scale when the entry
-    # has a target kcal, otherwise the recipe's stored grams.
+    # [[product, grams], ...] for ONE portion (grams summed per product, so rounding to pieces
+    # happens once per product), or [nil, reason]. Uses Recipes::Scale when the entry has a target
+    # kcal, otherwise the recipe's stored grams.
     def for_entry(entry)
       recipe = entry.recipe
       if entry.target_kcal
         scaled = Recipes::Scale.call(recipe:, target_kcal: entry.target_kcal)
         return [ nil, scaled.error ] unless scaled.success?
 
-        [ scaled.lines.map { |line| [ line.ingredient.product, line.grams ] }, nil ]
+        [ merge(scaled.lines.map { |line| [ line.ingredient.product, line.grams ] }), nil ]
       else
         ingredients = recipe.ingredients.to_a
         return [ nil, :no_ingredients ] if ingredients.empty?
 
-        [ ingredients.map { |ing| [ ing.product, ing.grams ] }, nil ]
+        [ merge(ingredients.map { |ing| [ ing.product, ing.grams ] }), nil ]
       end
+    end
+
+    def merge(pairs)
+      pairs.group_by { |product, _| product.id }.values.map { |group| [ group.first[0], group.sum { |_, grams| grams } ] }
     end
 
     # The need in the unit of the pantry row; pieces are rounded UP to whole pieces. nil when a

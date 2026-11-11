@@ -18,8 +18,8 @@ module Pantry
   # Over-reservation: if a pantry row is lowered (SetQuantity) below what is reserved, nothing is
   # trimmed automatically; the next Allocate over the affected dates recalculates it, and the
   # earliest meals keep the stock. A meal can get only some of its ingredients (earliest-first;
-  # `shortages` lists the rest). Pieces are rounded up per meal. A variant of a product uses the
-  # pantry row of its base product (the pantry has no variants yet).
+  # `shortages` lists the rest). Pieces are rounded up per meal. The pantry has no variants yet,
+  # so only a product's own pantry row is used.
   class Allocate
     Shortage = Data.define(:entry, :product, :missing, :unit, :reason)
     Skipped = Data.define(:entry, :reason)

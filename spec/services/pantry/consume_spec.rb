@@ -92,3 +92,41 @@ RSpec.describe Pantry::Consume do
     expect(described_class.call(user: nil, entry: nil).error).to eq(:user_required)
   end
 end
+
+RSpec.describe Pantry::Consume, "edge cases" do
+  let!(:user) { create_user }
+  let!(:egg) { create_product(name: "Egg", grams_per_piece: 60, counted_in_pieces: true) }
+  let!(:chicken) { create_product(name: "Chicken") }
+
+  it "rounds pieces once per product, not per ingredient line" do
+    # Two lines of 72 g of the same product are 144 g = 3 pieces, not 2 + 2.
+    recipe = create_recipe(author: user, name: "Double egg")
+    Pantry::AddItem.call(user:, product: egg, pieces: 10)
+    needs, = Pantry::Needs.for_entry(create_plan_entry(user:, recipe: create_recipe(author: user, name: "E").tap { |r| add_ingredient(recipe: r, product: egg, grams: 72) }))
+    expect(needs.size).to eq(1)
+    expect(Pantry::Needs.merge([ [ egg, 72 ], [ egg, 72 ] ])).to eq([ [ egg, 144 ] ])
+    item = PantryItem.find_by(user:, product: egg)
+    expect(Pantry::Needs.in_unit(item, 144)).to eq(3)
+    expect(recipe).to be_persisted
+  end
+
+  it "keeps the log entry and the pantry when eating is refused, and reports an empty row" do
+    c = Pantry::AddItem.call(user:, product: chicken, grams: 50).item
+    Pantry::SetQuantity.call(user:, item: c, grams: 0)
+    recipe = create_recipe(author: user, name: "Chicken").tap { |r| add_ingredient(recipe: r, product: chicken, grams: 100) }
+    res = MealPlans::MarkEaten.call(user:, entry: create_plan_entry(user:, recipe:))
+    expect(res.shortfalls.map(&:missing)).to eq([ 100 ])
+    expect(c.reload.quantity).to eq(0)
+    failed = MealPlans::MarkEaten.call(user:, entry: create_plan_entry(user:, recipe:, planned_on: user_today(user) + 1))
+    expect(failed).not_to be_success
+    expect(failed.shortfalls).to eq([])
+  end
+
+  it "works standalone (own transaction and lock)" do
+    Pantry::AddItem.call(user:, product: chicken, grams: 500)
+    recipe = create_recipe(author: user, name: "C").tap { |r| add_ingredient(recipe: r, product: chicken, grams: 100) }
+    res = described_class.call(user:, entry: create_plan_entry(user:, recipe:))
+    expect(res.shortfalls).to be_empty
+    expect(PantryItem.first.quantity).to eq(400)
+  end
+end

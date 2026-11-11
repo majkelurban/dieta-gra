@@ -5,7 +5,7 @@ module MealPlans
   # locked, so double clicks and races cannot log the meal twice; if the link cannot be saved,
   # the log entry is rolled back too. Once eaten, its pantry reservations are dropped and
   # the pantry is reduced by what the meal used (Pantry::Consume); `shortfalls` lists what the
-  # pantry did not cover. Eating never depends on the pantry.
+  # pantry did not cover. Eating does not need the pantry to cover the meal.
   #
   # Returns a MealPlans::Result with `entry` and `food_log_entry`. Failures: unknown entry, already
   # eaten, and anything LogRecipe refuses (future day, invisible recipe,
@@ -24,14 +24,14 @@ module MealPlans
       # Pantry rows first, then the entry: the same order as Pantry::Allocate, so they cannot deadlock.
       ActiveRecord::Base.transaction(requires_new: true) do
         Pantry::Support.lock_items(@user).pluck(:id)
-        mark(@user, @entry)
+        mark
       end
     end
 
     private
 
-    def mark(user, entry)
-      Support.with_locked_entry(user, entry) do |found|
+    def mark
+      Support.with_locked_entry(@user, @entry) do |found|
         next Support.failure(found, :base, :already_eaten) if found.eaten?
 
         log = FoodLog::LogRecipe.call(user: @user, recipe: found.recipe, target_kcal: found.target_kcal,
@@ -46,7 +46,7 @@ module MealPlans
 
         # The meal is eaten: its reservations are over and the pantry gives up what was used.
         PantryAllocation.where(meal_plan_entry_id: found.id).delete_all
-        consumed = Pantry::Consume.call(user:, entry: found)
+        consumed = Pantry::Consume.call(user: @user, entry: found)
         Result.new(entry: found, food_log_entry: log.entry, shortfalls: consumed.shortfalls, success: true)
       end
     end
