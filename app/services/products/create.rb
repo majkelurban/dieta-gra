@@ -8,7 +8,7 @@ module Products
   # category deleted in the meantime give a failed Result with errors on `product`.
   class Create
     ATTRIBUTES = %i[name kcal_100g protein_100g fat_100g carbs_100g fiber_100g
-                    density_g_ml grams_per_piece source quality].freeze
+                    density_g_ml grams_per_piece counted_in_pieces source quality].freeze
 
     Result = Data.define(:product, :success) do
       def success? = success

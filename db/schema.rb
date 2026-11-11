@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_165533) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_180412) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -144,9 +144,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_165533) do
     t.string "quality", default: "estimate", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "counted_in_pieces", default: false, null: false
     t.index ["category_id"], name: "index_products_on_category_id"
     t.index ["name"], name: "index_products_on_global_name", unique: true, where: "(owner_user_id IS NULL)"
     t.index ["owner_user_id", "name"], name: "index_products_on_owner_and_name", unique: true, where: "(owner_user_id IS NOT NULL)"
+    t.check_constraint "NOT counted_in_pieces OR grams_per_piece IS NOT NULL", name: "products_counted_in_pieces_check"
     t.check_constraint "carbs_100g >= 0::numeric AND carbs_100g <= 100::numeric", name: "products_carbs_100g_check"
     t.check_constraint "density_g_ml IS NULL OR density_g_ml > 0::numeric AND density_g_ml <= 20::numeric", name: "products_density_g_ml_check"
     t.check_constraint "fat_100g >= 0::numeric AND fat_100g <= 100::numeric", name: "products_fat_100g_check"

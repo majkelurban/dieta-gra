@@ -35,6 +35,8 @@ en:
       models:
         product:
           attributes:
+            counted_in_pieces:
+              needs_grams_per_piece: "needs the average weight of one piece"
             base:
               variant_invalid: "The variant is invalid"
               not_allowed: "You are not allowed to create this kind of product"
