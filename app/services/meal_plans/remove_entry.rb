@@ -1,5 +1,6 @@
 module MealPlans
   # Removes a not yet eaten plan entry owned by `user`. Eaten entries stay (they link to history).
+  # Its pantry reservations go with it (database cascade).
   class RemoveEntry
     def self.call(...) = new(...).call
 
