@@ -19,6 +19,7 @@ class Product < ApplicationRecord
   validates :grams_per_piece, numericality: { greater_than: 0, less_than_or_equal_to: 10_000 }, allow_nil: true
   validates :quality, inclusion: { in: QUALITIES }
   validate :macros_fit_in_100_g
+  validate :pieces_need_grams_per_piece
 
   scope :global, -> { where(owner_user_id: nil) }
   scope :visible_to, ->(user) { where(owner_user_id: [ nil, user.id ]) }
@@ -28,6 +29,11 @@ class Product < ApplicationRecord
   private
 
   # Per 100 g, protein + fat + carbs cannot exceed 100 g (0.5 g tolerance for rounding of source data).
+  # Counting in pieces needs the average weight of one piece to convert recipe amounts.
+  def pieces_need_grams_per_piece
+    errors.add(:counted_in_pieces, :needs_grams_per_piece) if counted_in_pieces && grams_per_piece.nil?
+  end
+
   def macros_fit_in_100_g
     return if [ protein_100g, fat_100g, carbs_100g ].any?(&:nil?)
 

@@ -67,6 +67,18 @@ RSpec.describe Product do
       expect(build_product(fiber_100g: nil, density_g_ml: nil, grams_per_piece: nil, source: nil)).to be_valid
     end
 
+    it "is not counted in pieces by default" do
+      expect(build_product.counted_in_pieces).to be(false)
+    end
+
+    it "needs grams_per_piece to be counted in pieces" do
+      product = build_product(counted_in_pieces: true, grams_per_piece: nil)
+      expect(product).not_to be_valid
+      expect(product.errors[:counted_in_pieces]).to eq([ "needs the average weight of one piece" ])
+      expect(build_product(counted_in_pieces: true, grams_per_piece: 60)).to be_valid
+      expect(build_product(counted_in_pieces: false, grams_per_piece: nil)).to be_valid
+    end
+
     it "rejects an unknown quality" do
       expect(build_product(quality: "guess")).not_to be_valid
     end
@@ -118,6 +130,19 @@ RSpec.describe Product do
         expect { product.save!(validate: false) }
           .to raise_error(ActiveRecord::CheckViolation, /products_#{attr}_check/)
       end
+    end
+  end
+
+  describe "counted_in_pieces constraint" do
+    it "is enforced by the database too" do
+      expect { build_product(counted_in_pieces: true, grams_per_piece: nil).save!(validate: false) }
+        .to raise_error(ActiveRecord::CheckViolation, /products_counted_in_pieces_check/)
+    end
+
+    it "cannot be bypassed by clearing grams_per_piece later" do
+      product = build_product(counted_in_pieces: true, grams_per_piece: 60).tap(&:save!)
+      expect(product.update(grams_per_piece: nil)).to be(false)
+      expect { product.update_column(:grams_per_piece, nil) }.to raise_error(ActiveRecord::CheckViolation)
     end
   end
 

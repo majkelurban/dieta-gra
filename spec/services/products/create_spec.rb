@@ -87,6 +87,14 @@ RSpec.describe Products::Create do
     expect(product).to have_attributes(source: "label", quality: "estimate")
   end
 
+  it "accepts counted_in_pieces together with grams_per_piece and refuses it without" do
+    egg = call(name: "Egg", counted_in_pieces: true, grams_per_piece: 60).product
+    expect(egg).to be_persisted.and have_attributes(counted_in_pieces: true, grams_per_piece: 60)
+    result = call(name: "Egg 2", counted_in_pieces: true, grams_per_piece: nil)
+    expect(result).not_to be_success
+    expect(result.product.errors[:counted_in_pieces]).to be_present
+  end
+
   it "gives a readable message when refusing a global product" do
     result = call(global: true)
     expect(result.product.errors.full_messages.to_sentence).not_to include("Translation missing")
