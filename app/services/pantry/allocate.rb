@@ -18,8 +18,8 @@ module Pantry
   # Over-reservation: if a pantry row is lowered (SetQuantity) below what is reserved, nothing is
   # trimmed automatically; the next Allocate over the affected dates recalculates it, and the
   # earliest meals keep the stock. A meal can get only some of its ingredients (earliest-first;
-  # `shortages` lists the rest). Pieces are rounded up per meal. A variant of a product uses the
-  # pantry row of its base product (the pantry has no variants yet).
+  # `shortages` lists the rest). Pieces are rounded up per meal. The pantry has no variants yet,
+  # so only a product's own pantry row is used.
   class Allocate
     Shortage = Data.define(:entry, :product, :missing, :unit, :reason)
     Skipped = Data.define(:entry, :reason)
@@ -72,14 +72,14 @@ module Pantry
     end
 
     def allocate_entry(entry, items)
-      needs, error = needs_for(entry)
+      needs, error = Needs.for_entry(entry)
       return @skipped << Skipped.new(entry:, reason: error) if error
 
       needs.each do |product, grams|
         item = items[product.id]
         next @shortages << Shortage.new(entry:, product:, missing: grams.ceil(2), unit: "g", reason: :not_in_pantry) if item.nil?
 
-        amount = amount_in_unit(item, grams)
+        amount = Needs.in_unit(item, grams)
         next @shortages << Shortage.new(entry:, product:, missing: grams.ceil(2), unit: "g", reason: :piece_weight_missing) if amount.nil?
 
         if item.expires_on && item.expires_on < entry.planned_on
@@ -95,30 +95,6 @@ module Pantry
     def reserve(entry, item, quantity)
       @free[item.id] -= quantity
       @rows << { pantry_item_id: item.id, meal_plan_entry_id: entry.id, quantity: }
-    end
-
-    # [[product, grams], ...] or [nil, reason]
-    def needs_for(entry)
-      recipe = entry.recipe
-      if entry.target_kcal
-        scaled = Recipes::Scale.call(recipe:, target_kcal: entry.target_kcal)
-        return [ nil, scaled.error ] unless scaled.success?
-
-        [ scaled.lines.map { |line| [ line.ingredient.product, line.grams ] }, nil ]
-      else
-        ingredients = recipe.ingredients.to_a
-        return [ nil, :no_ingredients ] if ingredients.empty?
-
-        [ ingredients.map { |ing| [ ing.product, ing.grams ] }, nil ]
-      end
-    end
-
-    # nil when a pieces row has no piece weight to convert with.
-    def amount_in_unit(item, grams)
-      return grams.ceil(2) unless item.pieces?
-
-      weight = item.product.grams_per_piece
-      weight && (grams / weight).ceil.to_d
     end
 
     def failure(error)
