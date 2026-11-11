@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_110257) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_144130) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -114,7 +114,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_110257) do
     t.uuid "author_id", null: false
     t.citext "name", null: false
     t.string "meal_type", null: false
-    t.integer "servings", default: 1, null: false
+    t.integer "batch_servings", default: 1, null: false
     t.integer "prep_minutes"
     t.text "source_text"
     t.string "source"
@@ -124,12 +124,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_110257) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["author_id", "name"], name: "index_recipes_on_author_id_and_name", unique: true
+    t.check_constraint "batch_servings >= 1 AND batch_servings <= 100", name: "recipes_batch_servings_check"
     t.check_constraint "btrim(name::text) <> ''::text AND char_length(name::text) <= 255", name: "recipes_name_check"
     t.check_constraint "meal_type::text = ANY (ARRAY['breakfast'::character varying, 'lunch'::character varying, 'dinner'::character varying, 'snack'::character varying]::text[])", name: "recipes_meal_type_check"
     t.check_constraint "notes IS NULL OR char_length(notes) <= 20000", name: "recipes_notes_check"
     t.check_constraint "prep_minutes IS NULL OR prep_minutes >= 0 AND prep_minutes <= 10000", name: "recipes_prep_minutes_check"
     t.check_constraint "quality::text = ANY (ARRAY['dietitian'::character varying, 'estimate'::character varying]::text[])", name: "recipes_quality_check"
-    t.check_constraint "servings >= 1 AND servings <= 100", name: "recipes_servings_check"
     t.check_constraint "source IS NULL OR char_length(source::text) <= 255", name: "recipes_source_check"
     t.check_constraint "source_text IS NULL OR char_length(source_text) <= 50000", name: "recipes_source_text_check"
     t.check_constraint "visibility::text = ANY (ARRAY['private'::character varying, 'public'::character varying]::text[])", name: "recipes_visibility_check"
