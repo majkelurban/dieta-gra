@@ -30,7 +30,10 @@ RSpec.describe FoodLog::DailySummary do
     r = described_class.call(user:)
     expect(r.entries_count).to eq(3)
     expect(r.totals).to have_attributes(kcal: 350.8, protein: 30, fat: 15, carbs: 60, fiber: 6)
-    expect(r.by_meal.keys).to contain_exactly("breakfast", "lunch")
+    expect(r.by_meal.keys).to eq(%w[breakfast lunch])
+    expect(r.by_meal["lunch"].fiber).to eq(4)
+    expect(r.totals.kcal).to be_a(BigDecimal)
+    expect(r.entries_count).to be_an(Integer)
     expect(r.by_meal["lunch"].kcal).to eq(200.3)
     expect(r.remaining).to have_attributes(kcal: -50.8, protein: -5, fat: 5, carbs: -30)
   end
@@ -57,6 +60,28 @@ RSpec.describe FoodLog::DailySummary do
     end
   end
 
+  it "keeps canonical meal order regardless of insert order" do
+    %w[snack dinner breakfast lunch].each { |m| log(meal: m) }
+    expect(described_class.call(user:).by_meal.keys).to eq(%w[breakfast lunch dinner snack])
+  end
+
+  it "handles only fat or carbs goals, a zero goal and future dates" do
+    user.user_goal.update!(fat_goal_g: 0)
+    log
+    r = described_class.call(user:)
+    expect(r.remaining).to have_attributes(fat: -5, carbs: nil)
+    user.user_goal.update!(fat_goal_g: nil, carbs_goal_g: 50)
+    expect(described_class.call(user:).remaining).to have_attributes(fat: nil, carbs: 30)
+    expect(described_class.call(user:, date: today + 1)).to be_success
+    expect(described_class.call(user:).goals).to eq(UserGoal.find(user.id))
+  end
+
+  it "uses today in a negative-offset zone around local midnight" do
+    user.update!(time_zone: "Pacific/Honolulu")
+    travel_to(Time.utc(2026, 11, 12, 9, 59)) { expect(described_class.call(user:).date).to eq(Date.new(2026, 11, 11)) } # 23:59 local
+    travel_to(Time.utc(2026, 11, 12, 10, 0)) { expect(described_class.call(user:).date).to eq(Date.new(2026, 11, 12)) }
+  end
+
   it "has no remaining without a goal record" do
     UserGoal.where(user_id: user.id).delete_all
     r = described_class.call(user: User.find(user.id))
@@ -72,11 +97,17 @@ RSpec.describe FoodLog::DailySummary do
   end
 
   it "uses one aggregate query for entries regardless of the number of entries" do
+    count = lambda do
+      queries = []
+      sub = ActiveSupport::Notifications.subscribe("sql.active_record") { |*, p| queries << p[:sql] unless p[:name] == "SCHEMA" }
+      described_class.call(user:)
+      ActiveSupport::Notifications.unsubscribe(sub)
+      queries.size
+    end
+    log
+    one = count.call
     5.times { log }
-    queries = []
-    sub = ActiveSupport::Notifications.subscribe("sql.active_record") { |*, p| queries << p[:sql] if p[:sql].include?("food_log_entries") }
-    described_class.call(user:)
-    ActiveSupport::Notifications.unsubscribe(sub)
-    expect(queries.size).to eq(1)
+    expect(count.call).to eq(one)
+    expect(one).to eq(2) # entries aggregate + goals
   end
 end

@@ -9,6 +9,9 @@ module FoodLog
   # carbs only when the user set those goals (otherwise nil). Without a goal record `remaining`
   # is nil entirely.
   #
+  # `by_meal` keeps the canonical meal order (breakfast, lunch, dinner, snack). Sums are exact
+  # (columns are decimal(8,1)). On `:user_required` the `date` is nil.
+  #
   # Returns a Result: `date`, `totals`, `by_meal` (hash meal_type => totals, only meals with entries),
   # `entries_count`, `goals`, `remaining`, `error` and `success?`. Failures: missing user, bad date.
   class DailySummary
@@ -33,12 +36,16 @@ module FoodLog
       return failure(:invalid_date) if date.nil?
 
       rows = FoodLogEntry.where(user_id: @user.id, eaten_on: date).group(:meal_type)
-                         .pluck(:meal_type, Arel.sql("COUNT(*)"), *NUTRIENTS.map { |n| Arel.sql("SUM(#{n})") })
-      by_meal = rows.to_h { |meal, _count, *sums| [ meal, Totals.new(*sums.map { |s| s.to_d.round(1) }) ] }
+                         .pluck(:meal_type, Arel.sql("COUNT(*)"), *NUTRIENTS.map { |n| Arel.sql("SUM(food_log_entries.#{n})") })
+      count = 0
+      by_meal = rows.sort_by { |r| Recipe::MEAL_TYPES.index(r[0]) || Recipe::MEAL_TYPES.size }.to_h do |meal, n, *sums|
+        count += n
+        [ meal, Totals.new(*sums.map(&:to_d)) ]
+      end
       totals = Totals.new(*NUTRIENTS.map { |n| by_meal.values.sum(BigDecimal("0")) { |t| t.public_send(n) } })
       goals = UserGoal.find_by(user_id: @user.id)
 
-      Result.new(date:, totals:, by_meal:, entries_count: rows.sum { |r| r[1] }, goals:, remaining: remaining(goals, totals), error: nil)
+      Result.new(date:, totals:, by_meal:, entries_count: count, goals:, remaining: remaining(goals, totals), error: nil)
     end
 
     private
@@ -48,8 +55,14 @@ module FoodLog
       when nil then Entries.today_for(@user)
       when DateTime then nil
       when Date then @date
-      when String then (Date.iso8601(@date) rescue nil)
+      when String then parse_iso(@date)
       end
+    end
+
+    def parse_iso(value)
+      Date.iso8601(value)
+    rescue Date::Error
+      nil
     end
 
     def remaining(goals, totals)
