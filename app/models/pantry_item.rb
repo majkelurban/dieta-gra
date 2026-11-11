@@ -6,6 +6,7 @@ class PantryItem < ApplicationRecord
 
   belongs_to :user, inverse_of: :pantry_items
   belongs_to :product
+  has_many :allocations, class_name: "PantryAllocation", inverse_of: :pantry_item
 
   normalizes :note, with: ->(n) { n.squish.presence }
 
@@ -17,6 +18,10 @@ class PantryItem < ApplicationRecord
   validate :unit_matches_product, on: :create
 
   def pieces? = unit == "piece"
+
+  # What is reserved for planned meals, and what is left to reserve (never below zero).
+  def allocated_quantity = allocations.sum(:quantity)
+  def free_quantity = [ quantity - allocated_quantity, 0 ].max
 
   private
 
