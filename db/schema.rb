@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_145500) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_155937) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -63,11 +63,50 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_145500) do
     t.string "store"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["product_id", "name"], name: "index_product_packages_on_product_id_and_name", unique: true
+    t.uuid "variant_id"
+    t.index ["product_id", "name"], name: "index_product_packages_on_product_and_name", unique: true, where: "(variant_id IS NULL)"
+    t.index ["product_id"], name: "index_product_packages_on_product_id"
+    t.index ["variant_id", "name"], name: "index_product_packages_on_variant_and_name", unique: true, where: "(variant_id IS NOT NULL)"
     t.check_constraint "btrim(name::text) <> ''::text AND char_length(name::text) <= 255", name: "product_packages_name_check"
     t.check_constraint "grams > 0::numeric AND grams <= 100000::numeric", name: "product_packages_grams_check"
     t.check_constraint "pieces IS NULL OR pieces >= 1 AND pieces <= 10000", name: "product_packages_pieces_check"
     t.check_constraint "store IS NULL OR char_length(store::text) <= 255", name: "product_packages_store_check"
+  end
+
+  create_table "product_variants", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "product_id", null: false
+    t.uuid "owner_user_id"
+    t.citext "brand", null: false
+    t.citext "name"
+    t.string "ean"
+    t.decimal "kcal_100g", precision: 7, scale: 2, null: false
+    t.decimal "protein_100g", precision: 6, scale: 2, null: false
+    t.decimal "fat_100g", precision: 6, scale: 2, null: false
+    t.decimal "carbs_100g", precision: 6, scale: 2, null: false
+    t.decimal "fiber_100g", precision: 6, scale: 2
+    t.decimal "sugars_100g", precision: 6, scale: 2
+    t.decimal "saturated_fat_100g", precision: 6, scale: 2
+    t.decimal "salt_100g", precision: 6, scale: 2
+    t.string "quality", default: "label", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "owner_user_id, product_id, brand, COALESCE(name, ''::citext)", name: "index_product_variants_on_owner_identity", unique: true, where: "(owner_user_id IS NOT NULL)"
+    t.index "product_id, brand, COALESCE(name, ''::citext)", name: "index_product_variants_on_global_identity", unique: true, where: "(owner_user_id IS NULL)"
+    t.index ["ean"], name: "index_product_variants_on_global_ean", unique: true, where: "((ean IS NOT NULL) AND (owner_user_id IS NULL))"
+    t.index ["owner_user_id", "ean"], name: "index_product_variants_on_owner_ean", unique: true, where: "((ean IS NOT NULL) AND (owner_user_id IS NOT NULL))"
+    t.index ["product_id"], name: "index_product_variants_on_product_id"
+    t.check_constraint "btrim(brand::text) <> ''::text AND char_length(brand::text) <= 255", name: "product_variants_brand_check"
+    t.check_constraint "carbs_100g >= 0::numeric AND carbs_100g <= 100::numeric", name: "product_variants_carbs_100g_check"
+    t.check_constraint "ean IS NULL OR ean::text ~ '^[0-9]{8,14}$'::text", name: "product_variants_ean_check"
+    t.check_constraint "fat_100g >= 0::numeric AND fat_100g <= 100::numeric", name: "product_variants_fat_100g_check"
+    t.check_constraint "fiber_100g IS NULL OR fiber_100g >= 0::numeric AND fiber_100g <= 100::numeric", name: "product_variants_fiber_100g_check"
+    t.check_constraint "kcal_100g >= 0::numeric AND kcal_100g <= 1000::numeric", name: "product_variants_kcal_100g_check"
+    t.check_constraint "name IS NULL OR btrim(name::text) <> ''::text AND char_length(name::text) <= 255", name: "product_variants_name_check"
+    t.check_constraint "protein_100g >= 0::numeric AND protein_100g <= 100::numeric", name: "product_variants_protein_100g_check"
+    t.check_constraint "quality::text = ANY (ARRAY['label'::character varying, 'estimate'::character varying]::text[])", name: "product_variants_quality_check"
+    t.check_constraint "salt_100g IS NULL OR salt_100g >= 0::numeric AND salt_100g <= 100::numeric", name: "product_variants_salt_100g_check"
+    t.check_constraint "saturated_fat_100g IS NULL OR saturated_fat_100g >= 0::numeric AND saturated_fat_100g <= 100::numeric", name: "product_variants_saturated_fat_100g_check"
+    t.check_constraint "sugars_100g IS NULL OR sugars_100g >= 0::numeric AND sugars_100g <= 100::numeric", name: "product_variants_sugars_100g_check"
   end
 
   create_table "products", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -216,7 +255,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_145500) do
   add_foreign_key "food_log_entries", "products", on_delete: :nullify
   add_foreign_key "food_log_entries", "recipes", on_delete: :nullify
   add_foreign_key "food_log_entries", "users", on_delete: :cascade
+  add_foreign_key "product_packages", "product_variants", column: "variant_id", on_delete: :cascade
   add_foreign_key "product_packages", "products", on_delete: :cascade
+  add_foreign_key "product_variants", "products", on_delete: :cascade
+  add_foreign_key "product_variants", "users", column: "owner_user_id", on_delete: :cascade
   add_foreign_key "products", "product_categories", column: "category_id"
   add_foreign_key "products", "users", column: "owner_user_id", on_delete: :cascade
   add_foreign_key "recipe_ingredients", "products", deferrable: :deferred

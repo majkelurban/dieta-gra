@@ -7,6 +7,7 @@ class User < ApplicationRecord
   has_many :user_modules, dependent: :destroy, inverse_of: :user
   has_many :food_log_entries, dependent: :destroy, inverse_of: :user
   has_many :recipes, foreign_key: :author_id, dependent: :destroy, inverse_of: :author
+  has_many :product_variants, foreign_key: :owner_user_id, dependent: :destroy, inverse_of: :owner_user
   has_many :products, foreign_key: :owner_user_id, dependent: :destroy, inverse_of: :owner_user
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
@@ -23,6 +24,7 @@ class User < ApplicationRecord
 
   # Creators and admins may publish recipes and mark them as dietitian-made.
   def can_publish_recipes? = creator? || admin?
+  def can_edit_catalog? = creator? || admin?
 
   def module_enabled?(name)
     user_modules.exists?(name: name.to_s, enabled: true)
