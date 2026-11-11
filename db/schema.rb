@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_10_223006) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_103441) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -65,6 +65,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_223006) do
     t.check_constraint "kcal_100g >= 0::numeric AND kcal_100g <= 1000::numeric", name: "products_kcal_100g_check"
     t.check_constraint "protein_100g >= 0::numeric AND protein_100g <= 100::numeric", name: "products_protein_100g_check"
     t.check_constraint "quality::text = ANY (ARRAY['usda'::character varying, 'estimate'::character varying]::text[])", name: "products_quality_check"
+  end
+
+  create_table "recipe_ingredients", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "recipe_id", null: false
+    t.uuid "product_id", null: false
+    t.integer "position", default: 0, null: false
+    t.decimal "grams", precision: 9, scale: 2, null: false
+    t.text "original_text"
+    t.string "scale_mode", default: "linear", null: false
+    t.string "rounding", default: "none", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["product_id"], name: "index_recipe_ingredients_on_product_id"
+    t.index ["recipe_id", "product_id"], name: "index_recipe_ingredients_on_recipe_id_and_product_id", unique: true
+    t.check_constraint "\"position\" >= 0 AND \"position\" <= 32767", name: "recipe_ingredients_position_check"
+    t.check_constraint "grams > 0::numeric AND grams <= 100000::numeric", name: "recipe_ingredients_grams_check"
+    t.check_constraint "original_text IS NULL OR char_length(original_text) <= 1000", name: "recipe_ingredients_original_text_check"
+    t.check_constraint "rounding::text = ANY (ARRAY['none'::character varying, 'whole'::character varying, 'half'::character varying, 'step_5g'::character varying]::text[])", name: "recipe_ingredients_rounding_check"
+    t.check_constraint "scale_mode::text = ANY (ARRAY['linear'::character varying, 'fixed'::character varying]::text[])", name: "recipe_ingredients_scale_mode_check"
   end
 
   create_table "recipes", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -142,6 +161,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_223006) do
   add_foreign_key "product_packages", "products", on_delete: :cascade
   add_foreign_key "products", "product_categories", column: "category_id"
   add_foreign_key "products", "users", column: "owner_user_id", on_delete: :cascade
+  add_foreign_key "recipe_ingredients", "products", on_delete: :restrict
+  add_foreign_key "recipe_ingredients", "recipes", on_delete: :cascade
   add_foreign_key "recipes", "users", column: "author_id", on_delete: :cascade
   add_foreign_key "sessions", "users"
   add_foreign_key "user_goals", "users", on_delete: :cascade

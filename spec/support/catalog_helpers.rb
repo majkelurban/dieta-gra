@@ -15,6 +15,10 @@ module CatalogHelpers
     Recipe.create!(recipe_attributes(**overrides).merge(author:))
   end
 
+  def add_ingredient(recipe:, product:, **overrides)
+    RecipeIngredient.create!({ grams: 100 }.merge(overrides).merge(recipe:, product:))
+  end
+
   def product_attributes(**overrides)
     { name: "Cottage cheese", kcal_100g: 98, protein_100g: 11, fat_100g: 4.3, carbs_100g: 3.4 }.merge(overrides)
   end
