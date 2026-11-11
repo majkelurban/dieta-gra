@@ -1,6 +1,5 @@
 class Recipe < ApplicationRecord
   MEAL_TYPES = %w[breakfast lunch dinner snack].freeze
-  QUALITIES = %w[dietitian estimate].freeze
   VISIBILITIES = %w[private public].freeze
 
   belongs_to :author, class_name: "User", inverse_of: :recipes
@@ -18,7 +17,6 @@ class Recipe < ApplicationRecord
   validates :prep_minutes, numericality: { only_integer: true, in: 0..10_000 }, allow_nil: true
   validates :source_text, length: { maximum: 50_000 }, allow_nil: true
   validates :source, length: { maximum: 255 }, allow_nil: true
-  validates :quality, inclusion: { in: QUALITIES }
   validates :notes, length: { maximum: 20_000 }, allow_nil: true
   validates :visibility, inclusion: { in: VISIBILITIES }
 
