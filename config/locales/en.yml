@@ -36,15 +36,20 @@ en:
         product:
           attributes:
             base:
+              variant_invalid: "The variant is invalid"
               not_allowed: "You are not allowed to create this kind of product"
               macros_exceed_100_g: "Protein, fat and carbs cannot add up to more than 100 g per 100 g"
             quality:
               not_allowed: "Only an admin can mark a product as usda"
         product_variant:
           attributes:
+            brand:
+              taken: "already exists for this product with the same name"
+            ean:
+              taken: "already exists"
             base:
               not_allowed: "Only creators and admins can add a global variant"
-              taken: "This brand, name or barcode already exists for the product"
+              global_on_private: "A global variant cannot be added to a private product"
               macros_exceed_100_g: "Protein, fat and carbs cannot add up to more than 100 g per 100 g"
         product_package:
           attributes:

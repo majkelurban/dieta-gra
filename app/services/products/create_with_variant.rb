@@ -6,7 +6,8 @@ module Products
   #
   # `product:` and `variant:` are attribute hashes (symbol keys, whitelisted like Products::Create
   # and Products::AddVariant). Returns a Result with `product`, `variant` and `success?`; any
-  # failure rolls everything back and leaves nothing saved.
+  # failure rolls everything back and leaves nothing saved. Variant problems are on
+  # `variant.errors`; `product.errors[:base]` then says `variant_invalid`.
   class CreateWithVariant
     Result = Data.define(:product, :variant, :success) do
       def success? = success
@@ -24,17 +25,29 @@ module Products
     def call
       new_product = Product.new(@product_attributes.merge(category: @category))
       new_variant = ProductVariant.new(@variant_attributes)
-      return failure(new_product, new_variant, :user, :required) if @user.nil?
+      return failure(new_product, new_variant, :base, :required) if @user.nil?
       return failure(new_product, new_variant, :base, :not_allowed) unless @user.can_edit_catalog?
       return failure(new_product, new_variant, :quality, :not_allowed) if new_product.quality == "usda" && !@user.admin?
 
       saved = ActiveRecord::Base.transaction(requires_new: true) do
-        new_product.save && new_variant.tap { |v| v.assign_attributes(product: new_product, owner_user_id: nil) }.save ||
-          raise(ActiveRecord::Rollback)
+        ok = new_product.save
+        if ok
+          new_variant.assign_attributes(product: new_product, owner_user_id: nil)
+          ok = new_variant.save
+          new_product.errors.add(:base, :variant_invalid) unless ok
+        end
+        raise ActiveRecord::Rollback unless ok
+
+        true
       end
-      Result.new(product: new_product, variant: new_variant, success: saved ? true : false)
-    rescue ActiveRecord::RecordNotUnique
-      failure(new_product, new_variant, :name, :taken)
+      Result.new(product: new_product, variant: new_variant, success: saved == true)
+    rescue ActiveRecord::RecordNotUnique => e
+      if e.message.include?("product_variants")
+        new_variant.errors.add(e.message.include?("ean") ? :ean : :brand, :taken)
+        failure(new_product, new_variant, :base, :variant_invalid)
+      else
+        failure(new_product, new_variant, :name, :taken)
+      end
     rescue ActiveRecord::InvalidForeignKey
       failure(new_product, new_variant, :category, :blank)
     end

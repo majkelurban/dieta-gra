@@ -47,3 +47,32 @@ RSpec.describe Products::CreateWithVariant do
     expect([ r.product.owner_user_id, r.variant.owner_user_id ]).to eq([ nil, nil ])
   end
 end
+
+RSpec.describe Products::CreateWithVariant, "failures" do
+  let!(:creator) { create_user(email_address: "c@example.com", role: "creator") }
+  let(:category) { create_category }
+
+  it "leaves nothing and puts the variant errors on the variant" do
+    result = described_class.call(user: creator, category:, product: product_attributes(name: "Skyr"), variant: variant_attributes(kcal_100g: -1))
+    expect(result).not_to be_success
+    expect(result.product).not_to be_persisted
+    expect(result.variant.errors[:kcal_100g]).to be_present
+    expect(result.product.errors[:base]).to eq([ "The variant is invalid" ])
+    expect([ Product.count, ProductVariant.count ]).to eq([ 0, 0 ])
+  end
+
+  it "reports a duplicate global EAN on the variant, not as a product name" do
+    skyr = create_product(name: "Skyr")
+    create_variant(product: skyr, ean: "5900000000017")
+    result = described_class.call(user: creator, category:, product: product_attributes(name: "Milk"), variant: variant_attributes(brand: "B", ean: "5900000000017"))
+    expect(result).not_to be_success
+    expect(result.variant.errors[:ean]).to be_present
+    expect(Product.where(name: "Milk")).to be_empty
+  end
+
+  it "reports an existing product name on the product" do
+    create_product(name: "Skyr")
+    result = described_class.call(user: creator, category:, product: product_attributes(name: "Skyr"), variant: variant_attributes)
+    expect(result.product.errors[:name]).to be_present
+  end
+end

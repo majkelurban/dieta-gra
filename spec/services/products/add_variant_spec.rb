@@ -56,12 +56,41 @@ RSpec.describe Products::AddVariant do
     allow_any_instance_of(ProductVariant).to receive(:valid?).and_return(true)
     result = call
     expect(result).not_to be_success
-    expect(result.variant.errors[:base]).to eq([ "This brand, name or barcode already exists for the product" ])
+    expect(result.variant.errors[:brand]).to be_present
+    expect(ProductVariant.count).to eq(1)
   end
 
   it "reports a duplicate EAN" do
     call(ean: "5900000000017")
     result = call(brand: "Other", ean: "5900000000017")
     expect(result).not_to be_success
+  end
+end
+
+RSpec.describe Products::AddVariant, "edge cases" do
+  let!(:creator) { create_user(email_address: "c@example.com", role: "creator") }
+  let!(:user) { create_user }
+
+  it "refuses a global variant on a private product" do
+    mine = create_product(owner: creator, name: "Mine")
+    result = described_class.call(user: creator, product: mine, global: true, **variant_attributes)
+    expect(result.variant.errors[:base]).to eq([ "A global variant cannot be added to a private product" ])
+    expect(ProductVariant.count).to eq(0)
+  end
+
+  it "reports a duplicate EAN on ean and a duplicate identity on brand" do
+    skyr = create_product(name: "Skyr")
+    described_class.call(user:, product: skyr, **variant_attributes(ean: "5900000000017"))
+    ean = described_class.call(user:, product: skyr, **variant_attributes(brand: "Other", ean: "5900000000017"))
+    expect(ean.variant.errors[:ean]).to eq([ "already exists" ])
+    brand = described_class.call(user:, product: skyr, **variant_attributes)
+    expect(brand.variant.errors[:brand]).to be_present
+    expect(ProductVariant.count).to eq(1)
+  end
+
+  it "maps a unique-index race to ean or brand" do
+    skyr = create_product(name: "Skyr")
+    allow_any_instance_of(ProductVariant).to receive(:save).and_raise(ActiveRecord::RecordNotUnique, "index_product_variants_on_global_ean")
+    expect(described_class.call(user: creator, product: skyr, global: true, **variant_attributes).variant.errors[:ean]).to be_present
   end
 end

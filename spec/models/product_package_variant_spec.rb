@@ -23,3 +23,30 @@ RSpec.describe ProductPackage, "with variants" do
     expect(described_class.new(product: milk, variant: lidl, name: "Tub", grams: 150)).not_to be_valid
   end
 end
+
+RSpec.describe Products::AddPackage, "with a variant" do
+  let!(:user) { create_user }
+  let!(:creator) { create_user(email_address: "c@example.com", role: "creator") }
+  let!(:skyr) { create_product(name: "Skyr") }
+  let!(:mine) { create_variant(product: skyr, owner: user, brand: "Mine") }
+  let!(:shared) { create_variant(product: skyr, brand: "Shared") }
+
+  def call(as:, variant:) = described_class.call(user: as, product: skyr, variant:, name: "Tub", grams: 150)
+
+  it "lets the owner add a package to a private variant of a global product" do
+    expect(call(as: user, variant: mine).package).to have_attributes(variant_id: mine.id, product_id: skyr.id)
+  end
+
+  it "lets a creator add to a global variant, but not a regular user" do
+    expect(call(as: creator, variant: shared)).to be_success
+    result = call(as: user, variant: shared)
+    expect(result.package.errors[:base]).to be_present
+  end
+
+  it "refuses someone else's private variant and a variant of another product" do
+    expect(call(as: creator, variant: mine).package.errors[:variant]).to be_present
+    other = create_variant(product: create_product(name: "Milk"), brand: "X")
+    expect(call(as: creator, variant: other).package.errors[:variant]).to be_present
+    expect(ProductPackage.count).to eq(0)
+  end
+end

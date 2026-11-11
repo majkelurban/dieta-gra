@@ -25,9 +25,9 @@ class CreateProductVariants < ActiveRecord::Migration[8.1]
     # One variant per (product, brand, name) within the global catalog or within one owner.
     add_index :product_variants, "product_id, brand, COALESCE(name, '')", unique: true,
               where: "owner_user_id IS NULL", name: "index_product_variants_on_global_identity"
+    # Leading owner_user_id also serves the FK cascade lookups by owner.
     add_index :product_variants, "owner_user_id, product_id, brand, COALESCE(name, '')", unique: true,
               where: "owner_user_id IS NOT NULL", name: "index_product_variants_on_owner_identity"
-    # Also serves lookups by owner_user_id alone (FK cascade).
     add_index :product_variants, :ean, unique: true, where: "ean IS NOT NULL AND owner_user_id IS NULL",
               name: "index_product_variants_on_global_ean"
     add_index :product_variants, %i[owner_user_id ean], unique: true,
@@ -46,7 +46,7 @@ class CreateProductVariants < ActiveRecord::Migration[8.1]
     # Packages hang on a product or on one of its variants (e.g. 150 g and 450 g skyr of one brand).
     add_reference :product_packages, :variant, type: :uuid, index: false,
                   foreign_key: { to_table: :product_variants, on_delete: :cascade }
-    remove_index :product_packages, %i[product_id name]
+    remove_index :product_packages, %i[product_id name], unique: true, name: "index_product_packages_on_product_id_and_name"
     add_index :product_packages, %i[product_id name], unique: true, where: "variant_id IS NULL",
               name: "index_product_packages_on_product_and_name"
     add_index :product_packages, %i[variant_id name], unique: true, where: "variant_id IS NOT NULL",

@@ -19,9 +19,10 @@ module Products
 
     def self.call(...) = new(...).call
 
-    def initialize(user:, product:, **attributes)
+    def initialize(user:, product:, variant: nil, **attributes)
       @user = user
       @product = product
+      @variant = variant
       @attributes = attributes.slice(*ATTRIBUTES)
     end
 
@@ -29,7 +30,14 @@ module Products
       return failure(ProductPackage.new(@attributes), :product, :blank) if @product.nil?
 
       package = ProductPackage.new(@attributes.merge(product_id: @product.id))
-      return failure(package, :base, :not_allowed) unless allowed?
+      variant = nil
+      if @variant
+        variant = ProductVariant.visible_to(@user).find_by(id: @variant.id, product_id: @product.id) if @user
+        return failure(package, :variant, :blank) if variant.nil?
+
+        package.variant_id = variant.id
+      end
+      return failure(package, :base, :not_allowed) unless allowed?(variant)
 
       saved = ActiveRecord::Base.transaction(requires_new: true) { package.save }
       Result.new(package:, success: saved)
@@ -41,8 +49,13 @@ module Products
 
     private
 
-    def allowed?
-      @user.present? && (@user.admin? || @product.owner_user_id == @user.id)
+    # With a variant: its owner, or a creator/admin for a global variant. Without: product owner or admin.
+    def allowed?(variant)
+      return false if @user.nil?
+      return true if @user.admin?
+      return variant.owner_user_id == @user.id || (variant.global? && @user.can_edit_catalog?) if variant
+
+      @product.owner_user_id == @user.id
     end
 
     def failure(package, attribute, error)

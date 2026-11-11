@@ -20,6 +20,7 @@ class ProductVariant < ApplicationRecord
   validates :quality, inclusion: { in: QUALITIES }
   validate :macros_fit_in_100_g
   validate :identity_unique
+  validate :ean_unique
 
   scope :global, -> { where(owner_user_id: nil) }
   scope :visible_to, ->(user) { where(owner_user_id: [ nil, user.id ]) }
@@ -27,6 +28,15 @@ class ProductVariant < ApplicationRecord
   def global? = owner_user_id.nil?
 
   private
+
+  # EAN is unique in the global catalog and within one owner.
+  def ean_unique
+    return if ean.nil?
+
+    scope = self.class.where(ean:, owner_user_id:)
+    scope = scope.where.not(id:) if persisted?
+    errors.add(:ean, :taken) if scope.exists?
+  end
 
   # Same (product, brand, name) within the global catalog or within one owner (brand/name are citext).
   def identity_unique
