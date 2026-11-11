@@ -24,6 +24,6 @@ class CreateMealPlanEntries < ActiveRecord::Migration[8.1]
     add_check_constraint :meal_plan_entries, "meal_type IN ('breakfast', 'lunch', 'dinner', 'snack')", name: "meal_plan_entries_meal_type_check"
     add_check_constraint :meal_plan_entries, "source IN ('manual', 'creator_plan', 'auto')", name: "meal_plan_entries_source_check"
     add_check_constraint :meal_plan_entries, "position BETWEEN 0 AND 32767", name: "meal_plan_entries_position_check"
-    add_check_constraint :meal_plan_entries, "target_kcal IS NULL OR target_kcal > 0 AND target_kcal <= 100000", name: "meal_plan_entries_target_kcal_check"
+    add_check_constraint :meal_plan_entries, "target_kcal IS NULL OR (target_kcal > 0 AND target_kcal <= 100000)", name: "meal_plan_entries_target_kcal_check"
   end
 end

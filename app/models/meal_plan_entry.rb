@@ -15,6 +15,7 @@ class MealPlanEntry < ApplicationRecord
   validate :food_log_entry_of_same_user
 
   scope :for_day, ->(date) { where(planned_on: date) }
+  scope :ordered, -> { order(:planned_on, :meal_type, :position, :id) }
   scope :uneaten, -> { where(food_log_entry_id: nil) }
 
   def eaten? = food_log_entry_id.present?

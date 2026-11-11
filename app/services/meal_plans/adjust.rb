@@ -31,6 +31,9 @@ module MealPlans
       return Support.failure(probe, :base, :invalid_target) if target.nil?
       return Support.failure(probe, :base, :invalid_meal_type) if @meal_type && !Recipe::MEAL_TYPES.include?(@meal_type)
 
+      # update_all without a lock is safe against MarkEaten: under READ COMMITTED the UPDATE re-checks
+      # `food_log_entry_id IS NULL` on a row changed meanwhile. The lower bound of 1 kcal is stricter than
+      # the model and DB checks (> 0) on purpose.
       scope = MealPlanEntry.uneaten.where(user_id: @user.id, planned_on: from..to)
       scope = scope.where(meal_type: @meal_type) if @meal_type
       Result.new(count: scope.update_all(target_kcal: target, updated_at: Time.current), success: true)

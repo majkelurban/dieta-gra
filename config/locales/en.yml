@@ -78,7 +78,7 @@ en:
               already_eaten: "This meal is already marked as eaten"
               no_longer_exists: "This item no longer exists"
               invalid_target: "Target kcal must be a number between 1 and 100000"
-              invalid_range: "The date range is invalid (at most 366 days, from before to)"
+              invalid_range: "The start date must not be after the end date, and the range is at most 366 days"
               invalid_meal_type: "Unknown meal type"
         food_log_entry:
           attributes:

@@ -23,21 +23,35 @@ module MealPlans
       return Support.failure(entry, :user, :required) if @user.nil?
       return Support.failure(entry, :recipe, :required) if @recipe.nil?
 
+      meal_type = @meal_type || @recipe.meal_type
+      return Support.failure(entry, :base, :invalid_meal_type) unless Recipe::MEAL_TYPES.include?(meal_type)
+
       date = FoodLog::Entries.parse_date(@planned_on)
       error = Support.date_error(@user, date)
-      return Support.failure(entry, :planned_on, error, count: Support::MAX_DAYS_BACK) if error
+      return Support.failure(entry, :planned_on, error, **(error == :too_old ? { count: Support::MAX_DAYS_BACK } : {})) if error
 
       recipe = Recipe.visible_to(@user).find_by(id: @recipe.id)
       return Support.failure(entry, :base, :not_visible) if recipe.nil?
 
-      meal_type = @meal_type || recipe.meal_type
-      last = MealPlanEntry.where(user_id: @user.id, planned_on: date, meal_type:).maximum(:position)
-      entry.assign_attributes(user_id: @user.id, recipe:, planned_on: date, meal_type:, position: last ? last + 1 : 0,
-                              target_kcal: @target_kcal)
-      saved = ActiveRecord::Base.transaction(requires_new: true) { entry.save }
+      entry.assign_attributes(user_id: @user.id, recipe:, planned_on: date, meal_type:, target_kcal: @target_kcal)
+      saved = ActiveRecord::Base.transaction(requires_new: true) do
+        # Serialises adds to one slot, so two quick clicks never get the same position.
+        lock_slot(date, meal_type)
+        last = MealPlanEntry.where(user_id: @user.id, planned_on: date, meal_type:).maximum(:position)
+        entry.position = last ? last + 1 : 0
+        entry.save
+      end
       Result.new(entry:, success: saved)
     rescue ActiveRecord::InvalidForeignKey
       Support.failure(entry, :base, :no_longer_exists)
+    end
+
+    private
+
+    def lock_slot(date, meal_type)
+      key = "meal_plan:#{@user.id}:#{date}:#{meal_type}"
+      sql = MealPlanEntry.sanitize_sql([ "SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", key ])
+      MealPlanEntry.connection.select_value(sql)
     end
   end
 end

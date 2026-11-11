@@ -9,11 +9,8 @@ module MealPlans
     end
 
     def call
-      found = Support.find_entry(@user, @entry)
-      return Support.failure(MealPlanEntry.new, :base, :not_found) if found.nil?
-
-      found.with_lock do
-        return Support.failure(found, :base, :already_eaten) if found.eaten?
+      Support.with_locked_entry(@user, @entry) do |found|
+        next Support.failure(found, :base, :already_eaten) if found.eaten?
 
         found.destroy
         Result.new(entry: found, success: found.destroyed?)

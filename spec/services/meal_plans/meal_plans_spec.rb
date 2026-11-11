@@ -15,6 +15,57 @@ RSpec.describe "MealPlans" do
     add_ingredient(recipe: other_recipe, product: oats, grams: 50)
   end
 
+  describe "a row deleted by a parallel request" do
+    it "gives a failed Result instead of an exception in Replace, Remove and MarkEaten" do
+      entry = create_plan_entry(user:, recipe:)
+      stale = MealPlanEntry.find(entry.id)
+      MealPlanEntry.where(id: entry.id).delete_all
+      expect(MealPlans::RemoveEntry.call(user:, entry: stale)).not_to be_success
+      expect(MealPlans::ReplaceEntry.call(user:, entry: stale, recipe: other_recipe)).not_to be_success
+      r = MealPlans::MarkEaten.call(user:, entry: stale)
+      expect(r.entry.errors[:base]).to eq([ "This plan entry does not exist" ])
+      expect(FoodLogEntry.count).to eq(0)
+    end
+
+    it "rolls the food log entry back when the link cannot be saved" do
+      entry = create_plan_entry(user:, recipe:)
+      allow_any_instance_of(MealPlanEntry).to receive(:update).and_return(false)
+      expect(MealPlans::MarkEaten.call(user:, entry:)).not_to be_success
+      expect(FoodLogEntry.count).to eq(0)
+    end
+
+    it "marks a stale instance only once" do
+      entry = create_plan_entry(user:, recipe:)
+      stale = MealPlanEntry.find(entry.id)
+      expect(MealPlans::MarkEaten.call(user:, entry:)).to be_success
+      expect(MealPlans::MarkEaten.call(user:, entry: stale)).not_to be_success
+      expect(FoodLogEntry.count).to eq(1)
+    end
+  end
+
+  describe "foreign keys" do
+    it "frees the plan entry when its log entry is deleted, and drops entries with the recipe or the user" do
+      entry = create_plan_entry(user:, recipe:)
+      log = MealPlans::MarkEaten.call(user:, entry:).food_log_entry
+      log.destroy
+      expect(entry.reload).not_to be_eaten
+      expect { recipe.destroy }.to change(MealPlanEntry, :count).by(-1)
+      create_plan_entry(user:, recipe: other_recipe)
+      expect { user.destroy }.to change(MealPlanEntry, :count).by(-1)
+    end
+  end
+
+  describe "date boundaries at a fixed time" do
+    it "uses the user's local day (Pacific/Tongatapu is a day ahead of UTC)" do
+      user.update!(time_zone: "Pacific/Tongatapu")
+      travel_to(Time.utc(2026, 11, 11, 12, 0)) do # 01:00 on the 12th locally
+        expect(MealPlans::AddEntry.call(user:, recipe:, planned_on: Date.new(2026, 10, 13))).to be_success
+        r = MealPlans::AddEntry.call(user:, recipe:, planned_on: Date.new(2026, 10, 12))
+        expect(r.entry.errors[:planned_on]).to eq([ "cannot be more than 30 days in the past" ])
+      end
+    end
+  end
+
   describe MealPlans::AddEntry do
     def call(**a) = described_class.call(user:, recipe:, planned_on: today, **a)
 
@@ -71,6 +122,15 @@ RSpec.describe "MealPlans" do
       expect(described_class.call(user:, recipe: ghost, planned_on: today)).not_to be_success
     end
 
+    it "keeps the order inside a slot by position, then id" do
+      3.times { call }
+      expect(MealPlanEntry.for_day(today).ordered.map(&:position)).to eq([ 0, 1, 2 ])
+    end
+
+    it "rejects non-string meal types before touching the database" do
+      [ { "a" => 1 }, [ "lunch" ], 5 ].each { |bad| expect(call(meal_type: bad)).not_to be_success }
+    end
+
     it "rejects a bad meal type and bad target" do
       expect(call(meal_type: "brunch")).not_to be_success
       expect(call(target_kcal: 0)).not_to be_success
@@ -85,6 +145,13 @@ RSpec.describe "MealPlans" do
       r = described_class.call(user:, entry:, recipe: other_recipe)
       expect(r).to be_success
       expect(entry.reload).to have_attributes(recipe: other_recipe, meal_type: "breakfast", target_kcal: 500, position: 0)
+    end
+
+    it "keeps slot and target when the new recipe has another meal type" do
+      dinner = create_recipe(author: user, name: "Soup", meal_type: "dinner")
+      add_ingredient(recipe: dinner, product: oats, grams: 100)
+      described_class.call(user:, entry:, recipe: dinner)
+      expect(entry.reload).to have_attributes(recipe: dinner, meal_type: "breakfast", target_kcal: 500)
     end
 
     it "refuses someone else's entry, invisible recipes, eaten entries and missing input" do
