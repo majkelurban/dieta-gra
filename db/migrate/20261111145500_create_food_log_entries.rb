@@ -9,7 +9,7 @@ class CreateFoodLogEntries < ActiveRecord::Migration[8.1]
       t.string :meal_type, null: false
       t.string :kind, null: false
       t.string :name, null: false
-      t.decimal :grams, precision: 9, scale: 2
+      t.decimal :grams, precision: 9, scale: 2, null: false
       t.decimal :kcal, precision: 8, scale: 1, null: false
       t.decimal :protein, precision: 8, scale: 1, null: false
       t.decimal :fat, precision: 8, scale: 1, null: false
@@ -25,7 +25,11 @@ class CreateFoodLogEntries < ActiveRecord::Migration[8.1]
     add_check_constraint :food_log_entries, "meal_type IN ('breakfast', 'lunch', 'dinner', 'snack')", name: "food_log_entries_meal_type_check"
     add_check_constraint :food_log_entries, "kind IN ('recipe', 'product')", name: "food_log_entries_kind_check"
     add_check_constraint :food_log_entries, "btrim(name) <> '' AND char_length(name) <= 255", name: "food_log_entries_name_check"
-    add_check_constraint :food_log_entries, "grams IS NULL OR grams > 0 AND grams <= 100000", name: "food_log_entries_grams_check"
+    add_check_constraint :food_log_entries, "grams > 0 AND grams <= 100000", name: "food_log_entries_grams_check"
+    # A recipe entry never points at a product and vice versa (the links nullify independently).
+    add_check_constraint :food_log_entries,
+                         "(kind = 'recipe' AND product_id IS NULL) OR (kind = 'product' AND recipe_id IS NULL)",
+                         name: "food_log_entries_kind_links_check"
     %w[kcal protein fat carbs fiber].each do |col|
       add_check_constraint :food_log_entries, "#{col} >= 0 AND #{col} <= 100000", name: "food_log_entries_#{col}_check"
     end

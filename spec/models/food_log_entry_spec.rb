@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe FoodLogEntry do
   let!(:user) { create_user }
 
-  def build(**o) = described_class.new({ user:, eaten_on: Date.current, meal_type: "lunch", kind: "product", name: "X", kcal: 1, protein: 0, fat: 0, carbs: 0 }.merge(o))
+  def build(**o) = described_class.new({ user:, eaten_on: Date.current, meal_type: "lunch", kind: "product", name: "X", grams: 1, kcal: 1, protein: 0, fat: 0, carbs: 0 }.merge(o))
 
   it "is valid with defaults (fiber 0) and uses UUIDv7" do
     e = build.tap(&:save!)
@@ -20,9 +20,15 @@ RSpec.describe FoodLogEntry do
     end
   end
 
-  it "filters by day with the .on scope" do
+  it "rejects a recipe entry that carries a product link" do
+    product = create_product
+    expect(build(kind: "recipe", product:)).not_to be_valid
+    expect { build(kind: "recipe", product:).save!(validate: false) }.to raise_error(ActiveRecord::CheckViolation, /kind_links_check/)
+  end
+
+  it "filters by day with the .for_day scope" do
     a = build.tap(&:save!)
     build(eaten_on: Date.current - 1).save!
-    expect(described_class.on(Date.current)).to contain_exactly(a)
+    expect(described_class.for_day(Date.current)).to contain_exactly(a)
   end
 end

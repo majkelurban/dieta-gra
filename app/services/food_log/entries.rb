@@ -5,22 +5,40 @@ module FoodLog
 
     module_function
 
-    def fail(entry, attribute, error)
-      entry.errors.add(attribute, error)
-      LogRecipe::Result.new(entry:, success: false)
+    def failure(entry, attribute, error, **options)
+      entry.errors.add(attribute, error, **options)
+      Result.new(entry:, success: false)
     end
 
-    def save(entry, user, eaten_on)
-      today = Time.use_zone(user.time_zone) { Time.zone.today }
-      date = eaten_on.nil? ? today : eaten_on
-      entry.eaten_on = date
-      return fail(entry, :eaten_on, :in_future) if entry.eaten_on && entry.eaten_on > today
-      return fail(entry, :eaten_on, :too_old) if entry.eaten_on && entry.eaten_on < today - MAX_DAYS_BACK
+    def today_for(user) = Time.use_zone(user.time_zone) { Time.zone.today }
 
+    # nil means "today in the user's time zone". Accepts a Date or an ISO 8601 date string.
+    # Returns [date, error_key]; error_key is nil when the date is acceptable.
+    def resolve_date(user, value)
+      today = today_for(user)
+      date = case value
+      when nil then today
+      when Date then value.is_a?(DateTime) ? nil : value
+      when String then (Date.iso8601(value) rescue nil)
+      end
+      return [ nil, :invalid ] if date.nil?
+      return [ date, :in_future ] if date > today
+      return [ date, :too_old ] if date < today - MAX_DAYS_BACK
+
+      [ date, nil ]
+    end
+
+    def date_failure(entry, date, key)
+      entry.eaten_on = date
+      options = key == :too_old ? { count: MAX_DAYS_BACK } : {}
+      failure(entry, :eaten_on, key, **options)
+    end
+
+    def save(entry)
       saved = ActiveRecord::Base.transaction(requires_new: true) { entry.save }
-      LogRecipe::Result.new(entry:, success: saved)
+      Result.new(entry:, success: saved)
     rescue ActiveRecord::InvalidForeignKey
-      fail(entry, :base, :not_visible)
+      failure(entry, :base, :no_longer_exists)
     end
   end
 end

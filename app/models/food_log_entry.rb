@@ -13,8 +13,17 @@ class FoodLogEntry < ApplicationRecord
   validates :meal_type, inclusion: { in: Recipe::MEAL_TYPES }
   validates :kind, inclusion: { in: KINDS }
   validates :name, presence: true, length: { maximum: 255 }
-  validates :grams, numericality: { greater_than: 0, less_than_or_equal_to: 100_000 }, allow_nil: true
+  validates :grams, numericality: { greater_than: 0, less_than_or_equal_to: 100_000 }
   validates :kcal, :protein, :fat, :carbs, :fiber, numericality: { in: 0..100_000 }
 
-  scope :on, ->(date) { where(eaten_on: date) }
+  validate :links_match_kind
+
+  scope :for_day, ->(date) { where(eaten_on: date) }
+
+  private
+
+  def links_match_kind
+    errors.add(:product, :present) if kind == "recipe" && product_id
+    errors.add(:recipe, :present) if kind == "product" && recipe_id
+  end
 end
