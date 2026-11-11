@@ -28,6 +28,10 @@ module Pantry
       [ quantity, nil ]
     end
 
+    # Locks all pantry rows of the user (in id order, so two callers cannot deadlock). Allocation
+    # services take this first, so they are serialised per user and against stock changes.
+    def lock_items(user) = PantryItem.lock.where(user_id: user.id).order(:id)
+
     # nil or blank means "leave as is"; otherwise a Date or ISO 8601 string, or :invalid.
     def parse_expiry(value)
       return nil if value.nil? || (value.is_a?(String) && value.strip.empty?)

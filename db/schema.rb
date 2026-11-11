@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_185425) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_223108) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -41,8 +41,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_185425) do
     t.check_constraint "grams > 0::numeric AND grams <= 100000::numeric", name: "food_log_entries_grams_check"
     t.check_constraint "kcal >= 0::numeric AND kcal <= 100000::numeric", name: "food_log_entries_kcal_check"
     t.check_constraint "kind::text = 'recipe'::text AND product_id IS NULL OR kind::text = 'product'::text AND recipe_id IS NULL", name: "food_log_entries_kind_links_check"
-    t.check_constraint "kind::text = ANY (ARRAY['recipe'::character varying, 'product'::character varying]::text[])", name: "food_log_entries_kind_check"
-    t.check_constraint "meal_type::text = ANY (ARRAY['breakfast'::character varying, 'lunch'::character varying, 'dinner'::character varying, 'snack'::character varying]::text[])", name: "food_log_entries_meal_type_check"
+    t.check_constraint "kind::text = ANY (ARRAY['recipe'::character varying::text, 'product'::character varying::text])", name: "food_log_entries_kind_check"
+    t.check_constraint "meal_type::text = ANY (ARRAY['breakfast'::character varying::text, 'lunch'::character varying::text, 'dinner'::character varying::text, 'snack'::character varying::text])", name: "food_log_entries_meal_type_check"
     t.check_constraint "protein >= 0::numeric AND protein <= 100000::numeric", name: "food_log_entries_protein_check"
   end
 
@@ -61,9 +61,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_185425) do
     t.index ["recipe_id"], name: "index_meal_plan_entries_on_recipe_id"
     t.index ["user_id", "planned_on"], name: "index_meal_plan_entries_on_user_id_and_planned_on"
     t.check_constraint "\"position\" >= 0 AND \"position\" <= 32767", name: "meal_plan_entries_position_check"
-    t.check_constraint "meal_type::text = ANY (ARRAY['breakfast'::character varying, 'lunch'::character varying, 'dinner'::character varying, 'snack'::character varying]::text[])", name: "meal_plan_entries_meal_type_check"
-    t.check_constraint "source::text = ANY (ARRAY['manual'::character varying, 'creator_plan'::character varying, 'auto'::character varying]::text[])", name: "meal_plan_entries_source_check"
+    t.check_constraint "meal_type::text = ANY (ARRAY['breakfast'::character varying::text, 'lunch'::character varying::text, 'dinner'::character varying::text, 'snack'::character varying::text])", name: "meal_plan_entries_meal_type_check"
+    t.check_constraint "source::text = ANY (ARRAY['manual'::character varying::text, 'creator_plan'::character varying::text, 'auto'::character varying::text])", name: "meal_plan_entries_source_check"
     t.check_constraint "target_kcal IS NULL OR target_kcal > 0::numeric AND target_kcal <= 100000::numeric", name: "meal_plan_entries_target_kcal_check"
+  end
+
+  create_table "pantry_allocations", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "pantry_item_id", null: false
+    t.uuid "meal_plan_entry_id", null: false
+    t.decimal "quantity", precision: 10, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["meal_plan_entry_id", "pantry_item_id"], name: "idx_on_meal_plan_entry_id_pantry_item_id_f484e4ce8d", unique: true
+    t.index ["pantry_item_id"], name: "index_pantry_allocations_on_pantry_item_id"
+    t.check_constraint "quantity > 0::numeric AND quantity <= 1000000::numeric", name: "pantry_allocations_quantity_check"
   end
 
   create_table "pantry_items", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -79,7 +90,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_185425) do
     t.index ["user_id", "product_id"], name: "index_pantry_items_on_user_id_and_product_id", unique: true
     t.check_constraint "note IS NULL OR char_length(note::text) <= 500", name: "pantry_items_note_check"
     t.check_constraint "quantity >= 0::numeric AND quantity <= 1000000::numeric", name: "pantry_items_quantity_check"
-    t.check_constraint "unit::text = ANY (ARRAY['g'::character varying, 'piece'::character varying]::text[])", name: "pantry_items_unit_check"
+    t.check_constraint "unit::text = ANY (ARRAY['g'::character varying::text, 'piece'::character varying::text])", name: "pantry_items_unit_check"
   end
 
   create_table "product_categories", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -139,7 +150,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_185425) do
     t.check_constraint "kcal_100g >= 0::numeric AND kcal_100g <= 1000::numeric", name: "product_variants_kcal_100g_check"
     t.check_constraint "name IS NULL OR btrim(name::text) <> ''::text AND char_length(name::text) <= 255", name: "product_variants_name_check"
     t.check_constraint "protein_100g >= 0::numeric AND protein_100g <= 100::numeric", name: "product_variants_protein_100g_check"
-    t.check_constraint "quality::text = ANY (ARRAY['label'::character varying, 'estimate'::character varying]::text[])", name: "product_variants_quality_check"
+    t.check_constraint "quality::text = ANY (ARRAY['label'::character varying::text, 'estimate'::character varying::text])", name: "product_variants_quality_check"
     t.check_constraint "salt_100g IS NULL OR salt_100g >= 0::numeric AND salt_100g <= 100::numeric", name: "product_variants_salt_100g_check"
     t.check_constraint "saturated_fat_100g IS NULL OR saturated_fat_100g >= 0::numeric AND saturated_fat_100g <= 100::numeric", name: "product_variants_saturated_fat_100g_check"
     t.check_constraint "sugars_100g IS NULL OR sugars_100g >= 0::numeric AND sugars_100g <= 100::numeric", name: "product_variants_sugars_100g_check"
@@ -172,7 +183,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_185425) do
     t.check_constraint "grams_per_piece IS NULL OR grams_per_piece > 0::numeric AND grams_per_piece <= 10000::numeric", name: "products_grams_per_piece_check"
     t.check_constraint "kcal_100g >= 0::numeric AND kcal_100g <= 1000::numeric", name: "products_kcal_100g_check"
     t.check_constraint "protein_100g >= 0::numeric AND protein_100g <= 100::numeric", name: "products_protein_100g_check"
-    t.check_constraint "quality::text = ANY (ARRAY['usda'::character varying, 'estimate'::character varying]::text[])", name: "products_quality_check"
+    t.check_constraint "quality::text = ANY (ARRAY['usda'::character varying::text, 'estimate'::character varying::text])", name: "products_quality_check"
   end
 
   create_table "recipe_ingredients", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -190,8 +201,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_185425) do
     t.check_constraint "\"position\" >= 0 AND \"position\" <= 32767", name: "recipe_ingredients_position_check"
     t.check_constraint "grams > 0::numeric AND grams <= 100000::numeric", name: "recipe_ingredients_grams_check"
     t.check_constraint "original_text IS NULL OR char_length(original_text) <= 1000", name: "recipe_ingredients_original_text_check"
-    t.check_constraint "rounding::text = ANY (ARRAY['none'::character varying, 'whole'::character varying, 'half'::character varying, 'step_5g'::character varying]::text[])", name: "recipe_ingredients_rounding_check"
-    t.check_constraint "scale_mode::text = ANY (ARRAY['linear'::character varying, 'fixed'::character varying]::text[])", name: "recipe_ingredients_scale_mode_check"
+    t.check_constraint "rounding::text = ANY (ARRAY['none'::character varying::text, 'whole'::character varying::text, 'half'::character varying::text, 'step_5g'::character varying::text])", name: "recipe_ingredients_rounding_check"
+    t.check_constraint "scale_mode::text = ANY (ARRAY['linear'::character varying::text, 'fixed'::character varying::text])", name: "recipe_ingredients_scale_mode_check"
   end
 
   create_table "recipe_steps", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -233,12 +244,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_185425) do
     t.index ["author_id", "name"], name: "index_recipes_on_author_id_and_name", unique: true
     t.check_constraint "batch_servings >= 1 AND batch_servings <= 100", name: "recipes_batch_servings_check"
     t.check_constraint "btrim(name::text) <> ''::text AND char_length(name::text) <= 255", name: "recipes_name_check"
-    t.check_constraint "meal_type::text = ANY (ARRAY['breakfast'::character varying, 'lunch'::character varying, 'dinner'::character varying, 'snack'::character varying]::text[])", name: "recipes_meal_type_check"
+    t.check_constraint "meal_type::text = ANY (ARRAY['breakfast'::character varying::text, 'lunch'::character varying::text, 'dinner'::character varying::text, 'snack'::character varying::text])", name: "recipes_meal_type_check"
     t.check_constraint "notes IS NULL OR char_length(notes) <= 20000", name: "recipes_notes_check"
     t.check_constraint "prep_minutes IS NULL OR prep_minutes >= 0 AND prep_minutes <= 10000", name: "recipes_prep_minutes_check"
     t.check_constraint "source IS NULL OR char_length(source::text) <= 255", name: "recipes_source_check"
     t.check_constraint "source_text IS NULL OR char_length(source_text) <= 50000", name: "recipes_source_text_check"
-    t.check_constraint "visibility::text = ANY (ARRAY['private'::character varying, 'public'::character varying]::text[])", name: "recipes_visibility_check"
+    t.check_constraint "visibility::text = ANY (ARRAY['private'::character varying::text, 'public'::character varying::text])", name: "recipes_visibility_check"
   end
 
   create_table "sessions", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -285,7 +296,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_185425) do
     t.string "role", default: "user", null: false
     t.string "time_zone", default: "Europe/Warsaw", null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
-    t.check_constraint "role::text = ANY (ARRAY['user'::character varying, 'creator'::character varying, 'admin'::character varying]::text[])", name: "users_role_check"
+    t.check_constraint "role::text = ANY (ARRAY['user'::character varying::text, 'creator'::character varying::text, 'admin'::character varying::text])", name: "users_role_check"
   end
 
   add_foreign_key "food_log_entries", "products", on_delete: :nullify
@@ -294,6 +305,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_185425) do
   add_foreign_key "meal_plan_entries", "food_log_entries", on_delete: :nullify
   add_foreign_key "meal_plan_entries", "recipes", on_delete: :cascade
   add_foreign_key "meal_plan_entries", "users", on_delete: :cascade
+  add_foreign_key "pantry_allocations", "meal_plan_entries", on_delete: :cascade
+  add_foreign_key "pantry_allocations", "pantry_items", on_delete: :cascade
   add_foreign_key "pantry_items", "products", on_delete: :cascade
   add_foreign_key "pantry_items", "users", on_delete: :cascade
   add_foreign_key "product_packages", "product_variants", column: "variant_id", on_delete: :cascade

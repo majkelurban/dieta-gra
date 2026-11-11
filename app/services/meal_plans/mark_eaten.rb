@@ -3,7 +3,7 @@ module MealPlans
   # was planned for (so a forgotten meal marked the next day lands on its own day), using the
   # entry's meal type and target kcal, and links the log entry back. The plan entry row is
   # locked, so double clicks and races cannot log the meal twice; if the link cannot be saved,
-  # the log entry is rolled back too.
+  # the log entry is rolled back too. Its pantry reservations are dropped once it is eaten.
   #
   # Returns a MealPlans::Result with `entry` and `food_log_entry`. Failures: unknown entry, already
   # eaten, and anything LogRecipe refuses (future day, invisible recipe,
@@ -27,7 +27,10 @@ module MealPlans
           next Result.new(entry: found, success: false)
         end
 
-        Result.new(entry: found, food_log_entry: log.entry, success: found.update(food_log_entry: log.entry))
+        saved = found.update(food_log_entry: log.entry)
+        # The meal is eaten, so its pantry reservations are over (deducting stock comes in 4c).
+        PantryAllocation.where(meal_plan_entry_id: found.id).delete_all if saved
+        Result.new(entry: found, food_log_entry: log.entry, success: saved)
       end
     end
   end

@@ -84,6 +84,10 @@ en:
               invalid_quantity: "Quantity must be a number above zero (a stock-take may set zero)"
               too_much: "The total quantity would be too large"
               no_longer_exists: "This item no longer exists"
+        pantry_allocation:
+          attributes:
+            base:
+              different_owner: "The pantry row and the meal belong to different users"
         meal_plan_entry:
           attributes:
             planned_on:
