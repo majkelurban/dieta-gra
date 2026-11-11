@@ -161,7 +161,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_103441) do
   add_foreign_key "product_packages", "products", on_delete: :cascade
   add_foreign_key "products", "product_categories", column: "category_id"
   add_foreign_key "products", "users", column: "owner_user_id", on_delete: :cascade
-  add_foreign_key "recipe_ingredients", "products", on_delete: :restrict
+  add_foreign_key "recipe_ingredients", "products", deferrable: :deferred
   add_foreign_key "recipe_ingredients", "recipes", on_delete: :cascade
   add_foreign_key "recipes", "users", column: "author_id", on_delete: :cascade
   add_foreign_key "sessions", "users"

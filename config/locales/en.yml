@@ -55,5 +55,6 @@ en:
             base:
               not_allowed: "You are not allowed to change ingredients of this recipe"
               product_not_usable: "This product cannot be used in this recipe"
+              recipe_or_product_missing: "The recipe or the product no longer exists"
             rounding:
               needs_piece_weight: "needs a product with a piece weight (grams per piece)"

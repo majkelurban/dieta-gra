@@ -91,7 +91,7 @@ RSpec.describe Recipes::AddIngredient do
     skip_validations
     result = call(to: gone)
     expect(result).not_to be_success
-    expect(result.ingredient.errors[:base]).to eq([ "This product cannot be used in this recipe" ])
+    expect(result.ingredient.errors[:base]).to eq([ "The recipe or the product no longer exists" ])
   end
 
   it "stays usable inside an outer transaction after a duplicate" do

@@ -5,6 +5,9 @@ RSpec.describe RecipeIngredient do
   let!(:recipe) { create_recipe(author:) }
   let!(:product) { create_product }
 
+  # The product FK is deferred to commit; specs run in a transaction, so force the check.
+  def settle_deferred_constraints = ActiveRecord::Base.connection.execute("SET CONSTRAINTS ALL IMMEDIATE")
+
   def build_line(**overrides) = described_class.new({ recipe:, product:, grams: 100 }.merge(overrides))
 
   it "uses UUIDv7 ids and sensible defaults" do
@@ -92,7 +95,21 @@ RSpec.describe RecipeIngredient do
 
     it "blocks deleting a product used in a recipe (database RESTRICT)" do
       add_ingredient(recipe:, product:)
-      expect { Product.where(id: product.id).delete_all }.to raise_error(ActiveRecord::StatementInvalid, /RestrictViolation/)
+      expect do
+        Product.where(id: product.id).delete_all
+        settle_deferred_constraints
+      end.to raise_error(ActiveRecord::InvalidForeignKey)
+    end
+
+    it "still lets a user be deleted who owns both a private product and the recipe using it" do
+      mine = create_product(owner: author, name: "My jam")
+      add_ingredient(recipe:, product: mine)
+      expect do
+        User.where(id: author.id).delete_all
+        settle_deferred_constraints
+      end.not_to raise_error
+      expect(described_class.count).to eq(0)
+      expect(Product.where(id: mine.id)).to be_empty
     end
   end
 end

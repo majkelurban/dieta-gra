@@ -2,8 +2,10 @@ class CreateRecipeIngredients < ActiveRecord::Migration[8.1]
   def change
     create_table :recipe_ingredients, id: :uuid, default: -> { "uuidv7()" } do |t|
       t.references :recipe, null: false, type: :uuid, index: false, foreign_key: { on_delete: :cascade }
-      # RESTRICT: a product used in a recipe cannot be deleted from under it.
-      t.references :product, null: false, type: :uuid, foreign_key: { on_delete: :restrict }
+      # No cascade: a product used by a surviving recipe cannot be deleted. The check is deferred to
+      # commit, so deleting a user who owns both the product and the recipe still works (the cascade
+      # removes products before recipes, and an immediate check would fail in between).
+      t.references :product, null: false, type: :uuid, foreign_key: { deferrable: :deferred }
       t.integer :position, null: false, default: 0
       t.decimal :grams, precision: 9, scale: 2, null: false
       t.text :original_text

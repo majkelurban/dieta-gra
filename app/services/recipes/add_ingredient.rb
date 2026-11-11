@@ -7,6 +7,10 @@ module Recipes
   # The line is built detached (by ids), so a refused or invalid line never shows up in
   # `recipe.ingredients` in memory.
   #
+  # NOTE for the future publish path: this rule is only checked here. Publishing a private
+  # recipe (or making a used product private) must re-check that no private product is used.
+  # `position` is not assigned automatically; callers pass it (default 0, then ordered by id).
+  #
   # Returns a Result with `ingredient` and `success?`. Refusals (including a missing
   # user), a missing recipe or product, validation failures, a product already in the
   # recipe (even under a race) and rows deleted in the meantime give a failed Result.
@@ -41,7 +45,7 @@ module Recipes
     rescue ActiveRecord::RecordNotUnique
       failure(ingredient, :product_id, :taken)
     rescue ActiveRecord::InvalidForeignKey
-      failure(ingredient, :base, :product_not_usable)
+      failure(ingredient, :base, :recipe_or_product_missing)
     end
 
     private

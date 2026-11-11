@@ -69,7 +69,9 @@ RSpec.describe Recipes::Scale do
 
     it "never rounds a piece ingredient below one egg" do
       result = scale(100)
-      expect(line_for(result, egg).pieces).to eq(1) if result.success?
+      expect(result).to be_success
+      expect(line_for(result, egg).pieces).to eq(1)
+      expect(result.deviation_kcal).to be > 0
     end
   end
 
@@ -115,6 +117,18 @@ RSpec.describe Recipes::Scale do
       expect(scale(300).error).to eq(:target_too_low)
     end
 
+    it "rejects infinite, NaN and absurdly large targets" do
+      add_ingredient(recipe:, product: oats)
+      [ Float::INFINITY, Float::NAN, 1e30, 100_001, 0.5 ].each { |t| expect(scale(t).error).to eq(:invalid_target) }
+    end
+
+    it "fails instead of raising when a piece-rounded product lost its piece weight" do
+      add_ingredient(recipe:, product: oats)
+      add_ingredient(recipe:, product: egg, grams: 55, rounding: "whole")
+      egg.update_column(:grams_per_piece, nil)
+      expect(scale(1000).error).to eq(:piece_weight_missing)
+    end
+
     it "returns an empty, falsy-success result on failure" do
       result = scale(2000)
       expect(result).not_to be_success
@@ -123,9 +137,37 @@ RSpec.describe Recipes::Scale do
     end
   end
 
-  it "accepts decimal and big targets" do
+  it "accepts decimal targets and returns the same exact result for Float and BigDecimal" do
     add_ingredient(recipe:, product: oats, grams: 100)
-    expect(scale(BigDecimal("1800.5"))).to be_success
-    expect(scale(1800.5)).to be_success
+    a = scale(BigDecimal("1800.5"))
+    expect(a.factor).to eq((BigDecimal("1800.5") / 400).round(4))
+    expect(a.totals.kcal).to be_within(0.2).of(1800.5) # grams are rounded to 0.1 g
+    expect(scale(1800.5).totals).to eq(a.totals)
+  end
+
+  it "never rounds or scales fixed lines, even with a rounding mode" do
+    add_ingredient(recipe:, product: oats, grams: 100)
+    add_ingredient(recipe:, product: salt, grams: 2, scale_mode: "fixed", rounding: "step_5g")
+    expect(line_for(scale(1000), salt).grams).to eq(2)
+  end
+
+  it "keeps a half-piece minimum of 0.5" do
+    add_ingredient(recipe:, product: oats, grams: 100)
+    add_ingredient(recipe:, product: egg, grams: 20, rounding: "half")
+    expect(line_for(scale(400), egg).pieces).to eq(0.5)
+  end
+
+  it "reports a large deviation instead of hiding it" do
+    add_ingredient(recipe:, product: oats, grams: 10)
+    add_ingredient(recipe:, product: egg, grams: 55, rounding: "whole")
+    result = scale(60)
+    expect(result).to be_success
+    expect(result.deviation_kcal).to be > 30 # one egg alone is 82.5 kcal
+  end
+
+  it "fails with nothing_to_scale for a zero-energy linear set" do
+    water = create_product(name: "Water", kcal_100g: 0, protein_100g: 0, fat_100g: 0, carbs_100g: 0)
+    add_ingredient(recipe:, product: water, grams: 250)
+    expect(scale(500).error).to eq(:nothing_to_scale)
   end
 end
