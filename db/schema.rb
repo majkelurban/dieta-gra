@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_164505) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_165533) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -44,6 +44,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_164505) do
     t.check_constraint "kind::text = ANY (ARRAY['recipe'::character varying, 'product'::character varying]::text[])", name: "food_log_entries_kind_check"
     t.check_constraint "meal_type::text = ANY (ARRAY['breakfast'::character varying, 'lunch'::character varying, 'dinner'::character varying, 'snack'::character varying]::text[])", name: "food_log_entries_meal_type_check"
     t.check_constraint "protein >= 0::numeric AND protein <= 100000::numeric", name: "food_log_entries_protein_check"
+  end
+
+  create_table "meal_plan_entries", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "recipe_id", null: false
+    t.uuid "food_log_entry_id"
+    t.date "planned_on", null: false
+    t.string "meal_type", null: false
+    t.integer "position", default: 0, null: false
+    t.string "source", default: "manual", null: false
+    t.decimal "target_kcal", precision: 8, scale: 1
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["food_log_entry_id"], name: "index_meal_plan_entries_on_food_log_entry_id", unique: true, where: "(food_log_entry_id IS NOT NULL)"
+    t.index ["recipe_id"], name: "index_meal_plan_entries_on_recipe_id"
+    t.index ["user_id", "planned_on"], name: "index_meal_plan_entries_on_user_id_and_planned_on"
+    t.check_constraint "\"position\" >= 0 AND \"position\" <= 32767", name: "meal_plan_entries_position_check"
+    t.check_constraint "meal_type::text = ANY (ARRAY['breakfast'::character varying, 'lunch'::character varying, 'dinner'::character varying, 'snack'::character varying]::text[])", name: "meal_plan_entries_meal_type_check"
+    t.check_constraint "source::text = ANY (ARRAY['manual'::character varying, 'creator_plan'::character varying, 'auto'::character varying]::text[])", name: "meal_plan_entries_source_check"
+    t.check_constraint "target_kcal IS NULL OR target_kcal > 0::numeric AND target_kcal <= 100000::numeric", name: "meal_plan_entries_target_kcal_check"
   end
 
   create_table "product_categories", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -253,6 +273,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_164505) do
   add_foreign_key "food_log_entries", "products", on_delete: :nullify
   add_foreign_key "food_log_entries", "recipes", on_delete: :nullify
   add_foreign_key "food_log_entries", "users", on_delete: :cascade
+  add_foreign_key "meal_plan_entries", "food_log_entries", on_delete: :nullify
+  add_foreign_key "meal_plan_entries", "recipes", on_delete: :cascade
+  add_foreign_key "meal_plan_entries", "users", on_delete: :cascade
   add_foreign_key "product_packages", "product_variants", column: "variant_id", on_delete: :cascade
   add_foreign_key "product_packages", "products", on_delete: :cascade
   add_foreign_key "product_variants", "products", on_delete: :cascade

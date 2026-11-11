@@ -6,7 +6,7 @@ module FoodLog
   # `target_kcal` (energy of the portion) it is calculated by Recipes::Scale; the stored kcal is
   # what is actually eaten and `Result#deviation_kcal` tells how far it is from the target.
   # `eaten_on` defaults to today in the user's time zone (Date or ISO 8601 string; no future,
-  # at most 30 days back). `meal_type` defaults to the recipe's.
+  # any day in the past, never the future). `meal_type` defaults to the recipe's.
   #
   # Returns a FoodLog::Result. Failures: missing user or recipe, invisible or deleted recipe,
   # recipe that cannot be calculated, bad date or target, validation errors.
