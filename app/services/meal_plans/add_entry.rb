@@ -1,6 +1,6 @@
 module MealPlans
   # Plans a recipe on a day in a slot. The recipe is re-read through `Recipe.visible_to(user)`.
-  # `planned_on` is required (Date or ISO 8601 string): any future day, at most 30 days back.
+  # `planned_on` is required (Date or ISO 8601 string): any day, past or future.
   # `meal_type` defaults to the recipe's; the entry goes to the end of that slot. `target_kcal`
   # (energy of one portion) is optional. `source` is manual, creator_plan or auto.
   #
@@ -27,8 +27,7 @@ module MealPlans
       return Support.failure(entry, :base, :invalid_meal_type) unless Recipe::MEAL_TYPES.include?(meal_type)
 
       date = FoodLog::Entries.parse_date(@planned_on)
-      error = Support.date_error(@user, date)
-      return Support.failure(entry, :planned_on, error, **(error == :too_old ? { count: Support::MAX_DAYS_BACK } : {})) if error
+      return Support.failure(entry, :planned_on, :invalid) if date.nil?
 
       recipe = Recipe.visible_to(@user).find_by(id: @recipe.id)
       return Support.failure(entry, :base, :not_visible) if recipe.nil?

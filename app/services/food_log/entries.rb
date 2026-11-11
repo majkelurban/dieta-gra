@@ -1,8 +1,6 @@
 module FoodLog
   # Shared helpers for the logging services (date rules, saving, failures).
   module Entries
-    MAX_DAYS_BACK = 30
-
     module_function
 
     def failure(entry, attribute, error, **options)
@@ -30,15 +28,13 @@ module FoodLog
       date = value.nil? ? today : parse_date(value)
       return [ nil, :invalid ] if date.nil?
       return [ date, :in_future ] if date > today
-      return [ date, :too_old ] if date < today - MAX_DAYS_BACK
 
       [ date, nil ]
     end
 
     def date_failure(entry, date, key)
       entry.eaten_on = date
-      options = key == :too_old ? { count: MAX_DAYS_BACK } : {}
-      failure(entry, :eaten_on, key, **options)
+      failure(entry, :eaten_on, key)
     end
 
     def save(entry)

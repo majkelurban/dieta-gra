@@ -1,20 +1,11 @@
 module MealPlans
   # Shared helpers for the plan services.
   module Support
-    MAX_DAYS_BACK = FoodLog::Entries::MAX_DAYS_BACK
-
     module_function
 
-    def failure(entry, attribute, error, **options)
-      entry.errors.add(attribute, error, **options)
+    def failure(entry, attribute, error)
+      entry.errors.add(attribute, error)
       Result.new(entry:, success: false)
-    end
-
-    # Plan entries may be placed up to 30 days back and any time ahead.
-    def date_error(user, date)
-      return :invalid if date.nil?
-
-      :too_old if date < FoodLog::Entries.today_for(user) - MAX_DAYS_BACK
     end
 
     # Runs the block in a savepoint with the user's plan entry locked (re-read by id AND owner inside

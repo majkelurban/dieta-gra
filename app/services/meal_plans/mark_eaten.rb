@@ -6,7 +6,7 @@ module MealPlans
   # the log entry is rolled back too.
   #
   # Returns a MealPlans::Result with `entry` and `food_log_entry`. Failures: unknown entry, already
-  # eaten, and anything LogRecipe refuses (future day, more than 30 days back, invisible recipe,
+  # eaten, and anything LogRecipe refuses (future day, invisible recipe,
   # uncalculable recipe): its messages are copied to `entry.errors[:base]`.
   class MarkEaten
     def self.call(...) = new(...).call

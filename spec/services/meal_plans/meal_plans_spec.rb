@@ -56,12 +56,16 @@ RSpec.describe "MealPlans" do
   end
 
   describe "date boundaries at a fixed time" do
-    it "uses the user's local day (Pacific/Tongatapu is a day ahead of UTC)" do
+    it "uses the user's local day for the future check (Pacific/Tongatapu is a day ahead of UTC)" do
       user.update!(time_zone: "Pacific/Tongatapu")
       travel_to(Time.utc(2026, 11, 11, 12, 0)) do # 01:00 on the 12th locally
         expect(MealPlans::AddEntry.call(user:, recipe:, planned_on: Date.new(2026, 10, 13))).to be_success
         r = MealPlans::AddEntry.call(user:, recipe:, planned_on: Date.new(2026, 10, 12))
-        expect(r.entry.errors[:planned_on]).to eq([ "cannot be more than 30 days in the past" ])
+        expect(r).to be_success
+        # local today is the 12th, so the 12th is not the future for MarkEaten and the 13th is
+        expect(MealPlans::MarkEaten.call(user:, entry: r.entry)).to be_success
+        future = MealPlans::AddEntry.call(user:, recipe:, planned_on: Date.new(2026, 11, 13)).entry
+        expect(MealPlans::MarkEaten.call(user:, entry: future)).not_to be_success
       end
     end
   end
@@ -83,12 +87,9 @@ RSpec.describe "MealPlans" do
       expect(r.entry).to have_attributes(planned_on: today + 3, target_kcal: 500, source: "creator_plan")
     end
 
-    it "allows any future day and 30 days back, not 31" do
+    it "allows any day, far past or far future" do
       expect(call(planned_on: today + 400)).to be_success
-      expect(call(planned_on: today - 30)).to be_success
-      r = call(planned_on: today - 31)
-      expect(r).not_to be_success
-      expect(r.entry.errors[:planned_on]).to eq([ "cannot be more than 30 days in the past" ])
+      expect(call(planned_on: today - 400)).to be_success
     end
 
     it "rejects bad dates, Time and DateTime" do
@@ -211,15 +212,17 @@ RSpec.describe "MealPlans" do
       expect(FoodLogEntry.count).to eq(1)
     end
 
-    it "refuses future days and days more than 30 back, and logs nothing" do
+    it "refuses future days and logs nothing" do
       future = create_plan_entry(user:, recipe:, planned_on: today + 1)
-      old = create_plan_entry(user:, recipe:, planned_on: today - 31)
-      [ future, old ].each do |e|
-        r = described_class.call(user:, entry: e)
-        expect(r).not_to be_success
-        expect(r.entry.errors[:base]).not_to be_empty
-      end
+      r = described_class.call(user:, entry: future)
+      expect(r).not_to be_success
+      expect(r.entry.errors[:base]).to eq([ "Eaten on cannot be in the future" ])
       expect(FoodLogEntry.count).to eq(0)
+    end
+
+    it "lets a forgotten meal from long ago be marked on its own day" do
+      old = create_plan_entry(user:, recipe:, planned_on: today - 90)
+      expect(described_class.call(user:, entry: old).food_log_entry.eaten_on).to eq(today - 90)
     end
 
     it "refuses unknown and foreign entries" do

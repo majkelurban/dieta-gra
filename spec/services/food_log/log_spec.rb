@@ -68,24 +68,23 @@ RSpec.describe "FoodLog logging" do
       expect(described_class.call(user:, recipe: stale).entry.name).to eq("Fresh")
     end
 
-    it "accepts today, 30 days back, ISO strings; refuses future, older, garbage and wrong types" do
+    it "accepts today, any past day, ISO strings; refuses future, garbage and wrong types" do
       expect(call(eaten_on: today)).to be_success
-      expect(call(eaten_on: today - 30)).to be_success
+      expect(call(eaten_on: today - 400)).to be_success
       expect(call(eaten_on: (today - 1).iso8601).entry.eaten_on).to eq(today - 1)
-      expect(call(eaten_on: today - 31).entry.errors[:eaten_on]).to eq([ "cannot be more than 30 days in the past" ])
       expect(call(eaten_on: today + 1).entry.errors[:eaten_on]).to eq([ "cannot be in the future" ])
       [ "abc", "2026-02-30", 5, Time.current, DateTime.now ].each do |bad|
         expect(call(eaten_on: bad).entry.errors[:eaten_on]).to eq([ "is not a valid date" ])
       end
-      expect(FoodLogEntry.where(eaten_on: [ today - 31, today + 1 ]).count).to eq(0)
+      expect(FoodLogEntry.where(eaten_on: today + 1).count).to eq(0)
     end
 
-    it "uses today in the user's time zone, also near the 30 day boundary" do
+    it "uses today in the user's time zone, also around local midnight" do
       user.update!(time_zone: "Pacific/Auckland")
       travel_to Time.utc(2026, 11, 11, 23, 30) do # already Nov 12 in Auckland
         expect(call.entry.eaten_on).to eq(Date.new(2026, 11, 12))
-        expect(call(eaten_on: Date.new(2026, 10, 13))).to be_success
-        expect(call(eaten_on: Date.new(2026, 10, 12))).not_to be_success
+        expect(call(eaten_on: Date.new(2026, 11, 12))).to be_success
+        expect(call(eaten_on: Date.new(2026, 11, 13))).not_to be_success
       end
       user.update!(time_zone: "America/Los_Angeles")
       travel_to Time.utc(2026, 11, 12, 3, 0) do # still Nov 11 in LA
@@ -141,14 +140,14 @@ RSpec.describe "FoodLog logging" do
       end
     end
 
-    it "refuses somebody else's private product, a bad meal type and dates out of range" do
+    it "refuses somebody else's private product, a bad meal type and future dates" do
       theirs = create_product(owner: other, name: "Theirs")
       expect(described_class.call(user:, product: theirs, grams: 10, meal_type: "snack").entry.errors[:base]).to be_present
       expect(call(meal_type: "brunch").entry.errors[:meal_type]).to be_present
       expect(call(eaten_on: today + 1).entry.errors[:eaten_on]).to be_present
-      expect(call(eaten_on: today - 31).entry.errors[:eaten_on]).to be_present
       expect(call(eaten_on: "junk").entry.errors[:eaten_on]).to be_present
       expect(FoodLogEntry.count).to eq(0)
+      expect(call(eaten_on: today - 400)).to be_success
     end
 
     it "logs stored product data, not the caller's modified object" do

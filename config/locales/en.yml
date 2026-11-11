@@ -71,7 +71,6 @@ en:
           attributes:
             planned_on:
               invalid: "is not a valid date"
-              too_old: "cannot be more than %{count} days in the past"
             base:
               not_visible: "This item is not available to you"
               not_found: "This plan entry does not exist"
@@ -84,7 +83,6 @@ en:
           attributes:
             eaten_on:
               in_future: "cannot be in the future"
-              too_old: "cannot be more than %{count} days in the past"
               invalid: "is not a valid date"
             base:
               not_visible: "This item is not available to you"
