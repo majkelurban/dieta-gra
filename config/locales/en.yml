@@ -44,3 +44,9 @@ en:
           attributes:
             base:
               not_allowed: "You are not allowed to change packages of this product"
+        recipe:
+          attributes:
+            visibility:
+              not_allowed: "Only creators and admins can publish recipes"
+            quality:
+              not_allowed: "Only creators and admins can mark a recipe as dietitian"
