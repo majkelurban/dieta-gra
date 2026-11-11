@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_103441) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_110257) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -84,6 +84,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_103441) do
     t.check_constraint "original_text IS NULL OR char_length(original_text) <= 1000", name: "recipe_ingredients_original_text_check"
     t.check_constraint "rounding::text = ANY (ARRAY['none'::character varying, 'whole'::character varying, 'half'::character varying, 'step_5g'::character varying]::text[])", name: "recipe_ingredients_rounding_check"
     t.check_constraint "scale_mode::text = ANY (ARRAY['linear'::character varying, 'fixed'::character varying]::text[])", name: "recipe_ingredients_scale_mode_check"
+  end
+
+  create_table "recipe_steps", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "recipe_id", null: false
+    t.integer "position", null: false
+    t.text "body", null: false
+    t.integer "minutes"
+    t.boolean "hands_on", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recipe_id", "position"], name: "index_recipe_steps_on_recipe_id_and_position", unique: true
+    t.check_constraint "\"position\" >= 0 AND \"position\" <= 999", name: "recipe_steps_position_check"
+    t.check_constraint "btrim(body) <> ''::text AND char_length(body) <= 5000", name: "recipe_steps_body_check"
+    t.check_constraint "minutes IS NULL OR minutes >= 0 AND minutes <= 10000", name: "recipe_steps_minutes_check"
+  end
+
+  create_table "recipe_tags", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "recipe_id", null: false
+    t.citext "tag", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recipe_id", "tag"], name: "index_recipe_tags_on_recipe_id_and_tag", unique: true
+    t.index ["tag"], name: "index_recipe_tags_on_tag"
+    t.check_constraint "btrim(tag::text) <> ''::text AND char_length(tag::text) <= 50", name: "recipe_tags_tag_check"
   end
 
   create_table "recipes", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -163,6 +187,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_103441) do
   add_foreign_key "products", "users", column: "owner_user_id", on_delete: :cascade
   add_foreign_key "recipe_ingredients", "products", deferrable: :deferred
   add_foreign_key "recipe_ingredients", "recipes", on_delete: :cascade
+  add_foreign_key "recipe_steps", "recipes", on_delete: :cascade
+  add_foreign_key "recipe_tags", "recipes", on_delete: :cascade
   add_foreign_key "recipes", "users", column: "author_id", on_delete: :cascade
   add_foreign_key "sessions", "users"
   add_foreign_key "user_goals", "users", on_delete: :cascade
