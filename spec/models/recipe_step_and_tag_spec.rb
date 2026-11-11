@@ -31,7 +31,7 @@ RSpec.describe "RecipeStep and RecipeTag" do
       build_step.save!
       expect(build_step).not_to be_valid
       expect { build_step.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
-      build_step(position: -0 + 1, body: "Bake").save!
+      build_step(position: 1, body: "Bake").save!
       expect(recipe.reload.steps.map(&:body)).to eq(%w[Mix Bake])
     end
 

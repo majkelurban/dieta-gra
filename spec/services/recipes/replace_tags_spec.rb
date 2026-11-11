@@ -38,6 +38,28 @@ RSpec.describe Recipes::ReplaceTags do
     expect(tags).to eq(%w[keep])
   end
 
+  it "lowercases Polish letters and dedupes them" do
+    expect(call([ "ŁÓDŹ", "łódź", "Żurek" ])).to be_success
+    expect(tags).to eq([ "łódź", "żurek" ])
+  end
+
+  it "exposes errors per tag and collapses blanks into one invalid tag" do
+    result = call([ "", " ", "ok" ])
+    expect(result.error).to eq(:invalid)
+    expect(result.tags.map { _1.errors.any? }).to eq([ true, false ])
+  end
+
+  it "rejects NUL bytes, bad encoding and counts duplicates toward the limit" do
+    [ [ "a\0" ], [ "\xff" ] ].each { |l| expect(call(l).error).to eq(:invalid_input) }
+    expect(call(Array.new(31, "same")).error).to eq(:too_many)
+  end
+
+  it "resets the caller's loaded association" do
+    recipe.tags.load
+    call(%w[a])
+    expect(recipe.tags.loaded?).to be(false)
+  end
+
   it "rejects wrong shapes and more than 30 tags" do
     [ nil, "x", [ 1 ], [ nil ] ].each { |l| expect(call(l).error).to eq(:invalid_input) }
     expect(call((1..31).map { "t#{_1}" }).error).to eq(:too_many)

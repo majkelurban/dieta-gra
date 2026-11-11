@@ -25,7 +25,7 @@ RSpec.describe Recipes::ReplaceSteps do
     expect(bodies).to eq([])
   end
 
-  it "ignores position, recipe_id and string keys' extras" do
+  it "ignores position and recipe_id, and accepts string keys" do
     other = create_recipe(author: stranger, name: "Other")
     call(list: [ { "body" => "A", "position" => 9, "recipe_id" => other.id } ])
     expect(recipe.steps.reload.map(&:position)).to eq([ 0 ])
@@ -56,6 +56,37 @@ RSpec.describe Recipes::ReplaceSteps do
     expect(call(list: Array.new(100) { { body: "s" } })).to be_success
   end
 
+  it "rejects non-string bodies, bad minutes, non-boolean hands_on, NUL bytes and bad encoding as invalid input" do
+    bad = [ { body: 123 }, { body: {} }, { body: [ "x" ] }, { body: "ok", minutes: "abc" }, { body: "ok", minutes: 2.5 },
+            { body: "ok", hands_on: "false" }, { body: "ok", hands_on: nil }, { body: "a\0b" }, { body: "\xff" } ]
+    bad.each { |step| expect(call(list: [ step ]).error).to eq(:invalid_input), step.inspect }
+  end
+
+  it "accepts minutes as a digit string and an omitted hands_on" do
+    expect(call(list: [ { body: "ok", minutes: "5" } ])).to be_success
+    expect(recipe.steps.reload.first).to have_attributes(minutes: 5, hands_on: true)
+  end
+
+  it "does not accept ActionController::Parameters (call to_h after permit)" do
+    params = ActionController::Parameters.new(body: "x").permit(:body)
+    expect(call(list: [ params ]).error).to eq(:invalid_input)
+    expect(call(list: [ params.to_h ])).to be_success
+  end
+
+  it "resets the caller's loaded association" do
+    recipe.steps.load
+    call
+    expect(recipe.steps.loaded?).to be(false)
+  end
+
+  it "restores old rows when authorization fails under the lock" do
+    call
+    stale = Recipe.find(recipe.id)
+    Recipe.where(id: recipe.id).update_all(author_id: stranger.id)
+    expect(call(to: stale).error).to eq(:not_allowed)
+    expect(RecipeStep.where(recipe_id: recipe.id).count).to eq(2)
+  end
+
   it "fails for a missing recipe" do
     expect(call(to: nil).error).to eq(:recipe_missing)
   end
@@ -76,6 +107,7 @@ RSpec.describe Recipes::ReplaceSteps do
     call
     ActiveRecord::Base.transaction do
       expect(call(list: [ { body: "" } ])).not_to be_success
+      expect(bodies).to eq(%w[Mix Bake]) # the failed call restored the old rows
       expect(call(list: [ { body: "New" } ])).to be_success
     end
     expect(bodies).to eq(%w[New])
