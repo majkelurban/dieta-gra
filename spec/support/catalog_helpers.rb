@@ -37,3 +37,13 @@ module VariantHelpers
 end
 
 RSpec.configure { |c| c.include VariantHelpers }
+
+module PlanHelpers
+  def user_today(user) = Time.use_zone(user.time_zone) { Time.zone.today }
+
+  def create_plan_entry(user:, recipe:, **overrides)
+    MealPlanEntry.create!({ planned_on: user_today(user), meal_type: "lunch", position: 0 }.merge(overrides).merge(user:, recipe:))
+  end
+end
+
+RSpec.configure { |c| c.include PlanHelpers }

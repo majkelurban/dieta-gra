@@ -67,6 +67,19 @@ en:
               recipe_or_product_missing: "The recipe or the product no longer exists"
             rounding:
               needs_piece_weight: "needs a product with a piece weight (grams per piece)"
+        meal_plan_entry:
+          attributes:
+            planned_on:
+              invalid: "is not a valid date"
+              too_old: "cannot be more than %{count} days in the past"
+            base:
+              not_visible: "This item is not available to you"
+              not_found: "This plan entry does not exist"
+              already_eaten: "This meal is already marked as eaten"
+              no_longer_exists: "This item no longer exists"
+              invalid_target: "Target kcal must be a number between 1 and 100000"
+              invalid_range: "The date range is invalid (at most 366 days, from before to)"
+              invalid_meal_type: "Unknown meal type"
         food_log_entry:
           attributes:
             eaten_on:

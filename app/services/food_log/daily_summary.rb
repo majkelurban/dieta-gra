@@ -51,18 +51,7 @@ module FoodLog
     private
 
     def resolve_date
-      case @date
-      when nil then Entries.today_for(@user)
-      when DateTime then nil
-      when Date then @date
-      when String then parse_iso(@date)
-      end
-    end
-
-    def parse_iso(value)
-      Date.iso8601(value)
-    rescue Date::Error
-      nil
+      @date.nil? ? Entries.today_for(@user) : Entries.parse_date(@date)
     end
 
     def remaining(goals, totals)

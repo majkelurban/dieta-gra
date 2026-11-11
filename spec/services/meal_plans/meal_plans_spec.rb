@@ -1,0 +1,222 @@
+require "rails_helper"
+
+RSpec.describe "MealPlans" do
+  include ActiveSupport::Testing::TimeHelpers
+
+  let!(:user) { create_user }
+  let!(:other) { create_user(email_address: "o@example.com") }
+  let!(:oats) { create_product(name: "Oats", kcal_100g: 400, protein_100g: 13, fat_100g: 7, carbs_100g: 60, fiber_100g: 10) }
+  let!(:recipe) { create_recipe(author: user, name: "Porridge", meal_type: "breakfast") }
+  let!(:other_recipe) { create_recipe(author: user, name: "Rice", meal_type: "lunch") }
+  let(:today) { user_today(user) }
+
+  before do
+    add_ingredient(recipe:, product: oats, grams: 100)
+    add_ingredient(recipe: other_recipe, product: oats, grams: 50)
+  end
+
+  describe MealPlans::AddEntry do
+    def call(**a) = described_class.call(user:, recipe:, planned_on: today, **a)
+
+    it "plans a recipe in its own slot and appends to the end of the slot" do
+      first = call
+      second = call
+      expect(first).to be_success
+      expect(first.entry).to have_attributes(user:, recipe:, planned_on: today, meal_type: "breakfast", position: 0, source: "manual")
+      expect(second.entry.position).to eq(1)
+      expect(call(meal_type: "snack").entry.position).to eq(0)
+    end
+
+    it "accepts ISO strings, a target and a source" do
+      r = call(planned_on: (today + 3).iso8601, target_kcal: 500, source: "creator_plan")
+      expect(r.entry).to have_attributes(planned_on: today + 3, target_kcal: 500, source: "creator_plan")
+    end
+
+    it "allows any future day and 30 days back, not 31" do
+      expect(call(planned_on: today + 400)).to be_success
+      expect(call(planned_on: today - 30)).to be_success
+      r = call(planned_on: today - 31)
+      expect(r).not_to be_success
+      expect(r.entry.errors[:planned_on]).to eq([ "cannot be more than 30 days in the past" ])
+    end
+
+    it "rejects bad dates, Time and DateTime" do
+      [ nil, "nope", Time.current, DateTime.now, 5 ].each do |bad|
+        r = call(planned_on: bad)
+        expect(r).not_to be_success
+        expect(r.entry.errors[:planned_on]).to eq([ "is not a valid date" ])
+      end
+    end
+
+    it "needs a user and a recipe" do
+      expect(described_class.call(user: nil, recipe:, planned_on: today)).not_to be_success
+      expect(described_class.call(user:, recipe: nil, planned_on: today)).not_to be_success
+    end
+
+    it "refuses recipes the user cannot see" do
+      mine = create_recipe(author: other, name: "Private")
+      r = described_class.call(user:, recipe: mine, planned_on: today)
+      expect(r).not_to be_success
+      expect(r.entry.errors[:base]).to eq([ "This item is not available to you" ])
+    end
+
+    it "plans public recipes of others" do
+      creator = create_user(role: "creator", email_address: "c@example.com")
+      pub = Recipes::Create.call(user: creator, **recipe_attributes(name: "Pub", visibility: "public")).recipe
+      expect(described_class.call(user:, recipe: pub, planned_on: today)).to be_success
+    end
+
+    it "handles a recipe deleted meanwhile" do
+      ghost = Recipe.new(id: SecureRandom.uuid)
+      expect(described_class.call(user:, recipe: ghost, planned_on: today)).not_to be_success
+    end
+
+    it "rejects a bad meal type and bad target" do
+      expect(call(meal_type: "brunch")).not_to be_success
+      expect(call(target_kcal: 0)).not_to be_success
+      expect(MealPlanEntry.count).to eq(0)
+    end
+  end
+
+  describe MealPlans::ReplaceEntry do
+    let!(:entry) { create_plan_entry(user:, recipe:, meal_type: "breakfast", target_kcal: 500) }
+
+    it "swaps the recipe and keeps the rest" do
+      r = described_class.call(user:, entry:, recipe: other_recipe)
+      expect(r).to be_success
+      expect(entry.reload).to have_attributes(recipe: other_recipe, meal_type: "breakfast", target_kcal: 500, position: 0)
+    end
+
+    it "refuses someone else's entry, invisible recipes, eaten entries and missing input" do
+      expect(described_class.call(user: other, entry:, recipe: other_recipe)).not_to be_success
+      expect(described_class.call(user:, entry:, recipe: create_recipe(author: other, name: "Z"))).not_to be_success
+      expect(described_class.call(user:, entry:, recipe: nil)).not_to be_success
+      expect(described_class.call(user: nil, entry:, recipe: other_recipe)).not_to be_success
+      expect(described_class.call(user:, entry: nil, recipe: other_recipe)).not_to be_success
+      MealPlans::MarkEaten.call(user:, entry:)
+      r = described_class.call(user:, entry:, recipe: other_recipe)
+      expect(r.entry.errors[:base]).to eq([ "This meal is already marked as eaten" ])
+      expect(entry.reload.recipe).to eq(recipe)
+    end
+  end
+
+  describe MealPlans::RemoveEntry do
+    let!(:entry) { create_plan_entry(user:, recipe:) }
+
+    it "removes an uneaten entry owned by the user" do
+      expect(described_class.call(user: other, entry:)).not_to be_success
+      expect { described_class.call(user:, entry:) }.to change(MealPlanEntry, :count).by(-1)
+    end
+
+    it "keeps eaten entries" do
+      MealPlans::MarkEaten.call(user:, entry:)
+      r = described_class.call(user:, entry:)
+      expect(r).not_to be_success
+      expect(MealPlanEntry.count).to eq(1)
+    end
+
+    it "reports an already removed entry" do
+      entry.destroy
+      expect(described_class.call(user:, entry:)).not_to be_success
+    end
+  end
+
+  describe MealPlans::MarkEaten do
+    it "logs one portion on the planned day with the entry's slot and links it" do
+      entry = create_plan_entry(user:, recipe:, planned_on: today - 2, meal_type: "snack")
+      r = described_class.call(user:, entry:)
+      expect(r).to be_success
+      expect(r.food_log_entry).to have_attributes(user:, recipe:, eaten_on: today - 2, meal_type: "snack", kcal: 400)
+      expect(entry.reload.food_log_entry).to eq(r.food_log_entry)
+      expect(entry).to be_eaten
+    end
+
+    it "uses the target kcal" do
+      entry = create_plan_entry(user:, recipe:, target_kcal: 600)
+      expect(described_class.call(user:, entry:).food_log_entry).to have_attributes(kcal: 600, grams: 150)
+    end
+
+    it "cannot log the same entry twice" do
+      entry = create_plan_entry(user:, recipe:)
+      described_class.call(user:, entry:)
+      r = described_class.call(user:, entry:)
+      expect(r.entry.errors[:base]).to eq([ "This meal is already marked as eaten" ])
+      expect(FoodLogEntry.count).to eq(1)
+    end
+
+    it "refuses future days and days more than 30 back, and logs nothing" do
+      future = create_plan_entry(user:, recipe:, planned_on: today + 1)
+      old = create_plan_entry(user:, recipe:, planned_on: today - 31)
+      [ future, old ].each do |e|
+        r = described_class.call(user:, entry: e)
+        expect(r).not_to be_success
+        expect(r.entry.errors[:base]).not_to be_empty
+      end
+      expect(FoodLogEntry.count).to eq(0)
+    end
+
+    it "refuses unknown and foreign entries" do
+      entry = create_plan_entry(user:, recipe:)
+      expect(described_class.call(user: other, entry:)).not_to be_success
+      expect(described_class.call(user: nil, entry:)).not_to be_success
+      expect(described_class.call(user:, entry: nil)).not_to be_success
+    end
+
+    it "marks the meal as eaten also when the recipe turned private to someone else" do
+      creator = create_user(role: "creator", email_address: "c@example.com")
+      pub = Recipes::Create.call(user: creator, **recipe_attributes(name: "Pub", visibility: "public")).recipe
+      add_ingredient(recipe: pub, product: oats, grams: 100)
+      entry = create_plan_entry(user:, recipe: pub)
+      pub.update!(visibility: "private")
+      r = described_class.call(user:, entry:)
+      expect(r).not_to be_success
+      expect(entry.reload).not_to be_eaten
+    end
+  end
+
+  describe MealPlans::Adjust do
+    def call(**a) = described_class.call(user:, from: today, to: today + 6, target_kcal: 550, **a)
+
+    it "sets the target on uneaten entries in the range only" do
+      inside = create_plan_entry(user:, recipe:, planned_on: today + 1)
+      edge = create_plan_entry(user:, recipe:, planned_on: today + 6)
+      outside = create_plan_entry(user:, recipe:, planned_on: today + 7)
+      eaten = create_plan_entry(user:, recipe:, planned_on: today)
+      MealPlans::MarkEaten.call(user:, entry: eaten)
+      foreign = create_plan_entry(user: other, recipe: create_recipe(author: other, name: "Z"))
+      r = call
+      expect(r).to be_success
+      expect(r.count).to eq(2)
+      expect([ inside, edge ].map { |e| e.reload.target_kcal }).to all(eq(550))
+      expect([ outside, eaten, foreign ].map { |e| e.reload.target_kcal }).to all(be_nil)
+    end
+
+    it "can be limited to one meal type" do
+      a = create_plan_entry(user:, recipe:, meal_type: "lunch")
+      b = create_plan_entry(user:, recipe:, meal_type: "dinner")
+      expect(call(meal_type: "dinner").count).to eq(1)
+      expect(a.reload.target_kcal).to be_nil
+      expect(b.reload.target_kcal).to eq(550)
+      expect(call(meal_type: "brunch")).not_to be_success
+    end
+
+    it "accepts floats and decimals and rounds to one place" do
+      e = create_plan_entry(user:, recipe:)
+      call(target_kcal: 550.26)
+      expect(e.reload.target_kcal).to eq(550.3)
+      call(target_kcal: BigDecimal("600"))
+      expect(e.reload.target_kcal).to eq(600)
+    end
+
+    it "rejects bad targets, dates and ranges" do
+      [ 0, 0.04, -5, 100_001, "550", nil, Float::NAN, Float::INFINITY ].each do |bad|
+        expect(call(target_kcal: bad)).not_to be_success
+      end
+      expect(call(from: "x")).not_to be_success
+      expect(call(from: today + 1, to: today)).not_to be_success
+      expect(call(from: today, to: today + 366)).not_to be_success
+      expect(call(from: today, to: today + 365)).to be_success
+      expect(described_class.call(user: nil, from: today, to: today, target_kcal: 500)).not_to be_success
+    end
+  end
+end
