@@ -13,7 +13,13 @@ module Pantry
   # entry, product, missing amount, its unit and a reason: :short, :not_in_pantry, :expired,
   # :piece_weight_missing), `skipped` (entries that could not be calculated: entry and reason, e.g.
   # :no_ingredients or an error from Recipes::Scale) and `error`
-  # (:user_required, :invalid_date, :invalid_range) with `success?`.
+  # (:user_required, :invalid_date, :invalid_range, :conflict) with `success?`.
+  #
+  # Over-reservation: if a pantry row is lowered (SetQuantity) below what is reserved, nothing is
+  # trimmed automatically; the next Allocate over the affected dates recalculates it, and the
+  # earliest meals keep the stock. A meal can get only some of its ingredients (earliest-first;
+  # `shortages` lists the rest). Pieces are rounded up per meal. A variant of a product uses the
+  # pantry row of its base product (the pantry has no variants yet).
   class Allocate
     Shortage = Data.define(:entry, :product, :missing, :unit, :reason)
     Skipped = Data.define(:entry, :reason)
@@ -38,17 +44,23 @@ module Pantry
       return failure(:invalid_range) if to < from || (to - from) >= MealPlans::Adjust::MAX_DAYS
 
       ActiveRecord::Base.transaction(requires_new: true) { run(from, to) }
+    rescue ActiveRecord::InvalidForeignKey, ActiveRecord::RecordNotUnique
+      # An entry or pantry row changed under us despite the locks: nothing was saved.
+      failure(:conflict)
     end
 
     private
 
     def run(from, to)
       items = Support.lock_items(@user).includes(:product).index_by(&:product_id)
-      entries = MealPlanEntry.uneaten.where(user_id: @user.id, planned_on: from..to).ordered
-                             .includes(recipe: { ingredients: :product }).to_a
+      # Entries are locked after the pantry rows, so marking eaten, replacing or removing a meal
+      # cannot slip in between the read and the insert.
+      locked_ids = MealPlanEntry.uneaten.where(user_id: @user.id, planned_on: from..to).order(:id).lock.pluck(:id)
+      entries = MealPlanEntry.where(id: locked_ids).ordered.includes(recipe: { ingredients: :product }).to_a
       PantryAllocation.where(meal_plan_entry_id: entries.map(&:id)).delete_all
 
-      held = PantryAllocation.where(pantry_item_id: items.values.map(&:id)).group(:pantry_item_id).sum(:quantity)
+      held = PantryAllocation.where(pantry_item_id: items.values.map(&:id)).joins(:meal_plan_entry)
+                             .merge(MealPlanEntry.uneaten).group(:pantry_item_id).sum(:quantity)
       @free = items.values.to_h { |item| [ item.id, [ item.quantity - held.fetch(item.id, 0), 0 ].max ] }
       @rows = []
       @shortages = []

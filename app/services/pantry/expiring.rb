@@ -24,7 +24,7 @@ module Pantry
       return failure(:invalid_days) unless @within_days.is_a?(Integer) && @within_days.between?(0, MAX_DAYS)
 
       today = FoodLog::Entries.today_for(@user)
-      scope = PantryItem.where(user_id: @user.id).where("quantity > 0").where.not(expires_on: nil)
+      scope = PantryItem.where(user_id: @user.id).where.not(quantity: 0).where.not(expires_on: nil)
                         .includes(:product).order(:expires_on, :id)
       Report.new(expired: scope.where(expires_on: ...today).to_a,
                  expiring_soon: scope.where(expires_on: today..(today + @within_days)).to_a, error: nil)

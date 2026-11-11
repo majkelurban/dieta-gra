@@ -12,7 +12,7 @@ class CreatePantryAllocations < ActiveRecord::Migration[8.1]
     end
 
     # One reservation per meal and pantry row; also serves lookups by meal alone.
-    add_index :pantry_allocations, %i[meal_plan_entry_id pantry_item_id], unique: true
+    add_index :pantry_allocations, %i[meal_plan_entry_id pantry_item_id], unique: true, name: "index_pantry_allocations_on_entry_and_item"
     # "Which meals use this product" and the free-stock sum.
     add_index :pantry_allocations, :pantry_item_id
 

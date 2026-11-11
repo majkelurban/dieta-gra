@@ -155,6 +155,55 @@ RSpec.describe "Pantry allocation" do
       expect(c.free_quantity).to eq(300)
     end
 
+    it "drops reservations when the meal is eaten and does not count eaten ones as held" do
+      c = stock(chicken, 500)
+      stock(rice, 500)
+      e = entry
+      allocate
+      expect(c.free_quantity).to eq(300)
+      MealPlans::MarkEaten.call(user:, entry: e)
+      expect(PantryAllocation.where(meal_plan_entry: e).count).to eq(0)
+      # an old row left behind (e.g. from before this rule) is not counted either
+      PantryAllocation.insert!({ pantry_item_id: c.id, meal_plan_entry_id: e.id, quantity: 200 })
+      expect(c.reload.free_quantity).to eq(500)
+      later = entry(day: today + 1)
+      expect(allocate.shortages).to be_empty
+      expect(later.pantry_allocations.where(pantry_item: c).sum(:quantity)).to eq(200)
+    end
+
+    it "keeps working when a row is lowered below what is reserved, and the next run recalculates" do
+      c = stock(chicken, 500)
+      stock(rice, 500)
+      entry
+      entry(day: today + 1)
+      allocate
+      Pantry::SetQuantity.call(user:, item: c, grams: 250)
+      expect(c.reload.free_quantity).to eq(0)
+      res = allocate
+      expect(reserved(c)).to eq(250)
+      expect(res.shortages.map { [ _1.missing, _1.reason ] }).to eq([ [ 150, :short ] ])
+    end
+
+    it "includes meals on the expiry day and rejects the day after" do
+      c = stock(chicken, 500, expires_on: today + 1)
+      stock(rice, 500)
+      on_day = entry(day: today + 1)
+      after = entry(day: today + 2)
+      res = allocate
+      expect(on_day.pantry_allocations.where(pantry_item: c).count).to eq(1)
+      expect(res.shortages.map { [ _1.entry, _1.reason ] }).to eq([ [ after, :expired ] ])
+    end
+
+    it "fails cleanly and saves nothing when the insert hits a conflict" do
+      stock(chicken, 500)
+      stock(rice, 500)
+      entry
+      allow(PantryAllocation).to receive(:insert_all!).and_raise(ActiveRecord::InvalidForeignKey)
+      res = allocate
+      expect(res.error).to eq(:conflict)
+      expect(PantryAllocation.count).to eq(0)
+    end
+
     it "validates the user and the dates" do
       expect(Pantry::Allocate.call(user: nil, from: today, to: today).error).to eq(:user_required)
       expect(allocate(from: "x").error).to eq(:invalid_date)

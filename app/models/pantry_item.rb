@@ -20,7 +20,7 @@ class PantryItem < ApplicationRecord
   def pieces? = unit == "piece"
 
   # What is reserved for planned meals, and what is left to reserve (never below zero).
-  def allocated_quantity = allocations.sum(:quantity)
+  def allocated_quantity = allocations.joins(:meal_plan_entry).merge(MealPlanEntry.uneaten).sum(:quantity)
   def free_quantity = [ quantity - allocated_quantity, 0 ].max
 
   private
