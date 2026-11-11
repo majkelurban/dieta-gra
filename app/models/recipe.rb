@@ -14,7 +14,7 @@ class Recipe < ApplicationRecord
 
   validates :name, presence: true, length: { maximum: 255 }, uniqueness: { case_sensitive: false, scope: :author_id }
   validates :meal_type, inclusion: { in: MEAL_TYPES }
-  validates :servings, numericality: { only_integer: true, in: 1..100 }
+  validates :batch_servings, numericality: { only_integer: true, in: 1..100 }
   validates :prep_minutes, numericality: { only_integer: true, in: 0..10_000 }, allow_nil: true
   validates :source_text, length: { maximum: 50_000 }, allow_nil: true
   validates :source, length: { maximum: 255 }, allow_nil: true

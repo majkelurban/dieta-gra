@@ -1,7 +1,7 @@
 module Recipes
   # Computes a recipe for another calorie level. Pure calculation: reads, never writes.
   #
-  # `target_kcal` is the energy of the whole recipe (all servings). `fixed` ingredients keep
+  # `target_kcal` is the energy of ONE portion (a recipe's grams are per portion; `batch_servings` is only a cooking hint). `fixed` ingredients keep
   # their grams (salt, spices); `linear` ones are multiplied by one common factor so that the
   # total hits the target. Then every line is rounded by its `rounding` rule and the macros
   # are computed from the ROUNDED grams, so the result shows the real energy, and
@@ -10,7 +10,7 @@ module Recipes
   # `fixed` lines are never rounded: they keep their exact grams, whatever `rounding` says.
   # Rounding minimums (1 piece, 0.5 piece, 5 g) are applied after the factor, so at low targets
   # the total can land far from the target: ALWAYS check `deviation_kcal`. Lines and totals are
-  # for the WHOLE recipe; for a per-serving goal pass `servings * kcal_per_serving`. `factor` is
+  # for ONE portion. `factor` is
   # rounded to 4 places for display only, do not recompute grams from it. Per-line macros are
   # rounded to 1 decimal before summing, so totals can differ by ~0.1 per line from exact values.
   #

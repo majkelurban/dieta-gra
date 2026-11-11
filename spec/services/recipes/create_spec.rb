@@ -15,9 +15,9 @@ RSpec.describe Recipes::Create do
   end
 
   it "creates a private recipe authored by the user" do
-    result = call(servings: 2, prep_minutes: 10, notes: "Soak overnight")
+    result = call(batch_servings: 2, prep_minutes: 10, notes: "Soak overnight")
     expect(result).to be_success
-    expect(result.recipe).to have_attributes(author: user, visibility: "private", quality: "estimate", servings: 2)
+    expect(result.recipe).to have_attributes(author: user, visibility: "private", quality: "estimate", batch_servings: 2)
   end
 
   describe "publishing and the dietitian mark" do
@@ -78,9 +78,9 @@ RSpec.describe Recipes::Create do
   end
 
   it "fails with validation errors for invalid data" do
-    result = call(servings: 0)
+    result = call(batch_servings: 0)
     expect(result).not_to be_success
-    expect(result.recipe.errors[:servings]).to be_present
+    expect(result.recipe.errors[:batch_servings]).to be_present
   end
 
   it "fails for a duplicate name of the same author, but allows it for another author" do

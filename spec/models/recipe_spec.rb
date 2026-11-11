@@ -12,7 +12,7 @@ RSpec.describe Recipe do
   it "is valid with a name and meal type, with sensible defaults" do
     recipe = build_recipe
     expect(recipe).to be_valid
-    expect(recipe).to have_attributes(servings: 1, quality: "estimate", visibility: "private", prep_minutes: nil)
+    expect(recipe).to have_attributes(batch_servings: 1, quality: "estimate", visibility: "private", prep_minutes: nil)
   end
 
   it "requires an author" do
@@ -53,7 +53,7 @@ RSpec.describe Recipe do
     end
 
     {
-      servings: [ 0, 101 ],
+      batch_servings: [ 0, 101 ],
       prep_minutes: [ -1, 10_001 ]
     }.each do |attr, values|
       values.each do |value|
@@ -65,8 +65,8 @@ RSpec.describe Recipe do
       end
     end
 
-    it "rejects non-integer servings and prep time" do
-      expect(build_recipe(servings: 1.5)).not_to be_valid
+    it "rejects non-integer batch servings and prep time" do
+      expect(build_recipe(batch_servings: 1.5)).not_to be_valid
       expect(build_recipe(prep_minutes: 2.5)).not_to be_valid
     end
 
@@ -84,7 +84,7 @@ RSpec.describe Recipe do
 
   describe "database constraints" do
     {
-      name: " ", meal_type: "brunch", servings: 0, prep_minutes: -1, source_text: "a" * 50_001,
+      name: " ", meal_type: "brunch", batch_servings: 0, prep_minutes: -1, source_text: "a" * 50_001,
       source: "a" * 256, quality: "guess", notes: "a" * 20_001, visibility: "friends"
     }.each do |attr, value|
       it "rejects #{attr} = #{value.to_s[0, 12].inspect}" do
