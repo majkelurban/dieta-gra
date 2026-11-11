@@ -10,10 +10,41 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_144130) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_145500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "food_log_entries", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "recipe_id"
+    t.uuid "product_id"
+    t.date "eaten_on", null: false
+    t.string "meal_type", null: false
+    t.string "kind", null: false
+    t.string "name", null: false
+    t.decimal "grams", precision: 9, scale: 2, null: false
+    t.decimal "kcal", precision: 8, scale: 1, null: false
+    t.decimal "protein", precision: 8, scale: 1, null: false
+    t.decimal "fat", precision: 8, scale: 1, null: false
+    t.decimal "carbs", precision: 8, scale: 1, null: false
+    t.decimal "fiber", precision: 8, scale: 1, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["product_id"], name: "index_food_log_entries_on_product_id"
+    t.index ["recipe_id"], name: "index_food_log_entries_on_recipe_id"
+    t.index ["user_id", "eaten_on"], name: "index_food_log_entries_on_user_id_and_eaten_on"
+    t.check_constraint "btrim(name::text) <> ''::text AND char_length(name::text) <= 255", name: "food_log_entries_name_check"
+    t.check_constraint "carbs >= 0::numeric AND carbs <= 100000::numeric", name: "food_log_entries_carbs_check"
+    t.check_constraint "fat >= 0::numeric AND fat <= 100000::numeric", name: "food_log_entries_fat_check"
+    t.check_constraint "fiber >= 0::numeric AND fiber <= 100000::numeric", name: "food_log_entries_fiber_check"
+    t.check_constraint "grams > 0::numeric AND grams <= 100000::numeric", name: "food_log_entries_grams_check"
+    t.check_constraint "kcal >= 0::numeric AND kcal <= 100000::numeric", name: "food_log_entries_kcal_check"
+    t.check_constraint "kind::text = 'recipe'::text AND product_id IS NULL OR kind::text = 'product'::text AND recipe_id IS NULL", name: "food_log_entries_kind_links_check"
+    t.check_constraint "kind::text = ANY (ARRAY['recipe'::character varying, 'product'::character varying]::text[])", name: "food_log_entries_kind_check"
+    t.check_constraint "meal_type::text = ANY (ARRAY['breakfast'::character varying, 'lunch'::character varying, 'dinner'::character varying, 'snack'::character varying]::text[])", name: "food_log_entries_meal_type_check"
+    t.check_constraint "protein >= 0::numeric AND protein <= 100000::numeric", name: "food_log_entries_protein_check"
+  end
 
   create_table "product_categories", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
     t.citext "name", null: false
@@ -182,6 +213,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_144130) do
     t.check_constraint "role::text = ANY (ARRAY['user'::character varying, 'creator'::character varying, 'admin'::character varying]::text[])", name: "users_role_check"
   end
 
+  add_foreign_key "food_log_entries", "products", on_delete: :nullify
+  add_foreign_key "food_log_entries", "recipes", on_delete: :nullify
+  add_foreign_key "food_log_entries", "users", on_delete: :cascade
   add_foreign_key "product_packages", "products", on_delete: :cascade
   add_foreign_key "products", "product_categories", column: "category_id"
   add_foreign_key "products", "users", column: "owner_user_id", on_delete: :cascade

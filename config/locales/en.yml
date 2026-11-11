@@ -58,3 +58,14 @@ en:
               recipe_or_product_missing: "The recipe or the product no longer exists"
             rounding:
               needs_piece_weight: "needs a product with a piece weight (grams per piece)"
+        food_log_entry:
+          attributes:
+            eaten_on:
+              in_future: "cannot be in the future"
+              too_old: "cannot be more than %{count} days in the past"
+              invalid: "is not a valid date"
+            base:
+              not_visible: "This item is not available to you"
+              cannot_scale: "This recipe cannot be calculated"
+              invalid_target: "Target kcal must be a number between 1 and 100000"
+              no_longer_exists: "This item no longer exists"
