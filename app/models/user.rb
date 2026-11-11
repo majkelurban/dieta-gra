@@ -5,6 +5,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_one :user_goal, dependent: :destroy, inverse_of: :user
   has_many :user_modules, dependent: :destroy, inverse_of: :user
+  has_many :pantry_items, dependent: :destroy, inverse_of: :user
   has_many :meal_plan_entries, dependent: :destroy, inverse_of: :user
   has_many :food_log_entries, dependent: :destroy, inverse_of: :user
   has_many :recipes, foreign_key: :author_id, dependent: :destroy, inverse_of: :author
