@@ -29,14 +29,14 @@ class Product < ApplicationRecord
   private
 
   # Per 100 g, protein + fat + carbs cannot exceed 100 g (0.5 g tolerance for rounding of source data).
-  # Counting in pieces needs the average weight of one piece to convert recipe amounts.
-  def pieces_need_grams_per_piece
-    errors.add(:counted_in_pieces, :needs_grams_per_piece) if counted_in_pieces && grams_per_piece.nil?
-  end
-
   def macros_fit_in_100_g
     return if [ protein_100g, fat_100g, carbs_100g ].any?(&:nil?)
 
     errors.add(:base, :macros_exceed_100_g) if protein_100g + fat_100g + carbs_100g > 100.5
+  end
+
+  # Counting in pieces needs the average weight of one piece to convert recipe amounts.
+  def pieces_need_grams_per_piece
+    errors.add(:counted_in_pieces, :needs_grams_per_piece) if counted_in_pieces && grams_per_piece.nil?
   end
 end

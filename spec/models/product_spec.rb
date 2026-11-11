@@ -79,6 +79,10 @@ RSpec.describe Product do
       expect(build_product(counted_in_pieces: false, grams_per_piece: nil)).to be_valid
     end
 
+    it "still validates the weight range when counted in pieces" do
+      [ 0, 10_001 ].each { |g| expect(build_product(counted_in_pieces: true, grams_per_piece: g)).not_to be_valid }
+    end
+
     it "rejects an unknown quality" do
       expect(build_product(quality: "guess")).not_to be_valid
     end
@@ -142,7 +146,9 @@ RSpec.describe Product do
     it "cannot be bypassed by clearing grams_per_piece later" do
       product = build_product(counted_in_pieces: true, grams_per_piece: 60).tap(&:save!)
       expect(product.update(grams_per_piece: nil)).to be(false)
-      expect { product.update_column(:grams_per_piece, nil) }.to raise_error(ActiveRecord::CheckViolation)
+      expect do
+        ActiveRecord::Base.transaction(requires_new: true) { product.update_column(:grams_per_piece, nil) }
+      end.to raise_error(ActiveRecord::CheckViolation)
     end
   end
 

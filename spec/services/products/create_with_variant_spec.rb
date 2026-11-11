@@ -46,6 +46,16 @@ RSpec.describe Products::CreateWithVariant do
     r = call(product: product_attributes(name: "Z").merge(owner_user_id: user.id), variant: variant_attributes.merge(owner_user_id: user.id))
     expect([ r.product.owner_user_id, r.variant.owner_user_id ]).to eq([ nil, nil ])
   end
+
+  it "passes counted_in_pieces through and rolls everything back without a piece weight" do
+    ok = call(product: product_attributes(name: "Egg", counted_in_pieces: true, grams_per_piece: 60))
+    expect(ok).to be_success
+    expect(ok.product).to have_attributes(counted_in_pieces: true, grams_per_piece: 60)
+    expect do
+      bad = call(product: product_attributes(name: "Egg 2", counted_in_pieces: true, grams_per_piece: nil))
+      expect(bad).not_to be_success
+    end.not_to change { [ Product.count, ProductVariant.count ] }
+  end
 end
 
 RSpec.describe Products::CreateWithVariant, "failures" do
