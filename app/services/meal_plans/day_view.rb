@@ -47,7 +47,7 @@ module MealPlans
 
     private
 
-    # Food log entries of the day that no plan entry points to (a product logged on its own).
+    # Food log entries of the day that no plan entry points to (a product or recipe logged on its own).
     def extras_for(date)
       planned_logs = MealPlanEntry.where(user_id: @user.id).where.not(food_log_entry_id: nil).select(:food_log_entry_id)
       logged = FoodLogEntry.where(user_id: @user.id, eaten_on: date).where.not(id: planned_logs).order(:created_at, :id).to_a

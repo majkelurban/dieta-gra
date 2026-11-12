@@ -6,7 +6,7 @@ class ProductLogsController < ApplicationController
 
   def new
     if params[:product_id].present?
-      load_product(visible_products.find(params[:product_id]))
+      load_product(params[:product_id])
     else
       @query = params[:q].to_s.squish.first(100)
       @recent = @query.empty? ? Products::Recent.call(user: Current.user) : []
@@ -15,7 +15,7 @@ class ProductLogsController < ApplicationController
   end
 
   def create
-    load_product(visible_products.find(params[:product_id]))
+    load_product(params[:product_id])
     grams = parse_grams(params[:custom_grams].presence || params[:grams])
     return render_error(:invalid_grams) if grams.nil?
 
@@ -49,17 +49,21 @@ class ProductLogsController < ApplicationController
     raise ActiveRecord::RecordNotFound if @date.nil? || @date > today || !Recipe::MEAL_TYPES.include?(@meal_type)
   end
 
-  def visible_products = Product.visible_to(Current.user)
+  # One lookup, only among visible products; anything but a plain id (array, hash) is a 404.
+  def load_product(id)
+    raise ActiveRecord::RecordNotFound unless id.is_a?(String)
 
-  def load_product(product)
-    @product = Product.includes(:category, :packages).find(product.id)
+    @product = Product.visible_to(Current.user).includes(:category, :packages).find(id)
     @options = Products::PortionOptions.call(product: @product)
   end
 
   # Grams as typed (comma or dot); anything that is not a plain positive number is refused.
   def parse_grams(raw)
-    value = BigDecimal(raw.to_s.strip.tr(",", "."), exception: false)
-    value if value&.finite? && value.positive? && value <= 100_000
+    text = raw.to_s.strip.tr(",", ".")
+    return unless text.match?(/\A\d{1,6}(\.\d{1,2})?\z/)
+
+    value = BigDecimal(text)
+    value if value.positive? && value <= 100_000
   end
 
   def render_error(key)

@@ -10,7 +10,7 @@ module Products
     def initialize(user:, query: nil, limit: LIMIT)
       @user = user
       @query = query.to_s.squish
-      @limit = [ limit.to_i, LIMIT ].min
+      @limit = limit.to_i.clamp(1, LIMIT)
     end
 
     def call

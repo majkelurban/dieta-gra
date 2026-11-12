@@ -9,7 +9,7 @@ class ProductsController < ApplicationController
   end
 
   def create
-    category = ProductCategory.find_by(id: params.dig(:product, :category_id))
+    category = ProductCategory.find_by(id: product_params[:category_id].to_s)
     return render_form(Product.new(attributes).tap { _1.errors.add(:category, :blank) }) if category.nil?
 
     result = Products::Create.call(user: Current.user, category:, counted_in_pieces: attributes[:grams_per_piece].present?, **attributes)
@@ -32,9 +32,14 @@ class ProductsController < ApplicationController
 
   # Permitted fields only, as a symbol-keyed hash; "3,5" counts as 3.5 and blank fields are left out.
   def attributes
-    raw = params.fetch(:product, {}).permit(*FIELDS)
-    FIELDS.filter_map { |f| [ f, raw[f].to_s.strip.tr(",", ".") ] unless raw[f].to_s.strip.empty? }.to_h
+    return @attributes if @attributes
+
+    raw = product_params
+    @attributes = FIELDS.filter_map { |f| [ f, raw[f].to_s.strip.tr(",", ".") ] unless raw[f].to_s.strip.empty? }.to_h
   end
+
+  # A malformed `product` (not a hash) is a 400 from `expect`.
+  def product_params = @product_params ||= params.expect(product: [ *FIELDS, :category_id ])
 
   def render_form(product)
     @product = product

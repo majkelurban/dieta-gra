@@ -20,7 +20,7 @@ RSpec.describe Products::Recent do
     log(a)
     private_one.update_columns(owner_user_id: create_user(email_address: "x@example.com").id)
     expect(described_class.call(user:)).to eq([ a ])
-    expect(described_class.call(user:, limit: 0)).to eq([])
+    expect(described_class.call(user:, limit: 0).size).to eq(1)
     expect(described_class.call(user: nil)).to eq([])
   end
 

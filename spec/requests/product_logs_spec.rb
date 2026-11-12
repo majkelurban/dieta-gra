@@ -161,3 +161,28 @@ RSpec.describe "Creating a product while logging", type: :request do
     expect(response).to have_http_status(:not_found)
   end
 end
+
+RSpec.describe "Malformed params", type: :request do
+  let(:user) { create_user }
+  let!(:banana) { create_product(owner: nil, name: "Banana") }
+
+  before { sign_in(user) }
+
+  it "answers 404/400 instead of 500 for array and hash ids and a scalar product" do
+    get new_product_log_path(meal_type: "snack", product_id: [ banana.id ])
+    expect(response).to have_http_status(:not_found)
+    get "/product_logs/new?meal_type=snack&product_id[a]=b"
+    expect(response).to have_http_status(:not_found)
+    post products_path, params: { meal_type: "snack", product: "x" }
+    expect(response).to have_http_status(:bad_request)
+  end
+
+  it "refuses grams that round to zero or use odd notation, and keeps the chosen portion on error" do
+    [ "0.001", "1_0", "1e2", "5." ].each do |bad|
+      post product_logs_path, params: { product_id: banana.id, meal_type: "snack", grams: bad }
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+    post product_logs_path, params: { product_id: banana.id, meal_type: "snack", grams: "150", custom_grams: "x" }
+    expect(Nokogiri::HTML(response.body).at_css("input[name=grams][checked]")["value"]).to eq("150.0")
+  end
+end
