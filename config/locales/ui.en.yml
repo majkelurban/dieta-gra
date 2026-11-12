@@ -25,6 +25,16 @@ en:
     mark_eaten_named: "Mark as eaten: %{name}"
     undo_named: "Undo eaten: %{name}"
     future_note: "This day has not started yet; eating is available from that day."
+    overdue:
+      bar: "You have uneaten meals: %{count}"
+      bar_cta: "Update them"
+      close: "Close"
+      title: "Overdue meals: %{count}"
+      hint: "These meals were not marked as eaten. Eaten ones are logged on their own day, removed ones leave the plan."
+      remove: "Remove"
+      remove_named: "Remove from plan: %{name}"
+      more: "And %{count} more overdue."
+      remove_confirm: "Remove this entry from the plan?"
     undo: "Undo"
     mark_eaten: "Eaten"
     eaten: "Eaten"
@@ -54,6 +64,9 @@ en:
     password: "Password"
   flash:
     plan:
+      removed: "Removed from the plan."
+      remove_eaten: "An eaten entry cannot be removed."
+      remove_failed: "Could not remove."
       uneaten: "Undone. Pantry stock is not restored, fix it by hand."
       uneat_failed: "Could not undo."
       invalid_date: "Invalid date."

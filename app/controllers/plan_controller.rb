@@ -2,6 +2,8 @@
 class PlanController < ApplicationController
   def show
     @day = MealPlans::DayView.call(user: Current.user, date: params[:date])
-    redirect_to root_path, alert: t("flash.plan.invalid_date") unless @day.success?
+    return redirect_to root_path, alert: t("flash.plan.invalid_date") unless @day.success?
+
+    @overdue = MealPlans::Overdue.call(user: Current.user)
   end
 end

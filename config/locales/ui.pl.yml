@@ -25,6 +25,16 @@ pl:
     mark_eaten_named: "Oznacz jako zjedzone: %{name}"
     undo_named: "Cofnij zjedzenie: %{name}"
     future_note: "Ten dzień jeszcze się nie zaczął, zjedzenie będzie dostępne od tego dnia."
+    overdue:
+      bar: "Masz niezjedzone posiłki: %{count}"
+      bar_cta: "Zaktualizuj"
+      close: "Zamknij"
+      title: "Zaległe posiłki: %{count}"
+      hint: "Te posiłki nie zostały oznaczone jako zjedzone. Zjedzone zapisze się na ich dzień, usunięte znikną z planu."
+      remove: "Usuń"
+      remove_named: "Usuń z planu: %{name}"
+      more: "I jeszcze zaległych: %{count}."
+      remove_confirm: "Usunąć ten wpis z planu?"
     undo: "Cofnij"
     mark_eaten: "Zjedzone"
     eaten: "Zjedzone"
@@ -54,6 +64,9 @@ pl:
     password: "Hasło"
   flash:
     plan:
+      removed: "Usunięto z planu."
+      remove_eaten: "Zjedzonego wpisu nie można usunąć."
+      remove_failed: "Nie udało się usunąć."
       uneaten: "Cofnięto. Stan spiżarni nie jest przywracany, popraw go ręcznie."
       uneat_failed: "Nie udało się cofnąć."
       invalid_date: "Nieprawidłowa data."
