@@ -29,12 +29,17 @@
     <p class="mt-1 text-sm text-muted"><%= t("plan.overdue.hint") %></p>
     <ul class="mt-3 space-y-3">
       <% @overdue.entries.each do |entry| %>
-        <li class="border-t border-line pt-3" data-overdue-id="<%= entry.id %>">
-          <p class="font-medium"><%= entry.recipe.name %></p>
-          <p class="text-sm text-muted"><%= t("date.day_names")[entry.planned_on.wday] %>, <%= l(entry.planned_on, format: :short_date) %> · <%= t("plan.meals.#{entry.meal_type}") %></p>
-          <div class="mt-2 grid grid-cols-2 gap-2">
-            <%= button_to t("plan.mark_eaten"), eat_plan_entry_path(entry, back: date.iso8601), method: :post, class: "btn-primary", aria: { label: t("plan.mark_eaten_named", name: entry.recipe.name) } %>
-            <%= button_to t("plan.overdue.remove"), remove_plan_entry_path(entry, back: date.iso8601), method: :delete, class: "btn-ghost", aria: { label: t("plan.overdue.remove_named", name: entry.recipe.name) }, form: { data: { turbo_confirm: t("plan.overdue.remove_confirm") } } %>
+        <li class="relative border-t border-line pt-3" data-overdue-id="<%= entry.id %>">
+          <%= button_to remove_plan_entry_path(entry, back: date.iso8601), method: :delete,
+                class: "absolute top-1 right-0 inline-flex size-11 items-center justify-center rounded-full text-danger hover:bg-surface-2",
+                aria: { label: t("plan.overdue.remove_named", name: entry.recipe.name) },
+                form: { data: { turbo_confirm: t("plan.overdue.remove_confirm") } } do %>
+            <svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>
+          <% end %>
+          <p class="pr-12 font-medium"><%= entry.recipe.name %></p>
+          <p class="pr-12 text-sm text-muted"><%= t("date.day_names")[entry.planned_on.wday] %>, <%= l(entry.planned_on, format: :short_date) %> · <%= t("plan.meals.#{entry.meal_type}") %></p>
+          <div class="mt-3 flex justify-center">
+            <%= button_to t("plan.mark_eaten"), eat_plan_entry_path(entry, back: date.iso8601), method: :post, class: "btn-primary px-8", aria: { label: t("plan.mark_eaten_named", name: entry.recipe.name) } %>
           </div>
         </li>
       <% end %>
