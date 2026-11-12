@@ -131,4 +131,54 @@ RSpec.describe "Plan screen", type: :request do
     get root_path, params: { date: [ "x" ] }
     expect(response).to redirect_to(root_path)
   end
+
+  describe "overdue meals" do
+    let!(:old) { create_plan_entry(user:, recipe:, planned_on: today - 2, target_kcal: 400) }
+
+    it "shows a banner with the overdue entry on any day" do
+      [ root_path, root_path(date: (today + 1).iso8601) ].each do |path|
+        get path
+        doc = Nokogiri::HTML(response.body)
+        expect(doc.css("[data-overdue-id='#{old.id}']").size).to eq(1)
+      end
+    end
+
+    it "shows no banner when nothing is overdue" do
+      old.destroy
+      get root_path
+      expect(response.body).not_to include("data-overdue")
+    end
+
+    it "eats an overdue entry on its own day and returns to the day being viewed" do
+      expect { post eat_plan_entry_path(old, back: today.iso8601) }.to change(FoodLogEntry, :count).by(1)
+      expect(FoodLogEntry.last.eaten_on).to eq(today - 2)
+      expect(response).to redirect_to(root_path(date: today))
+      expect(old.reload).to be_eaten
+    end
+
+    it "removes an overdue entry" do
+      expect { delete remove_plan_entry_path(old, back: today.iso8601) }.to change(MealPlanEntry, :count).by(-1)
+      expect(response).to redirect_to(root_path(date: today))
+      expect(flash[:notice]).to eq(I18n.t("flash.plan.removed"))
+    end
+
+    it "refuses to remove an eaten entry" do
+      post eat_plan_entry_path(old)
+      expect { delete remove_plan_entry_path(old) }.not_to change(MealPlanEntry, :count)
+      expect(flash[:alert]).to eq(I18n.t("flash.plan.remove_failed"))
+    end
+
+    it "does not let one user remove another user's entry" do
+      other = create_user(email_address: "other@example.com")
+      foreign = create_plan_entry(user: other, recipe: create_recipe(author: other, name: "X"), planned_on: today - 1)
+      delete remove_plan_entry_path(foreign)
+      expect(response).to have_http_status(:not_found)
+      expect(MealPlanEntry.exists?(foreign.id)).to be(true)
+    end
+
+    it "ignores a garbage back param" do
+      post eat_plan_entry_path(old, back: "nope")
+      expect(response).to redirect_to(root_path(date: old.planned_on))
+    end
+  end
 end
