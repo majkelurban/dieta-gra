@@ -3,11 +3,14 @@ class PlanEntriesController < ApplicationController
   def eat
     entry = Current.user.meal_plan_entries.find(params[:id])
     result = MealPlans::MarkEaten.call(user: Current.user, entry:)
+    back = root_path(date: entry.planned_on)
 
     if result.success?
-      redirect_to root_path(date: entry.planned_on), notice: eaten_notice(result)
+      redirect_to back, notice: eaten_notice(result)
+    elsif result.entry.errors.of_kind?(:base, :already_eaten)
+      redirect_to back # a double tap: the meal is logged already, nothing to report
     else
-      redirect_to root_path(date: entry.planned_on), alert: t("flash.plan.eat_failed")
+      redirect_to back, alert: t("flash.plan.eat_failed")
     end
   end
 

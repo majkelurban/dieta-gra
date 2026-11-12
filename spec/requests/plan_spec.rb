@@ -18,7 +18,9 @@ RSpec.describe "Plan screen", type: :request do
 
   it "navigates to another day and offers a way back to today" do
     get root_path(date: (today - 1).iso8601)
-    expect(response.body).to include(root_path(date: today - 2), I18n.t("plan.today"))
+    expect(response.body).to include(root_path(date: today - 2))
+    back = Nokogiri::HTML(response.body).css("a[href='#{root_path}']").find { _1.text.include?(I18n.t("plan.today")) }
+    expect(back.at_css("svg[aria-hidden=true]")).not_to be_nil
   end
 
   it "does not offer eating for a future day" do
@@ -48,11 +50,10 @@ RSpec.describe "Plan screen", type: :request do
     expect(flash[:notice]).to include(product.name)
   end
 
-  it "refuses to eat the same entry twice" do
+  it "does not log the same entry twice" do
     entry = create_plan_entry(user:, recipe:, target_kcal: 400)
     post eat_plan_entry_path(entry)
     expect { post eat_plan_entry_path(entry) }.not_to change(FoodLogEntry, :count)
-    expect(flash[:alert]).to eq(I18n.t("flash.plan.eat_failed"))
   end
 
   it "does not let one user touch another user's entry" do
@@ -92,5 +93,42 @@ RSpec.describe "Plan screen", type: :request do
     row = Nokogiri::HTML(response.body).at_css("[data-entry-id] dl")
     expect(row.css("dd").size).to eq(4)
     expect(row.css("dt").map { _1.text.strip }).to eq([ I18n.t("plan.kcal"), *%w[protein fat carbs].map { I18n.t("plan.#{_1}_short") } ])
+  end
+
+  it "shows kcal once in the summary (above the bar), not in its macro row" do
+    get root_path
+    summary = Nokogiri::HTML(response.body).at_css("section[aria-label='#{I18n.t("plan.summary")}']")
+    expect(summary.css("dl dd").size).to eq(3)
+  end
+
+  it "does not offer eating for an entry that cannot be calculated" do
+    empty = create_recipe(author: user, name: "Empty")
+    entry = create_plan_entry(user:, recipe: empty)
+    get root_path
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css("form[action='#{eat_plan_entry_path(entry)}']")).to be_empty
+    expect(response.body).to include(I18n.t("plan.cannot_calculate"))
+  end
+
+  it "stays quiet on a double tap (already eaten) instead of showing an error" do
+    entry = create_plan_entry(user:, recipe:, target_kcal: 400)
+    post eat_plan_entry_path(entry)
+    post eat_plan_entry_path(entry)
+    expect(flash[:alert]).to be_nil
+  end
+
+  it "shows an error when eating a future entry is refused" do
+    entry = create_plan_entry(user:, recipe:, planned_on: today + 1)
+    expect { post eat_plan_entry_path(entry) }.not_to change(FoodLogEntry, :count)
+    expect(flash[:alert]).to eq(I18n.t("flash.plan.eat_failed"))
+  end
+
+  it "rejects dates outside the viewable range and array params" do
+    [ "99999-01-01", "1999-12-31", (today + 400).iso8601 ].each do |bad|
+      get root_path(date: bad)
+      expect(response).to redirect_to(root_path)
+    end
+    get root_path, params: { date: [ "x" ] }
+    expect(response).to redirect_to(root_path)
   end
 end

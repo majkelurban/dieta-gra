@@ -21,10 +21,13 @@ en:
     carbs_short: "C"
     unit_g: "g"
     cannot_calculate: "This recipe cannot be calculated."
+    progress_text: "Eaten: %{eaten} of %{goal} kcal"
+    mark_eaten_named: "Mark as eaten: %{name}"
+    undo_named: "Undo eaten: %{name}"
+    future_note: "This day has not started yet; eating is available from that day."
     undo: "Undo"
     mark_eaten: "Eaten"
     eaten: "Eaten"
-    weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
     meals:
       breakfast: "Breakfast"
       lunch: "Lunch"
@@ -67,5 +70,6 @@ en:
       mismatch: "Passwords did not match."
       invalid_link: "The password reset link is invalid or has expired."
   date:
+    day_names: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
     formats:
-      short_date: "%-d.%m.%Y"
+      short_date: "%Y-%m-%d"

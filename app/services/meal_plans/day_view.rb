@@ -33,7 +33,7 @@ module MealPlans
 
       today = FoodLog::Entries.today_for(@user)
       date = @date.nil? ? today : FoodLog::Entries.parse_date(@date)
-      return failure(:invalid_date) if date.nil?
+      return failure(:invalid_date) if date.nil? || !date.between?(Date.new(2000, 1, 1), today + 366)
 
       entries = @user.meal_plan_entries.for_day(date).ordered
                      .includes(:food_log_entry, recipe: { ingredients: :product }).to_a

@@ -21,10 +21,13 @@ pl:
     carbs_short: "W"
     unit_g: "g"
     cannot_calculate: "Nie da się policzyć tego przepisu."
+    progress_text: "Zjedzone: %{eaten} z %{goal} kcal"
+    mark_eaten_named: "Oznacz jako zjedzone: %{name}"
+    undo_named: "Cofnij zjedzenie: %{name}"
+    future_note: "Ten dzień jeszcze się nie zaczął, zjedzenie będzie dostępne od tego dnia."
     undo: "Cofnij"
     mark_eaten: "Zjedzone"
     eaten: "Zjedzone"
-    weekdays: ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"]
     meals:
       breakfast: "Śniadanie"
       lunch: "Obiad"
@@ -67,5 +70,6 @@ pl:
       mismatch: "Hasła nie są takie same."
       invalid_link: "Link do resetu hasła jest nieprawidłowy lub wygasł."
   date:
+    day_names: ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"]
     formats:
       short_date: "%-d.%m.%Y"

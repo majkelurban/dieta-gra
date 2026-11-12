@@ -62,4 +62,31 @@ RSpec.describe MealPlans::DayView do
     expect(described_class.call(user:, date: today + 1).future?).to be(true)
     expect(described_class.call(user:, date: today).future?).to be(false)
   end
+
+  it "does not query per entry (ingredients and products are preloaded)" do
+    3.times { |i| create_plan_entry(user:, recipe:, meal_type: Recipe::MEAL_TYPES[i], target_kcal: 400) }
+    one = count_queries { described_class.call(user:) }
+    3.times { |i| create_plan_entry(user:, recipe:, meal_type: Recipe::MEAL_TYPES[i], target_kcal: 500, position: 1) }
+    expect(count_queries { described_class.call(user:) }).to eq(one)
+  end
+
+  it "keeps the eaten snapshot after the recipe is edited" do
+    entry = create_plan_entry(user:, recipe:, target_kcal: 400)
+    MealPlans::MarkEaten.call(user:, entry:)
+    before = described_class.call(user:).slots["lunch"].first.macros.kcal
+    recipe.ingredients.first.update!(grams: 1)
+    expect(described_class.call(user:).slots["lunch"].first.macros.kcal).to eq(before)
+  end
+
+  it "rejects dates outside the viewable range" do
+    expect(described_class.call(user:, date: "1999-12-31").error).to eq(:invalid_date)
+    expect(described_class.call(user:, date: (today + 400).iso8601).error).to eq(:invalid_date)
+  end
+
+  def count_queries(&)
+    n = 0
+    counter = ->(*, payload) { n += 1 unless %w[SCHEMA TRANSACTION].include?(payload[:name]) || payload[:cached] }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &)
+    n
+  end
 end
