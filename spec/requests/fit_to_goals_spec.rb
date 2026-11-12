@@ -93,3 +93,55 @@ RSpec.describe "Fit to goal", type: :request do
     expect(response).to redirect_to(new_session_path)
   end
 end
+
+RSpec.describe "Fit to goal params", type: :request do
+  let(:user) { create_user }
+  let(:today) { user_today(user) }
+  let(:product) { create_product(owner: user, kcal_100g: 100) }
+  let!(:entry) { create_plan_entry(user:, recipe: create_recipe(author: user, name: "R", meal_type: "lunch").tap { add_ingredient(recipe: _1, product:, grams: 200) }) }
+
+  before do
+    UserGoal.find_by!(user_id: user.id).update!(calorie_goal: 1000)
+    sign_in(user)
+  end
+
+  it "treats a non-array or hash entry_ids as nothing ticked, without a 500" do
+    [ { entry_ids: "foo" }, { entry_ids: { a: "b" } } ].each do |extra|
+      post fit_to_goal_path, params: { date: today.iso8601 }.merge(extra)
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
+
+  it "survives a huge or non-uuid list" do
+    post fit_to_goal_path, params: { date: today.iso8601, entry_ids: Array.new(1000) { "x" } }
+    expect(response).to have_http_status(:unprocessable_content)
+    post fit_to_goal_path, params: { date: today.iso8601, entry_ids: [ "not-a-uuid" ] }
+    expect(response).to have_http_status(:unprocessable_content)
+  end
+
+  it "answers 404 for a hash date" do
+    post fit_to_goal_path, params: { date: { a: "b" }, entry_ids: [ entry.id ] }
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "rejects a stale digest on save" do
+    post fit_to_goal_path, params: { date: today.iso8601, entry_ids: [ entry.id ], apply: "1", digest: "stale" }
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include(I18n.t("fit.errors.changed"))
+    expect(entry.reload.target_kcal).to be_nil
+  end
+
+  it "does not leak a foreign entry on preview" do
+    other = create_user(email_address: "o@example.com")
+    foreign = create_plan_entry(user: other, recipe: entry.recipe)
+    post fit_to_goal_path, params: { date: today.iso8601, entry_ids: [ foreign.id ] }
+    expect(response).to have_http_status(:unprocessable_content)
+  end
+
+  it "shows the no-goal notice on the choice screen" do
+    UserGoal.where(user_id: user.id).delete_all
+    get new_fit_to_goal_path(date: today.iso8601)
+    expect(response.body).to include(I18n.t("fit.errors.no_goal"))
+    expect(response.body).not_to include("entry_ids[]")
+  end
+end

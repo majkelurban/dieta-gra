@@ -17,14 +17,16 @@
   <% end %>
 </section>
 
-<% if @items.empty? %>
+<% if goal.nil? %>
+  <p class="card mt-4 text-sm text-muted"><%= t("fit.errors.no_goal") %></p>
+<% elsif @items.empty? %>
   <p class="card mt-4 text-sm text-muted"><%= t("fit.nothing") %></p>
 <% else %>
   <%= form_with url: fit_to_goal_path, class: "mt-2", data: { turbo: false } do %>
     <%= hidden_field_tag :date, @date.iso8601 %>
     <% @items.each do |meal, items| %>
-      <section class="mt-5" aria-labelledby="fit-<%= meal %>">
-        <h2 id="fit-<%= meal %>" class="mb-2 text-sm uppercase tracking-wide text-muted"><%= t("plan.meals.#{meal}") %></h2>
+      <fieldset class="mt-5">
+        <legend class="mb-2 text-sm uppercase tracking-wide text-muted"><%= t("plan.meals.#{meal}") %></legend>
         <ul class="space-y-2">
           <% items.each do |item| %>
             <% entry = item.entry %>
@@ -42,7 +44,7 @@
             </li>
           <% end %>
         </ul>
-      </section>
+      </fieldset>
     <% end %>
 
     <div class="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[5] mt-6 flex gap-2 rounded-2xl border border-line bg-surface/95 p-2 backdrop-blur">

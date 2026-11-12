@@ -8,9 +8,10 @@ class FitToGoalsController < ApplicationController
   end
 
   def create
-    @selected = Array(params[:entry_ids]).map(&:to_s)
+    @selected = selected_ids
     apply = params[:apply] == "1"
-    @result = MealPlans::FitToGoal.call(user: Current.user, date: @date, entry_ids: @selected, apply:)
+    @result = MealPlans::FitToGoal.call(user: Current.user, date: @date, entry_ids: @selected, apply:,
+                                        digest: (params[:digest].to_s if apply))
     if !@result.success?
       flash.now[:alert] = error_message(@result)
       render :new, status: :unprocessable_content
@@ -25,15 +26,24 @@ class FitToGoalsController < ApplicationController
 
   # Only meals that are not eaten and can be calculated are offered.
   def load_day
-    @day = MealPlans::DayView.call(user: Current.user, date: params[:date])
+    @day = MealPlans::DayView.call(user: Current.user, date: params[:date].to_s.presence)
     raise ActiveRecord::RecordNotFound unless @day.success?
 
     @date = @day.date
     @items = @day.slots.transform_values { |items| items.reject(&:eaten?).select(&:macros) }.reject { |_, items| items.empty? }
   end
 
+  # A plain array of strings only; anything else counts as "nothing ticked". Capped, so a huge
+  # request cannot build a huge query.
+  def selected_ids
+    ids = params[:entry_ids]
+    return [] unless ids.is_a?(Array)
+
+    ids.grep(String).first(MealPlans::FitToGoal::MAX_ENTRIES + 1)
+  end
+
   def error_message(result)
     name = result.failed_entry&.recipe&.name
-    t("fit.errors.#{result.error}", name:, budget: result.budget&.round)
+    t("fit.errors.#{result.error}", name:, budget: [ result.budget.to_i, 0 ].max, total: result.day_total&.round)
   end
 end

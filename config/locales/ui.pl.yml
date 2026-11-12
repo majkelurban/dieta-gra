@@ -88,6 +88,8 @@ pl:
       not_found: "Któregoś z posiłków już nie ma albo jest zjedzony. Odśwież widok."
       no_budget: "Na zaznaczone posiłki nie zostaje żadnych kalorii (zostało: %{budget}). Odznacz inne posiłki albo zmień cel."
       cannot_calculate: "Nie da się policzyć: %{name}."
+      off_target: "Te przepisy nie dobiją do celu (dzień wyszedłby %{total} kcal). Zaznacz więcej posiłków albo zmień cel."
+      changed: "Dzień się zmienił od podglądu. Zaznacz posiłki i przelicz jeszcze raz."
       cannot_scale: "Nie da się dopasować do celu: %{name}. Odznacz go albo zmień cel."
   flash:
     fit:

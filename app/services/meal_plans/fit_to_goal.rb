@@ -14,30 +14,40 @@ module MealPlans
   # are computed from that fresh state, and their pantry reservations are dropped (the next
   # Pantry::Allocate makes new ones), as in Adjust. All or nothing.
   #
-  # `date` is a Date or ISO 8601 string within the plannable range; `entry_ids` are ids of this
-  # user's not eaten entries on that day.
+  # `date` is a Date or ISO 8601 string, today or later and within the plannable range; `entry_ids`
+  # are ids of this user's not eaten entries on that day (at most MAX_ENTRIES).
+  #
+  # Every result carries a `digest` of the planned targets. The preview hands it to the user's
+  # form and the save passes it back as `digest:`; when the day changed in between (something was
+  # eaten, the goal changed, ...) the digest differs and nothing is saved (:changed).
   #
   # Result: `rows` (Row: entry, from_kcal, to_kcal, actual_kcal = what Scale really gives),
   # `goal`, `eaten`, `fixed`, `budget`, `day_total` (eaten + fixed + actual), `saved` and `error`:
-  # :user_required, :invalid_date, :no_goal, :no_entries (nothing chosen), :not_found (an id is not a
-  # not eaten entry of that day), :no_budget (nothing left for the chosen ones), :cannot_calculate
-  # (`failed_entry` cannot be calculated) and :cannot_scale (`failed_entry` does not work at its
-  # new target).
+  # :user_required, :invalid_date, :no_goal, :no_entries (nothing chosen or too many), :not_found (an
+  # id is not a not eaten entry of that day), :no_budget (less than STEP kcal per chosen meal is
+  # left), :cannot_calculate (`failed_entry`, chosen or not, cannot be calculated), :cannot_scale
+  # (`failed_entry` does not work at its new target), :off_target (the recipes cannot reach the goal
+  # within TOLERANCE) and :changed (the digest does not match, see above).
   class FitToGoal
     STEP = 5
+    MAX_ENTRIES = 100
+    # The day may end this far from the goal (recipes have minimums, fixed ingredients, rounding).
+    TOLERANCE = ->(goal) { [ 25, goal * 0.02 ].max }
 
     Row = Data.define(:entry, :from_kcal, :to_kcal, :actual_kcal)
     Result = Data.define(:rows, :goal, :eaten, :fixed, :budget, :day_total, :saved, :failed_entry, :error) do
       def success? = error.nil?
+      def digest = Digest::SHA256.hexdigest(([ goal, eaten, fixed ] + rows.flat_map { [ _1.entry.id, _1.to_kcal ] }).join("|"))
     end
 
     def self.call(...) = new(...).call
 
-    def initialize(user:, date:, entry_ids:, apply: false)
+    def initialize(user:, date:, entry_ids:, apply: false, digest: nil)
       @user = user
       @date = date
       @entry_ids = Array(entry_ids).map(&:to_s).uniq
       @apply = apply
+      @digest = digest
     end
 
     def call
@@ -45,8 +55,8 @@ module MealPlans
 
       date = FoodLog::Entries.parse_date(@date)
       today = FoodLog::Entries.today_for(@user)
-      return failure(:invalid_date) if date.nil? || !Support.plannable?(date, today)
-      return failure(:no_entries) if @entry_ids.empty?
+      return failure(:invalid_date) if date.nil? || date < today || !Support.plannable?(date, today)
+      return failure(:no_entries) if @entry_ids.empty? || @entry_ids.size > MAX_ENTRIES
 
       @apply ? apply(date) : compute(date)
     end
@@ -58,8 +68,12 @@ module MealPlans
       ActiveRecord::Base.transaction(requires_new: true) do
         Support.lock_user(@user)
         Pantry::Support.lock_items(@user).pluck(:id)
-        MealPlanEntry.uneaten.where(user_id: @user.id, id: @entry_ids).order(:id).lock.pluck(:id)
+        # Lock order: user, pantry rows, entries (same as MarkEaten and Allocate). All uneaten entries
+        # of the day are locked, not only the chosen ones, because the unchosen ones feed the budget.
+        # Food eaten meanwhile is not locked; the digest check below catches that.
+        MealPlanEntry.uneaten.where(user_id: @user.id, planned_on: date).order(:id).lock.pluck(:id)
         result = compute(date)
+        result = result.with(error: :changed) if result.success? && @digest.present? && @digest != result.digest
         raise ActiveRecord::Rollback unless result.success?
 
         save(result.rows)
@@ -70,6 +84,7 @@ module MealPlans
 
     def save(rows)
       now = Time.current
+      # update_all skips validations on purpose: Scale accepted the target and it is in 1..100000.
       rows.each { |row| MealPlanEntry.where(id: row.entry.id).update_all(target_kcal: row.to_kcal, updated_at: now) }
       PantryAllocation.where(meal_plan_entry_id: rows.map { _1.entry.id }).delete_all
     end
@@ -83,9 +98,13 @@ module MealPlans
       return failure(:not_found) if chosen.size != @entry_ids.size
 
       eaten = FoodLog::DailySummary.call(user: @user, date:).totals.kcal
-      fixed = (entries - chosen).sum(BigDecimal("0")) { current_kcal(_1) || 0 }
+      unchosen = (entries - chosen).to_h { [ _1, current_kcal(_1) ] }
+      bad = unchosen.find { |_, kcal| kcal.nil? }
+      return failure(:cannot_calculate, goal:, eaten:, failed_entry: bad.first) if bad
+
+      fixed = unchosen.values.sum(BigDecimal("0"))
       budget = goal - eaten - fixed
-      return failure(:no_budget, goal:, eaten:, fixed:, budget:) unless budget.positive?
+      return failure(:no_budget, goal:, eaten:, fixed:, budget:) if budget < chosen.size * STEP
 
       build(chosen, goal:, eaten:, fixed:, budget:)
     end
@@ -104,8 +123,9 @@ module MealPlans
 
         rows << Row.new(entry:, from_kcal: kcal.round, to_kcal: target, actual_kcal: scaled.totals.kcal)
       end
-      Result.new(rows:, goal:, eaten:, fixed:, budget:, day_total: eaten + fixed + rows.sum(BigDecimal("0")) { _1.actual_kcal },
-                 saved: false, failed_entry: nil, error: nil)
+      total = eaten + fixed + rows.sum(BigDecimal("0")) { _1.actual_kcal }
+      error = (total - goal).abs > TOLERANCE.call(goal) ? :off_target : nil
+      Result.new(rows:, goal:, eaten:, fixed:, budget:, day_total: total, saved: false, failed_entry: nil, error:)
     end
 
     # What the entry gives now: its target calculated by Scale, or the recipe as stored. nil when

@@ -104,3 +104,63 @@ RSpec.describe MealPlans::FitToGoal do
     expect(call([ tomorrow.id ]).error).to eq(:not_found)
   end
 end
+
+RSpec.describe MealPlans::FitToGoal, "guards" do
+  let!(:user) { create_user }
+  let(:today) { user_today(user) }
+  let(:product) { create_product(owner: user, kcal_100g: 100) }
+  let(:recipe) { create_recipe(author: user, name: "R", meal_type: "lunch").tap { add_ingredient(recipe: _1, product:, grams: 200) } }
+  let!(:a) { create_plan_entry(user:, recipe:, meal_type: "lunch") }
+  let!(:b) { create_plan_entry(user:, recipe:, meal_type: "dinner") }
+
+  before { UserGoal.find_by!(user_id: user.id).update!(calorie_goal: 1000) }
+
+  def call(ids = [ a.id ], **o) = described_class.call(user:, date: today, entry_ids: ids, **o)
+
+  it "refuses a budget smaller than STEP per chosen meal" do
+    UserGoal.find_by!(user_id: user.id).update!(calorie_goal: 203)
+    expect(call([ a.id ]).error).to eq(:no_budget)
+  end
+
+  it "fails when an unchosen meal cannot be calculated instead of counting it as 0" do
+    broken = create_plan_entry(user:, recipe: create_recipe(author: user, name: "E", meal_type: "snack"), meal_type: "snack")
+    res = call
+    expect(res.error).to eq(:cannot_calculate)
+    expect(res.failed_entry).to eq(broken)
+  end
+
+  it "fails with :off_target when the recipes cannot reach the goal" do
+    allow(Recipes::Scale).to receive(:call).and_wrap_original do |m, **kw|
+      r = m.call(**kw)
+      kw[:target_kcal] == 800 ? Recipes::Scale::Result.new(lines: r.lines, totals: r.totals.with(kcal: 100), factor: r.factor, deviation_kcal: 0, error: nil) : r
+    end
+    expect(call.error).to eq(:off_target)
+  end
+
+  it "refuses past days and more than MAX_ENTRIES ids" do
+    expect(described_class.call(user:, date: today - 1, entry_ids: [ a.id ]).error).to eq(:invalid_date)
+    expect(call(Array.new(101) { SecureRandom.uuid }).error).to eq(:no_entries)
+  end
+
+  it "does not save when the digest of the preview no longer matches" do
+    digest = call([ a.id ]).digest
+    MealPlans::MarkEaten.call(user:, entry: b)
+    res = call([ a.id ], apply: true, digest:)
+    expect(res.error).to eq(:changed)
+    expect(a.reload.target_kcal).to be_nil
+  end
+
+  it "saves with a matching digest and gives the same result when repeated" do
+    digest = call([ a.id, b.id ]).digest
+    first = call([ a.id, b.id ], apply: true, digest:)
+    expect(first).to be_success
+    second = call([ a.id, b.id ], apply: true)
+    expect(second.rows.map(&:to_kcal)).to eq(first.rows.map(&:to_kcal))
+  end
+
+  it "rescales entries that already have a target" do
+    a.update!(target_kcal: 100)
+    res = call([ a.id, b.id ], apply: true)
+    expect(res.rows.sum(&:to_kcal)).to be_within(10).of(1000)
+  end
+end

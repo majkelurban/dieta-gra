@@ -88,6 +88,8 @@ en:
       not_found: "One of the meals is gone or already eaten. Refresh the view."
       no_budget: "No calories are left for the ticked meals (left: %{budget}). Untick other meals or change the goal."
       cannot_calculate: "Cannot calculate: %{name}."
+      off_target: "These recipes cannot reach the goal (the day would be %{total} kcal). Tick more meals or change the goal."
+      changed: "The day changed since the preview. Tick the meals and recalculate."
       cannot_scale: "Cannot fit to the goal: %{name}. Untick it or change the goal."
   flash:
     fit:
