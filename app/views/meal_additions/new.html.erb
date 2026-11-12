@@ -1,0 +1,52 @@
+<% content_for :title, t("additions.title") %>
+<% back = @recipe ? new_meal_addition_path(date: @date.iso8601, meal_type: @meal_type) : root_path(date: @date) %>
+<a href="<%= back %>" class="text-sm text-muted"><%= @recipe ? t("additions.back_to_list") : t("additions.back") %></a>
+<h1 class="mt-2 text-2xl"><%= t("additions.heading", meal: t("plan.meals.#{@meal_type}")) %></h1>
+<p class="text-sm text-muted"><%= t("date.day_names")[@date.wday] %>, <%= l(@date, format: :short_date) %></p>
+
+<% if @recipe %>
+  <%= render "meal_additions/recipe", recipe: @recipe, variants: @variants, meal_type: @meal_type, date: @date, days: @days, selected: params[:target_kcal].to_s %>
+<% else %>
+  <%= form_with url: new_meal_addition_path, method: :get, class: "mt-4", data: { turbo: false } do %>
+    <%= hidden_field_tag :date, @date.iso8601 %>
+    <%= hidden_field_tag :meal_type, @meal_type %>
+    <% @tags.each do |tag| %><%= hidden_field_tag "tags[]", tag, id: nil %><% end %>
+    <%= search_field_tag :q, @query, placeholder: t("additions.search"), "aria-label": t("additions.search"), class: "field" %>
+  <% end %>
+
+  <% if @available_tags.any? %>
+    <ul class="mt-3 flex flex-wrap gap-2" aria-label="<%= t("additions.filter_tags") %>" data-tag-filters>
+      <% @available_tags.each do |tag| %>
+        <% active = @tags.include?(tag) %>
+        <% next_tags = active ? @tags - [ tag ] : @tags + [ tag ] %>
+        <li>
+          <%= link_to tag, new_meal_addition_path(date: @date.iso8601, meal_type: @meal_type, q: @query.presence, tags: next_tags.presence),
+                class: "inline-flex min-h-11 items-center rounded-full border px-3.5 text-sm #{active ? 'border-accent bg-accent text-on-accent font-semibold' : tag_color(tag)}",
+                aria: { pressed: active.to_s } %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% if @recipes.empty? %>
+    <p class="card mt-4 text-sm text-muted"><%= t("additions.none") %></p>
+  <% else %>
+    <ul class="mt-4 space-y-2">
+      <% @recipes.each do |recipe| %>
+        <li>
+          <%= link_to new_meal_addition_path(recipe_id: recipe.id, date: @date.iso8601, meal_type: @meal_type), class: "card flex min-h-11 items-center gap-3 !p-2" do %>
+            <%= render "meal_additions/photo", recipe:, classes: "size-16 shrink-0 rounded-xl" %>
+            <span class="min-w-0">
+              <span class="block font-medium"><%= recipe.name %></span>
+              <% if recipe.tags.any? %>
+                <span class="mt-1 flex flex-wrap gap-1">
+                  <% recipe.tags.each do |tag| %><span class="rounded-full border px-2 py-px text-[11px] <%= tag_color(tag.tag) %>"><%= tag.tag %></span><% end %>
+                </span>
+              <% end %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

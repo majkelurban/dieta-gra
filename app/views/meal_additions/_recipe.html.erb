@@ -1,0 +1,83 @@
+<%# Locals: recipe, variants, meal_type, date, days, selected (target_kcal string). %>
+<%# Literal class names on purpose, so Tailwind finds them: one panel class per variant radio id. %>
+<% panels = %w[
+  group-has-[#variant-0:checked]/fs:block group-has-[#variant-1:checked]/fs:block
+  group-has-[#variant-2:checked]/fs:block group-has-[#variant-3:checked]/fs:block
+] %>
+<% minutes = recipe.prep_minutes %>
+
+<div class="relative mt-4 overflow-hidden rounded-2xl">
+  <%= render "meal_additions/photo", recipe:, classes: "aspect-video w-full" %>
+  <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-4 pt-10">
+    <h2 class="text-xl text-white"><%= recipe.name %></h2>
+    <% if minutes %><p class="text-xs text-white/80"><%= t("additions.minutes", count: minutes) %></p><% end %>
+  </div>
+</div>
+
+<% if recipe.tags.any? %>
+  <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="<%= t("additions.tags") %>">
+    <% recipe.tags.each do |tag| %><li class="rounded-full border px-2.5 py-0.5 text-xs <%= tag_color(tag.tag) %>"><%= tag.tag %></li><% end %>
+  </ul>
+<% end %>
+
+<%= form_with url: meal_additions_path, class: "mt-5", data: { turbo: false } do %>
+  <%= hidden_field_tag :recipe_id, recipe.id %>
+  <%= hidden_field_tag :meal_type, meal_type %>
+  <%= hidden_field_tag :date, date.iso8601 %>
+
+  <fieldset class="group/fs">
+    <legend class="mb-2 text-sm font-semibold"><%= t("additions.variant") %></legend>
+    <div class="space-y-2">
+      <% variants.each_with_index do |variant, i| %>
+        <label class="group/tile card relative flex min-h-14 cursor-pointer items-center justify-between gap-3 !px-3 !py-2.5 transition has-[:checked]:border-accent has-[:checked]:bg-accent/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
+          <%= radio_button_tag :target_kcal, variant.target_kcal&.to_i.to_s, selected == variant.target_kcal&.to_i.to_s, id: "variant-#{i}", class: "sr-only" %>
+          <span class="flex min-w-0 items-center gap-2.5">
+            <span class="flex size-5 shrink-0 items-center justify-center rounded-full border border-line text-on-accent group-has-[:checked]/tile:border-accent group-has-[:checked]/tile:bg-accent" aria-hidden="true">
+              <svg class="hidden size-3.5 group-has-[:checked]/tile:block" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>
+            </span>
+            <span class="text-sm font-medium"><%= variant.base? ? t("additions.variant_base") : t("additions.variant_percent", percent: "#{variant.percent.positive? ? '+' : ''}#{variant.percent}") %></span>
+          </span>
+          <%= render "plan/macros", macros: variant.totals %>
+        </label>
+      <% end %>
+    </div>
+
+    <% variants.each_with_index do |variant, i| %>
+      <section class="card mt-4 hidden <%= panels[i] %>" data-variant-panel="<%= i %>">
+        <h3 class="text-sm font-semibold"><%= t("additions.ingredients") %></h3>
+        <ul class="mt-2 divide-y divide-line">
+          <% variant.lines.each do |line| %>
+            <li class="flex items-baseline justify-between gap-3 py-2 text-sm">
+              <span><%= line.ingredient.product.name %></span>
+              <span class="shrink-0 font-semibold text-text"><%= line.pieces ? t("additions.pieces", pieces: number_with_precision(line.pieces, precision: 1, strip_insignificant_zeros: true), grams: number_with_precision(line.grams, precision: 0)) : t("additions.grams", grams: number_with_precision(line.grams, precision: 0)) %></span>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+  </fieldset>
+
+  <% if recipe.steps.any? %>
+    <section class="card mt-4" aria-labelledby="steps-title">
+      <h3 id="steps-title" class="text-sm font-semibold"><%= t("additions.steps") %></h3>
+      <ol class="mt-3 space-y-3" data-steps>
+        <% recipe.steps.each_with_index do |step, n| %>
+          <li class="flex gap-3 text-sm">
+            <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-on-accent" aria-hidden="true"><%= n + 1 %></span>
+            <span class="min-w-0">
+              <%= step.body %>
+              <% if step.minutes %><span class="block text-xs text-muted"><%= t("additions.minutes", count: step.minutes) %></span><% end %>
+            </span>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+
+  <div class="card mt-4 flex items-center justify-between gap-3">
+    <%= label_tag :days, t("additions.days"), class: "text-sm font-semibold" %>
+    <%= select_tag :days, options_for_select((1..MealPlans::AddEntries::MAX_DAYS).to_a, days), class: "field !w-24" %>
+  </div>
+  <% if meal_type == "snack" %><p class="mt-2 text-xs text-muted"><%= t("additions.snack_note") %></p><% end %>
+  <%= submit_tag t("additions.submit"), class: "btn-primary mt-4 w-full" %>
+<% end %>

@@ -14,6 +14,10 @@ module MealPlans
   # A day whose slot has ANY eaten entry is never touched: it is skipped and listed in `skipped`,
   # since eaten entries link to the food log.
   #
+  # Snacks are different: any number of them fit in a day, so for the snack slot (or with
+  # `append: true`) the entries are simply added next to what is there. No conflicts, nothing is
+  # replaced, and days with eaten entries are not skipped. `append: false` forces the replace flow.
+  #
   # All or nothing: one transaction under the per-user lock shared with Generate. With `replace`
   # the pantry rows and then the entries (by id) are locked first, the order used everywhere else.
   # If any day fails nothing changes: :add_failed (`failed` = [date, messages]) or :remove_failed.
@@ -34,7 +38,7 @@ module MealPlans
 
     def self.call(...) = new(...).call
 
-    def initialize(user:, recipe:, from:, days: 1, meal_type: nil, target_kcal: nil, replace: false, confirmed_ids: nil)
+    def initialize(user:, recipe:, from:, days: 1, meal_type: nil, target_kcal: nil, replace: false, confirmed_ids: nil, append: nil)
       @user = user
       @recipe = recipe
       @from = from
@@ -43,6 +47,7 @@ module MealPlans
       @target_kcal = target_kcal
       @replace = replace
       @confirmed_ids = confirmed_ids
+      @append = append
     end
 
     def call
@@ -52,6 +57,7 @@ module MealPlans
       from = FoodLog::Entries.parse_date(@from)
       return failure(:invalid_date) if from.nil?
       return failure(:invalid_days) unless @days.is_a?(Integer) && @days.between?(1, MAX_DAYS)
+      return failure(:invalid_date) unless plannable_range?(from)
 
       meal_type = @meal_type || @recipe.meal_type
       return failure(:invalid_meal_type) unless Recipe::MEAL_TYPES.include?(meal_type)
@@ -69,7 +75,18 @@ module MealPlans
 
     private
 
+    # The first and the last day must be days the plan can show (see Support.plannable?).
+    def plannable_range?(from)
+      today = FoodLog::Entries.today_for(@user)
+      Support.plannable?(from, today) && Support.plannable?(from + (@days - 1), today)
+    rescue Date::Error
+      false
+    end
+
     def run(dates, meal_type)
+      append = @append.nil? ? meal_type == "snack" : @append
+      return add(dates, meal_type, [], []) if append
+
       existing = read_slot(dates, meal_type).group_by(&:planned_on)
       skipped = dates.select { |d| existing[d]&.any?(&:eaten?) }
       free = dates - skipped
@@ -85,7 +102,7 @@ module MealPlans
     # Replacing locks the pantry rows first and then the entries by id, like Allocate, MarkEaten
     # and Adjust, so nothing can be eaten or recalculated halfway through.
     def read_slot(dates, meal_type)
-      scope = MealPlanEntry.where(user_id: @user.id, meal_type:, planned_on: dates).order(:id)
+      scope = MealPlanEntry.where(user_id: @user.id, meal_type:, planned_on: dates).order(:id).preload(:recipe)
       return scope.to_a unless @replace
 
       Pantry::Support.lock_items(@user).pluck(:id)
