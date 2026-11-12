@@ -9,16 +9,19 @@ pl:
   plan:
     prev_day: "Poprzedni dzień"
     next_day: "Następny dzień"
-    today: "Wróć do dziś"
+    today: "Dziś"
     summary: "Podsumowanie dnia"
     kcal: "kcal"
     of_goal: "z %{goal} kcal"
-    macros: "B %{protein} g · T %{fat} g · W %{carbs} g"
     protein_goal: "cel białka %{goal} g"
     still_planned: "Jeszcze w planie: %{kcal} kcal"
     slot_empty: "Nic nie zaplanowano."
-    entry_macros: "%{kcal} kcal · B %{protein} g"
+    protein_short: "B"
+    fat_short: "T"
+    carbs_short: "W"
+    unit_g: "g"
     cannot_calculate: "Nie da się policzyć tego przepisu."
+    undo: "Cofnij"
     mark_eaten: "Zjedzone"
     eaten: "Zjedzone"
     weekdays: ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"]
@@ -48,6 +51,8 @@ pl:
     password: "Hasło"
   flash:
     plan:
+      uneaten: "Cofnięto. Stan spiżarni nie jest przywracany, popraw go ręcznie."
+      uneat_failed: "Nie udało się cofnąć."
       invalid_date: "Nieprawidłowa data."
       eaten: "Zapisane jako zjedzone."
       eaten_with_shortfalls: "Zapisane jako zjedzone. W spiżarni zabrakło: %{items}."

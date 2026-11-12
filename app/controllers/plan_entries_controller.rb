@@ -11,6 +11,13 @@ class PlanEntriesController < ApplicationController
     end
   end
 
+  def uneat
+    entry = Current.user.meal_plan_entries.find(params[:id])
+    result = MealPlans::UnmarkEaten.call(user: Current.user, entry:)
+    redirect_to root_path(date: entry.planned_on),
+                result.success? ? { notice: t("flash.plan.uneaten") } : { alert: t("flash.plan.uneat_failed") }
+  end
+
   private
 
   def eaten_notice(result)

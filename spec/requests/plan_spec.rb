@@ -68,4 +68,29 @@ RSpec.describe "Plan screen", type: :request do
     post eat_plan_entry_path(SecureRandom.uuid)
     expect(response).to redirect_to(new_session_path)
   end
+
+  it "undoes an eaten entry from the screen" do
+    entry = create_plan_entry(user:, recipe:, target_kcal: 400)
+    post eat_plan_entry_path(entry)
+    get root_path
+    expect(Nokogiri::HTML(response.body).css("form[action='#{uneat_plan_entry_path(entry)}']").size).to eq(1)
+    expect { post uneat_plan_entry_path(entry) }.to change(FoodLogEntry, :count).by(-1)
+    expect(response).to redirect_to(root_path(date: entry.planned_on))
+    expect(flash[:notice]).to eq(I18n.t("flash.plan.uneaten"))
+    expect(entry.reload).not_to be_eaten
+  end
+
+  it "refuses to undo an entry that is not eaten" do
+    entry = create_plan_entry(user:, recipe:, target_kcal: 400)
+    post uneat_plan_entry_path(entry)
+    expect(flash[:alert]).to eq(I18n.t("flash.plan.uneat_failed"))
+  end
+
+  it "shows kcal and all macros of an entry as separate numbers" do
+    create_plan_entry(user:, recipe:, target_kcal: 400)
+    get root_path
+    row = Nokogiri::HTML(response.body).at_css("[data-entry-id] dl")
+    expect(row.css("dd").size).to eq(4)
+    expect(row.css("dt").map { _1.text.strip }).to eq([ I18n.t("plan.kcal"), *%w[protein fat carbs].map { I18n.t("plan.#{_1}_short") } ])
+  end
 end

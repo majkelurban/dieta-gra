@@ -9,16 +9,19 @@ en:
   plan:
     prev_day: "Previous day"
     next_day: "Next day"
-    today: "Back to today"
+    today: "Today"
     summary: "Day summary"
     kcal: "kcal"
     of_goal: "of %{goal} kcal"
-    macros: "P %{protein} g · F %{fat} g · C %{carbs} g"
     protein_goal: "protein goal %{goal} g"
     still_planned: "Still planned: %{kcal} kcal"
     slot_empty: "Nothing planned."
-    entry_macros: "%{kcal} kcal · P %{protein} g"
+    protein_short: "P"
+    fat_short: "F"
+    carbs_short: "C"
+    unit_g: "g"
     cannot_calculate: "This recipe cannot be calculated."
+    undo: "Undo"
     mark_eaten: "Eaten"
     eaten: "Eaten"
     weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
@@ -48,6 +51,8 @@ en:
     password: "Password"
   flash:
     plan:
+      uneaten: "Undone. Pantry stock is not restored, fix it by hand."
+      uneat_failed: "Could not undo."
       invalid_date: "Invalid date."
       eaten: "Marked as eaten."
       eaten_with_shortfalls: "Marked as eaten. Not enough in the pantry: %{items}."
