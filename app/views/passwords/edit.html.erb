@@ -2,7 +2,9 @@
 <h1 class="mb-6 text-2xl"><%= t("passwords.edit_title") %></h1>
 
 <%= form_with url: password_path(params[:token]), method: :put, class: "space-y-3" do |form| %>
+  <%= form.label :password, t("passwords.new_password"), class: "sr-only" %>
   <%= form.password_field :password, required: true, autocomplete: "new-password", placeholder: t("passwords.new_password"), maxlength: 72, class: "field" %>
+  <%= form.label :password_confirmation, t("passwords.repeat_password"), class: "sr-only" %>
   <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", placeholder: t("passwords.repeat_password"), maxlength: 72, class: "field" %>
   <%= form.submit t("passwords.save"), class: "btn-primary w-full" %>
 <% end %>

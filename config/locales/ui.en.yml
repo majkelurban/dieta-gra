@@ -15,8 +15,6 @@ en:
   sessions:
     title: "Sign in"
     subtitle: "Sign in to get back to your plan."
-    email: "Email"
-    password: "Password"
     submit: "Sign in"
     forgot: "Forgot your password?"
   passwords:
@@ -26,3 +24,16 @@ en:
     new_password: "New password"
     repeat_password: "Repeat password"
     save: "Save"
+  forms:
+    email: "Email"
+    password: "Password"
+  flash:
+    sessions:
+      try_again_later: "Try again later."
+      invalid_credentials: "Wrong email or password."
+    passwords:
+      try_again_later: "Try again later."
+      instructions_sent: "If an account with that email exists, we sent password reset instructions."
+      reset: "Your password has been reset."
+      mismatch: "Passwords did not match."
+      invalid_link: "The password reset link is invalid or has expired."

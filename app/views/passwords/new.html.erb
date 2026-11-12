@@ -2,6 +2,7 @@
 <h1 class="mb-6 text-2xl"><%= t("passwords.new_title") %></h1>
 
 <%= form_with url: passwords_path, class: "space-y-3" do |form| %>
-  <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: t("sessions.email"), value: params[:email_address], class: "field" %>
+  <%= form.label :email_address, t("forms.email"), class: "sr-only" %>
+  <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: t("forms.email"), value: params[:email_address], class: "field" %>
   <%= form.submit t("passwords.new_submit"), class: "btn-primary w-full" %>
 <% end %>

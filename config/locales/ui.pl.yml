@@ -15,8 +15,6 @@ pl:
   sessions:
     title: "Logowanie"
     subtitle: "Zaloguj się, żeby wrócić do planu."
-    email: "E-mail"
-    password: "Hasło"
     submit: "Zaloguj"
     forgot: "Nie pamiętasz hasła?"
   passwords:
@@ -26,3 +24,16 @@ pl:
     new_password: "Nowe hasło"
     repeat_password: "Powtórz hasło"
     save: "Zapisz"
+  forms:
+    email: "E-mail"
+    password: "Hasło"
+  flash:
+    sessions:
+      try_again_later: "Spróbuj ponownie za chwilę."
+      invalid_credentials: "Zły e-mail lub hasło."
+    passwords:
+      try_again_later: "Spróbuj ponownie za chwilę."
+      instructions_sent: "Jeśli konto z tym adresem istnieje, wysłaliśmy instrukcję resetu hasła."
+      reset: "Hasło zostało zmienione."
+      mismatch: "Hasła nie są takie same."
+      invalid_link: "Link do resetu hasła jest nieprawidłowy lub wygasł."

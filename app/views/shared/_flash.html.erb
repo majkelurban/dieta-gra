@@ -1,2 +1,2 @@
-<% if flash[:alert] %><div class="flash-alert mb-3"><%= flash[:alert] %></div><% end %>
-<% if flash[:notice] %><div class="flash-notice mb-3"><%= flash[:notice] %></div><% end %>
+<% if flash[:alert] %><div class="flash-alert mb-3" role="alert" data-turbo-temporary><%= flash[:alert] %></div><% end %>
+<% if flash[:notice] %><div class="flash-notice mb-3" role="status" data-turbo-temporary><%= flash[:notice] %></div><% end %>

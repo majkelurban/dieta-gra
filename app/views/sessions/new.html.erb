@@ -3,9 +3,11 @@
 <p class="mt-1 mb-6 text-muted"><%= t("sessions.subtitle") %></p>
 
 <%= form_with url: session_path, class: "space-y-3" do |form| %>
-  <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: t("sessions.email"), value: params[:email_address], class: "field" %>
-  <%= form.password_field :password, required: true, autocomplete: "current-password", placeholder: t("sessions.password"), maxlength: 72, class: "field" %>
+  <%= form.label :email_address, t("forms.email"), class: "sr-only" %>
+  <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: t("forms.email"), value: params[:email_address], class: "field" %>
+  <%= form.label :password, t("forms.password"), class: "sr-only" %>
+  <%= form.password_field :password, required: true, autocomplete: "current-password", placeholder: t("forms.password"), maxlength: 72, class: "field" %>
   <%= form.submit t("sessions.submit"), class: "btn-primary w-full" %>
 <% end %>
 
-<p class="mt-4 text-sm"><%= link_to t("sessions.forgot"), new_password_path, class: "text-muted underline" %></p>
+<p class="mt-4 text-sm"><%= link_to t("sessions.forgot"), new_password_path, class: "inline-block py-2 text-muted underline" %></p>
