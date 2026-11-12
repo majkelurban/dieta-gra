@@ -92,6 +92,7 @@ en:
     formats:
       short_date: "%Y-%m-%d"
   additions:
+    minutes: "%{count} min"
     tags: "Tags"
     filter_tags: "Filter by tags"
     back_to_list: "‹ Back to the list"
