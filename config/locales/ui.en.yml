@@ -64,6 +64,12 @@ en:
   forms:
     email: "Email"
     password: "Password"
+  meal:
+    title: "Meal"
+    totals: "Nutrition"
+    adjusted: "Adjusted to %{kcal} kcal"
+    logged: "Logged as eaten: %{kcal} kcal"
+    open_named: "Open meal: %{name}"
   fit:
     title: "Fit to goal"
     preview_title: "This is how it turns out"

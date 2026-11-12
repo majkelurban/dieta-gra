@@ -45,14 +45,7 @@
     <% variants.each_with_index do |variant, i| %>
       <section class="card mt-4 hidden <%= panels[i] %>" data-variant-panel="<%= i %>">
         <h3 class="text-sm font-semibold"><%= t("additions.ingredients") %></h3>
-        <ul class="mt-2 divide-y divide-line">
-          <% variant.lines.each do |line| %>
-            <li class="flex items-baseline justify-between gap-3 py-2 text-sm">
-              <span><%= line.ingredient.product.name %></span>
-              <span class="shrink-0 font-semibold text-text"><%= line.pieces ? t("additions.pieces", pieces: number_with_precision(line.pieces, precision: 1, strip_insignificant_zeros: true), grams: number_with_precision(line.grams, precision: 0)) : t("additions.grams", grams: number_with_precision(line.grams, precision: 0)) %></span>
-            </li>
-          <% end %>
-        </ul>
+        <%= render "meal_additions/lines", lines: variant.lines %>
       </section>
     <% end %>
   </fieldset>

@@ -1,0 +1,74 @@
+<% content_for :title, t("meal.title") %>
+<% d = @detail %>
+<% entry = d.entry %>
+<% back = root_path(date: entry.planned_on) %>
+
+<header class="flex items-center gap-2">
+  <%= link_to back, class: "btn-ghost w-11", "aria-label": t("additions.back") do %><span aria-hidden="true">‹</span><% end %>
+  <div>
+    <h1 class="text-xl"><%= d.recipe&.name || t("meal.title") %></h1>
+    <p class="text-xs text-muted"><%= t("date.day_names")[entry.planned_on.wday] %>, <%= l(entry.planned_on, format: :short_date) %> · <%= t("plan.meals.#{entry.meal_type}") %></p>
+  </div>
+</header>
+
+<% if !d.success? %>
+  <p class="card mt-4 text-sm text-muted"><%= t("plan.cannot_calculate") %></p>
+<% else %>
+  <% recipe = d.recipe %>
+  <% minutes = recipe.prep_minutes %>
+  <div class="relative mt-4 overflow-hidden rounded-2xl">
+    <%= render "meal_additions/photo", recipe:, classes: "aspect-video w-full" %>
+    <% if minutes %>
+      <p class="absolute right-3 bottom-3 rounded-full bg-black/60 px-2.5 py-0.5 text-xs text-white"><%= t("additions.minutes", count: minutes) %></p>
+    <% end %>
+  </div>
+
+  <% if recipe.tags.any? %>
+    <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="<%= t("additions.tags") %>">
+      <% recipe.tags.each do |tag| %><li class="rounded-full border px-2.5 py-0.5 text-xs <%= tag_color(tag.tag) %>"><%= tag.tag %></li><% end %>
+    </ul>
+  <% end %>
+
+  <section class="card mt-4" aria-label="<%= t("meal.totals") %>">
+    <p class="mb-2 text-xs text-muted">
+      <%= d.target_kcal ? t("meal.adjusted", kcal: number_with_precision(d.target_kcal, precision: 0)) : t("additions.variant_base") %>
+    </p>
+    <%= render "plan/macros", macros: d.totals %>
+    <% if entry.eaten? && d.logged %>
+      <p class="mt-3 text-xs text-muted"><%= t("meal.logged", kcal: number_with_precision(d.logged.kcal, precision: 0)) %></p>
+    <% end %>
+  </section>
+
+  <section class="card mt-4">
+    <h2 class="text-sm font-semibold"><%= t("additions.ingredients") %></h2>
+    <%= render "meal_additions/lines", lines: d.lines %>
+  </section>
+
+  <% if recipe.steps.any? %>
+    <section class="card mt-4" aria-labelledby="steps-title">
+      <h2 id="steps-title" class="text-sm font-semibold"><%= t("additions.steps") %></h2>
+      <ol class="mt-3 space-y-3">
+        <% recipe.steps.each_with_index do |step, n| %>
+          <li class="flex gap-3 text-sm">
+            <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-on-accent" aria-hidden="true"><%= n + 1 %></span>
+            <span class="min-w-0">
+              <%= step.body %>
+              <% if step.minutes %><span class="block text-xs text-muted"><%= t("additions.minutes", count: step.minutes) %></span><% end %>
+            </span>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+
+  <div class="mt-4 space-y-2">
+    <% if entry.eaten? %>
+      <%= button_to t("plan.undo"), uneat_plan_entry_path(entry), method: :post, class: "btn-ghost w-full" %>
+    <% elsif entry.planned_on <= @today %>
+      <%= button_to t("plan.mark_eaten"), eat_plan_entry_path(entry), method: :post, class: "btn-primary w-full" %>
+    <% end %>
+    <% unless entry.eaten? %>
+      <%= button_to t("plan.overdue.remove"), remove_plan_entry_path(entry), method: :delete, class: "btn-ghost w-full !text-red-300", form: { data: { turbo_confirm: t("plan.overdue.remove_confirm") } } %>
+    <% end %>
+  </div>
+<% end %>

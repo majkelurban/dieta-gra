@@ -103,7 +103,7 @@
           <% entry = item.entry %>
           <li class="card" data-entry-id="<%= entry.id %>">
             <div class="flex items-start justify-between gap-3">
-              <p class="min-w-0 font-medium <%= "text-muted line-through" if item.eaten? %>"><%= entry.recipe.name %></p>
+              <%= link_to plan_entry_path(entry), class: "min-w-0 font-medium underline-offset-4 hover:underline #{"text-muted line-through" if item.eaten?}", aria: { label: t("meal.open_named", name: entry.recipe.name) } do %><%= entry.recipe.name %> <span aria-hidden="true" class="text-muted no-underline">›</span><% end %>
               <% if item.eaten? %>
                 <span class="shrink-0 text-sm font-semibold text-ok"><span aria-hidden="true">✓</span> <%= t("plan.eaten") %></span>
               <% end %>
