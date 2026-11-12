@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe MealPlans::Overdue do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:user) { create_user }
   let(:today) { user_today(user) }
   let(:product) { create_product(owner: user, kcal_100g: 100) }
@@ -35,5 +37,14 @@ RSpec.describe MealPlans::Overdue do
     result = described_class.call(user:)
     expect(result.entries.size).to eq(2)
     expect(result.total).to eq(3)
+  end
+
+  it "follows the user's time zone at the day boundary" do
+    user.update!(time_zone: "Pacific/Auckland")
+    travel_to Time.utc(2026, 11, 12, 23, 30) do # already 13 November in Auckland
+      yesterday = create_plan_entry(user:, recipe:, planned_on: Date.new(2026, 11, 12))
+      create_plan_entry(user:, recipe:, planned_on: Date.new(2026, 11, 13))
+      expect(described_class.call(user:).entries).to eq([ yesterday ])
+    end
   end
 end

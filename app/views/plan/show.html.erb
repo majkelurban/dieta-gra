@@ -23,7 +23,7 @@
   <%= link_to root_path(date: date + 1), class: "btn-ghost w-11", "aria-label": t("plan.next_day") do %><span aria-hidden="true">›</span><% end %>
 </header>
 
-<% if @overdue.any? %>
+<% if @overdue.any? && date >= day.today %>
   <section class="mt-4 rounded-2xl border border-accent bg-surface p-4" aria-labelledby="overdue-title" data-overdue>
     <h2 id="overdue-title" class="font-semibold text-accent"><%= t("plan.overdue.title", count: @overdue.total) %></h2>
     <p class="mt-1 text-sm text-muted"><%= t("plan.overdue.hint") %></p>
@@ -33,8 +33,8 @@
           <p class="font-medium"><%= entry.recipe.name %></p>
           <p class="text-sm text-muted"><%= t("date.day_names")[entry.planned_on.wday] %>, <%= l(entry.planned_on, format: :short_date) %> · <%= t("plan.meals.#{entry.meal_type}") %></p>
           <div class="mt-2 grid grid-cols-2 gap-2">
-            <%= button_to t("plan.mark_eaten"), eat_plan_entry_path(entry, back: date.iso8601), method: :post, class: "btn-primary", form: { "aria-label": t("plan.mark_eaten_named", name: entry.recipe.name) } %>
-            <%= button_to t("plan.overdue.remove"), remove_plan_entry_path(entry, back: date.iso8601), method: :delete, class: "btn-ghost", form: { "aria-label": t("plan.overdue.remove_named", name: entry.recipe.name) } %>
+            <%= button_to t("plan.mark_eaten"), eat_plan_entry_path(entry, back: date.iso8601), method: :post, class: "btn-primary", aria: { label: t("plan.mark_eaten_named", name: entry.recipe.name) } %>
+            <%= button_to t("plan.overdue.remove"), remove_plan_entry_path(entry, back: date.iso8601), method: :delete, class: "btn-ghost", aria: { label: t("plan.overdue.remove_named", name: entry.recipe.name) }, form: { data: { turbo_confirm: t("plan.overdue.remove_confirm") } } %>
           </div>
         </li>
       <% end %>
@@ -88,9 +88,9 @@
               <% end %>
             </div>
             <% if item.eaten? %>
-              <%= button_to t("plan.undo"), uneat_plan_entry_path(entry), method: :post, class: "btn-ghost mt-3 w-full", form: { "aria-label": t("plan.undo_named", name: entry.recipe.name) } %>
+              <%= button_to t("plan.undo"), uneat_plan_entry_path(entry), method: :post, class: "btn-ghost mt-3 w-full", aria: { label: t("plan.undo_named", name: entry.recipe.name) } %>
             <% elsif !day.future? && item.macros %>
-              <%= button_to t("plan.mark_eaten"), eat_plan_entry_path(entry), method: :post, class: "btn-primary mt-3 w-full", form: { "aria-label": t("plan.mark_eaten_named", name: entry.recipe.name) } %>
+              <%= button_to t("plan.mark_eaten"), eat_plan_entry_path(entry), method: :post, class: "btn-primary mt-3 w-full", aria: { label: t("plan.mark_eaten_named", name: entry.recipe.name) } %>
             <% end %>
           </li>
         <% end %>

@@ -159,13 +159,14 @@ RSpec.describe "Plan screen", type: :request do
     it "removes an overdue entry" do
       expect { delete remove_plan_entry_path(old, back: today.iso8601) }.to change(MealPlanEntry, :count).by(-1)
       expect(response).to redirect_to(root_path(date: today))
+      expect(response).to have_http_status(:see_other)
       expect(flash[:notice]).to eq(I18n.t("flash.plan.removed"))
     end
 
     it "refuses to remove an eaten entry" do
       post eat_plan_entry_path(old)
       expect { delete remove_plan_entry_path(old) }.not_to change(MealPlanEntry, :count)
-      expect(flash[:alert]).to eq(I18n.t("flash.plan.remove_failed"))
+      expect(flash[:alert]).to eq(I18n.t("flash.plan.remove_eaten"))
     end
 
     it "does not let one user remove another user's entry" do
@@ -179,6 +180,51 @@ RSpec.describe "Plan screen", type: :request do
     it "ignores a garbage back param" do
       post eat_plan_entry_path(old, back: "nope")
       expect(response).to redirect_to(root_path(date: old.planned_on))
+    end
+
+    it "hides the banner on past days, where the entries are in the day's own list" do
+      get root_path(date: (today - 2).iso8601)
+      expect(response.body).not_to include("data-overdue")
+    end
+
+    it "labels the buttons themselves and asks before removing" do
+      get root_path
+      doc = Nokogiri::HTML(response.body)
+      remove = doc.at_css("[data-overdue-id='#{old.id}'] form[action^='#{remove_plan_entry_path(old)}']")
+      expect(remove.at_css("button")["aria-label"]).to include("Bowl")
+      expect(remove["data-turbo-confirm"]).to eq(I18n.t("plan.overdue.remove_confirm"))
+    end
+
+    it "returns 404 for foreign entries on eat and uneat, and for ids that do not exist" do
+      other = create_user(email_address: "other@example.com")
+      foreign = create_plan_entry(user: other, recipe: create_recipe(author: other, name: "X"), planned_on: today - 1)
+      post eat_plan_entry_path(foreign)
+      expect(response).to have_http_status(:not_found)
+      post uneat_plan_entry_path(foreign)
+      expect(response).to have_http_status(:not_found)
+      delete remove_plan_entry_path(SecureRandom.uuid)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "never redirects anywhere but a date on the plan, whatever `back` says" do
+      [ "//evil.com", "https://evil.com", "2026-13-45" ].each do |bad|
+        post uneat_plan_entry_path(old, back: bad)
+        expect(response).to redirect_to(root_path(date: old.planned_on))
+      end
+      post uneat_plan_entry_path(old, back: [ "x" ])
+      expect(response).to redirect_to(root_path(date: old.planned_on))
+    end
+
+    it "honours `back` when undoing" do
+      post eat_plan_entry_path(old)
+      post uneat_plan_entry_path(old, back: today.iso8601)
+      expect(response).to redirect_to(root_path(date: today))
+    end
+
+    it "requires signing in to remove" do
+      delete session_path
+      delete remove_plan_entry_path(old)
+      expect(response).to redirect_to(new_session_path)
     end
   end
 end

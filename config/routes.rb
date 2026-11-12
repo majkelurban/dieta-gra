@@ -16,7 +16,7 @@ Rails.application.routes.draw do
   resources :plan_entries, only: [] do
     post :eat, on: :member
     post :uneat, on: :member
-    delete :remove, on: :member, action: :remove
+    delete :remove, on: :member
   end
   resources :recipes, only: :index
   resource :profile, only: :show

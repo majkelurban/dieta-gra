@@ -1,12 +1,12 @@
 module MealPlans
   # Read-only: the user's plan entries from days before today that were never marked eaten,
   # oldest first (so a long backlog is worked through from the start), at most MAX entries.
-  # `total` is the real count, so the screen can say "and N more". Same definition as
-  # AddEntry's `overdue`. Nothing is changed here: the user decides per entry (MarkEaten or RemoveEntry).
+  # `total` is the real count, so the screen can say "and N more". AddEntry's `overdue`
+  # list is taken from here, so there is one definition. Nothing is changed here: the user decides per entry (MarkEaten or RemoveEntry).
   #
   # Result: `entries` (with recipes loaded), `total`, `error` (:user_required) and `success?`.
   class Overdue
-    MAX = AddEntry::MAX_OVERDUE
+    MAX = 50
     Result = Data.define(:entries, :total, :error) do
       def success? = error.nil?
       def any? = total.positive?

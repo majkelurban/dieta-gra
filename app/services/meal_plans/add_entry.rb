@@ -8,7 +8,7 @@ module MealPlans
   # the new entry is for today or later; the caller asks the user what to do with them). Failures: missing user or recipe, invisible or deleted
   # recipe, bad date, validation errors.
   class AddEntry
-    MAX_OVERDUE = 50
+    MAX_OVERDUE = Overdue::MAX
 
     def self.call(...) = new(...).call
 
@@ -57,7 +57,7 @@ module MealPlans
       today = FoodLog::Entries.today_for(@user)
       return [] if entry.planned_on < today
 
-      MealPlanEntry.uneaten.where(user_id: @user.id).where(planned_on: ...today).ordered.includes(:recipe).limit(MAX_OVERDUE).to_a
+      Overdue.call(user: @user).entries
     end
 
     def lock_slot(date, meal_type)

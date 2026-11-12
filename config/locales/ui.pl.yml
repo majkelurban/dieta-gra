@@ -27,10 +27,11 @@ pl:
     future_note: "Ten dzień jeszcze się nie zaczął, zjedzenie będzie dostępne od tego dnia."
     overdue:
       title: "Zaległe posiłki: %{count}"
-      hint: "Nie oznaczyłeś ich jako zjedzone. Zjedzone zapisze się na ich dzień, usunięte znikną z planu."
+      hint: "Te posiłki nie zostały oznaczone jako zjedzone. Zjedzone zapisze się na ich dzień, usunięte znikną z planu."
       remove: "Usuń"
       remove_named: "Usuń z planu: %{name}"
-      more: "Starszych zaległych jeszcze: %{count}."
+      more: "I jeszcze zaległych: %{count}."
+      remove_confirm: "Usunąć ten wpis z planu?"
     undo: "Cofnij"
     mark_eaten: "Zjedzone"
     eaten: "Zjedzone"
@@ -61,6 +62,7 @@ pl:
   flash:
     plan:
       removed: "Usunięto z planu."
+      remove_eaten: "Zjedzonego wpisu nie można usunąć."
       remove_failed: "Nie udało się usunąć."
       uneaten: "Cofnięto. Stan spiżarni nie jest przywracany, popraw go ręcznie."
       uneat_failed: "Nie udało się cofnąć."
