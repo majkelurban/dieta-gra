@@ -40,4 +40,12 @@ RSpec.describe MealPlans::EntryDetail do
     empty = create_plan_entry(user:, recipe: create_recipe(author: user, name: "E", meal_type: "snack"), meal_type: "snack")
     expect(call(empty).error).to eq(:cannot_calculate)
   end
+
+  it "fails with empty lines and no totals when Scale cannot hit the target" do
+    allow(Recipes::Scale).to receive(:call).and_return(Recipes::Scale::Result.new(lines: [], totals: nil, factor: nil, deviation_kcal: nil, error: :target_too_low))
+    entry.update!(target_kcal: 300)
+    res = call
+    expect(res.error).to eq(:cannot_calculate)
+    expect([ res.lines, res.totals ]).to eq([ [], nil ])
+  end
 end

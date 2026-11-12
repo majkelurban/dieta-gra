@@ -65,10 +65,14 @@ en:
     email: "Email"
     password: "Password"
   meal:
+    back: "Back to the plan"
+    remove: "Remove from plan"
+    remove_confirm: "Remove this entry from the plan?"
+    ingredients_plan: "Ingredients (as planned)"
+    logged: "Logged as eaten"
     title: "Meal"
     totals: "Nutrition"
     adjusted: "Adjusted to %{kcal} kcal"
-    logged: "Logged as eaten: %{kcal} kcal"
     open_named: "Open meal: %{name}"
   fit:
     title: "Fit to goal"

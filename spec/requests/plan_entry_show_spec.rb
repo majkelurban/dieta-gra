@@ -52,4 +52,41 @@ RSpec.describe "Meal view of a plan entry", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(I18n.t("plan.cannot_calculate"))
   end
+
+  it "shows the logged numbers of an eaten meal even if the product changed afterwards" do
+    MealPlans::MarkEaten.call(user:, entry:)
+    product.update!(kcal_100g: 400)
+    get plan_entry_path(entry)
+    expect(response.body).to include(I18n.t("meal.logged"))
+    expect(Nokogiri::HTML(response.body).at_css("section[aria-label='#{I18n.t("meal.totals")}']").text).to include("300")
+  end
+
+  it "says it cannot be calculated when the target is below what the recipe allows" do
+    allow(Recipes::Scale).to receive(:call).and_return(Recipes::Scale::Result.new(lines: [], totals: nil, factor: nil, deviation_kcal: nil, error: :target_too_low))
+    get plan_entry_path(entry)
+    expect(response.body).to include(I18n.t("plan.cannot_calculate"))
+  end
+
+  it "still offers remove for a future meal" do
+    future = create_plan_entry(user:, recipe:, planned_on: user_today(user) + 2)
+    get plan_entry_path(future)
+    expect(Nokogiri::HTML(response.body).css("form[action='#{remove_plan_entry_path(future)}']")).not_to be_empty
+  end
+end
+
+RSpec.describe "Plan card as a link", type: :request do
+  let(:user) { create_user }
+  let(:product) { create_product(owner: user, kcal_100g: 100) }
+  let(:recipe) { create_recipe(author: user, name: "Bowl", meal_type: "lunch").tap { add_ingredient(recipe: _1, product:, grams: 200) } }
+  let!(:entry) { create_plan_entry(user:, recipe:) }
+
+  before { sign_in(user) }
+
+  it "stretches the link over the whole card and keeps the eat button above it" do
+    get root_path
+    card = Nokogiri::HTML(response.body).at_css("li[data-entry-id='#{entry.id}']")
+    expect(card["class"]).to include("relative")
+    expect(card.at_css("a[href='#{plan_entry_path(entry)}']")["class"]).to include("after:absolute", "after:inset-0")
+    expect(card.at_css("form[action='#{eat_plan_entry_path(entry)}'] button, form[action='#{eat_plan_entry_path(entry)}'] input[type=submit]")["class"]).to include("z-10")
+  end
 end
