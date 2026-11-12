@@ -34,7 +34,7 @@
     <dialog data-modal-target="dialog" data-action="click->modal#backdrop" aria-labelledby="overdue-title"
             class="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border border-accent bg-surface p-4 text-text backdrop:bg-black/70">
       <button type="button" data-action="modal#close" aria-label="<%= t("plan.overdue.close") %>"
-              class="absolute top-2 right-2 inline-flex size-11 items-center justify-center rounded-full text-muted hover:bg-surface-2">
+              class="absolute top-2 right-2 inline-flex size-11 items-center justify-center rounded-full text-muted outline-none hover:bg-surface-2 focus-visible:outline-none">
         <svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>
       </button>
       <section aria-labelledby="overdue-title" data-overdue>
