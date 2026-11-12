@@ -26,6 +26,9 @@ pl:
     undo_named: "Cofnij zjedzenie: %{name}"
     future_note: "Ten dzień jeszcze się nie zaczął, zjedzenie będzie dostępne od tego dnia."
     overdue:
+      bar: "Masz niezjedzone posiłki: %{count}"
+      bar_cta: "Zaktualizuj"
+      close: "Zamknij"
       title: "Zaległe posiłki: %{count}"
       hint: "Te posiłki nie zostały oznaczone jako zjedzone. Zjedzone zapisze się na ich dzień, usunięte znikną z planu."
       remove: "Usuń"

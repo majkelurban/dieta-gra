@@ -143,6 +143,15 @@ RSpec.describe "Plan screen", type: :request do
       end
     end
 
+    it "shows a bar on top that opens the overdue list in a modal" do
+      get root_path
+      doc = Nokogiri::HTML(response.body)
+      expect(doc.at_css("[data-overdue-open]").text).to include(I18n.t("plan.overdue.bar", count: 1))
+      dialog = doc.at_css("dialog[data-modal-target=dialog]")
+      expect(dialog.css("[data-overdue-id='#{old.id}']").size).to eq(1)
+      expect(dialog.at_css("button[data-action='modal#close']")["aria-label"]).to eq(I18n.t("plan.overdue.close"))
+    end
+
     it "shows no banner when nothing is overdue" do
       old.destroy
       get root_path

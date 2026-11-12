@@ -26,6 +26,9 @@ en:
     undo_named: "Undo eaten: %{name}"
     future_note: "This day has not started yet; eating is available from that day."
     overdue:
+      bar: "You have uneaten meals: %{count}"
+      bar_cta: "Update them"
+      close: "Close"
       title: "Overdue meals: %{count}"
       hint: "These meals were not marked as eaten. Eaten ones are logged on their own day, removed ones leave the plan."
       remove: "Remove"

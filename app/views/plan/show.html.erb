@@ -24,31 +24,46 @@
 </header>
 
 <% if @overdue.any? && date >= day.today %>
-  <section class="mt-4 rounded-2xl border border-accent bg-surface p-4" aria-labelledby="overdue-title" data-overdue>
-    <h2 id="overdue-title" class="font-semibold text-accent"><%= t("plan.overdue.title", count: @overdue.total) %></h2>
-    <p class="mt-1 text-sm text-muted"><%= t("plan.overdue.hint") %></p>
-    <ul class="mt-3 space-y-3">
-      <% @overdue.entries.each do |entry| %>
-        <li class="relative border-t border-line pt-3" data-overdue-id="<%= entry.id %>">
-          <%= button_to remove_plan_entry_path(entry, back: date.iso8601), method: :delete,
-                class: "absolute top-1 right-0 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-danger hover:bg-surface-2",
-                aria: { label: t("plan.overdue.remove_named", name: entry.recipe.name) },
-                form: { data: { turbo_confirm: t("plan.overdue.remove_confirm") } } do %>
-            <%= t("plan.overdue.remove") %>
-            <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>
-          <% end %>
-          <p class="pr-24 font-medium"><%= entry.recipe.name %></p>
-          <p class="pr-24 text-sm text-muted"><%= t("date.day_names")[entry.planned_on.wday] %>, <%= l(entry.planned_on, format: :short_date) %> · <%= t("plan.meals.#{entry.meal_type}") %></p>
-          <div class="mt-3 flex justify-center">
-            <%= button_to t("plan.mark_eaten"), eat_plan_entry_path(entry, back: date.iso8601), method: :post, class: "btn-primary px-8", aria: { label: t("plan.mark_eaten_named", name: entry.recipe.name) } %>
-          </div>
-        </li>
+  <div data-controller="modal">
+    <button type="button" data-action="modal#open" data-overdue-open
+            class="mt-4 flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl border border-accent bg-surface px-4 py-2 text-left">
+      <span class="text-sm"><span class="font-semibold text-accent"><%= t("plan.overdue.bar", count: @overdue.total) %></span> <span class="text-muted"><%= t("plan.overdue.bar_cta") %></span></span>
+      <span class="text-accent" aria-hidden="true">›</span>
+    </button>
+
+    <dialog data-modal-target="dialog" data-action="click->modal#backdrop" aria-labelledby="overdue-title"
+            class="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border border-accent bg-surface p-4 text-text backdrop:bg-black/70">
+      <button type="button" data-action="modal#close" aria-label="<%= t("plan.overdue.close") %>"
+              class="absolute top-2 right-2 inline-flex size-11 items-center justify-center rounded-full text-muted hover:bg-surface-2">
+        <svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>
+      </button>
+      <section aria-labelledby="overdue-title" data-overdue>
+      <h2 id="overdue-title" class="pr-10 text-lg font-semibold text-accent"><%= t("plan.overdue.title", count: @overdue.total) %></h2>
+      <p class="mt-1 text-sm text-muted"><%= t("plan.overdue.hint") %></p>
+      <ul class="mt-3 space-y-3">
+        <% @overdue.entries.each do |entry| %>
+          <li class="relative border-t border-line pt-3" data-overdue-id="<%= entry.id %>">
+            <%= button_to remove_plan_entry_path(entry, back: date.iso8601), method: :delete,
+                  class: "absolute top-1 right-0 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-danger hover:bg-surface-2",
+                  aria: { label: t("plan.overdue.remove_named", name: entry.recipe.name) },
+                  form: { data: { turbo_confirm: t("plan.overdue.remove_confirm") } } do %>
+              <%= t("plan.overdue.remove") %>
+              <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>
+            <% end %>
+            <p class="pr-24 font-medium"><%= entry.recipe.name %></p>
+            <p class="pr-24 text-sm text-muted"><%= t("date.day_names")[entry.planned_on.wday] %>, <%= l(entry.planned_on, format: :short_date) %> · <%= t("plan.meals.#{entry.meal_type}") %></p>
+            <div class="mt-3 flex justify-center">
+              <%= button_to t("plan.mark_eaten"), eat_plan_entry_path(entry, back: date.iso8601), method: :post, class: "btn-primary px-8", aria: { label: t("plan.mark_eaten_named", name: entry.recipe.name) } %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+      <% if @overdue.total > @overdue.entries.size %>
+        <p class="mt-3 text-sm text-muted"><%= t("plan.overdue.more", count: @overdue.total - @overdue.entries.size) %></p>
       <% end %>
-    </ul>
-    <% if @overdue.total > @overdue.entries.size %>
-      <p class="mt-3 text-sm text-muted"><%= t("plan.overdue.more", count: @overdue.total - @overdue.entries.size) %></p>
-    <% end %>
-  </section>
+    </section>
+    </dialog>
+  </div>
 <% end %>
 
 <section class="card mt-4" aria-label="<%= t("plan.summary") %>">
