@@ -225,3 +225,32 @@ RSpec.describe "Adding meals to the plan", type: :request do
     end
   end
 end
+
+RSpec.describe "Add or replace button on the plan", type: :request do
+  let(:user) { create_user }
+  let(:product) { create_product(owner: user, kcal_100g: 100) }
+  let(:recipe) { create_recipe(author: user, name: "R", meal_type: "lunch").tap { add_ingredient(recipe: _1, product:, grams: 200) } }
+
+  before { sign_in(user) }
+
+  def label_for(meal)
+    href = new_meal_addition_path(date: user_today(user).iso8601, meal_type: meal)
+    Nokogiri::HTML(response.body).at_css("a[href='#{href}']").text.strip
+  end
+
+  it "says Replace for a filled single slot and Add for empty slots and snacks" do
+    create_plan_entry(user:, recipe:, meal_type: "lunch")
+    create_plan_entry(user:, recipe:, meal_type: "snack")
+    get root_path
+    expect(label_for("lunch")).to eq(I18n.t("plan.replace"))
+    expect(label_for("dinner")).to eq(I18n.t("plan.add"))
+    expect(label_for("snack")).to eq(I18n.t("plan.add"))
+  end
+
+  it "says Add again when the only meal of the slot is eaten" do
+    entry = create_plan_entry(user:, recipe:, meal_type: "lunch")
+    MealPlans::MarkEaten.call(user:, entry:)
+    get root_path
+    expect(label_for("lunch")).to eq(I18n.t("plan.add"))
+  end
+end

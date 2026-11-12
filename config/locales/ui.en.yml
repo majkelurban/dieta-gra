@@ -9,6 +9,8 @@ en:
   plan:
     add: "Add"
     add_named: "Add to: %{meal}"
+    replace: "Replace"
+    replace_named: "Replace meal: %{meal}"
     prev_day: "Previous day"
     next_day: "Next day"
     today: "Today"

@@ -124,6 +124,8 @@
         <% end %>
       </ul>
     <% end %>
-    <%= link_to t("plan.add"), new_meal_addition_path(date: date.iso8601, meal_type: meal), class: "btn-ghost mt-2 w-full", aria: { label: t("plan.add_named", meal: t("plan.meals.#{meal}")) } %>
+    <%# Only snacks can pile up; any other slot holds one meal, so with an uneaten one the button replaces it. %>
+    <% replacing = meal != "snack" && items.any? { !_1.eaten? } %>
+    <%= link_to t(replacing ? "plan.replace" : "plan.add"), new_meal_addition_path(date: date.iso8601, meal_type: meal), class: "btn-ghost mt-2 w-full", aria: { label: t(replacing ? "plan.replace_named" : "plan.add_named", meal: t("plan.meals.#{meal}")) } %>
   </section>
 <% end %>
