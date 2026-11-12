@@ -7,7 +7,26 @@ en:
     recipes: "Recipes"
     profile: "Profile"
   plan:
-    empty: "Your plan for today will show up here."
+    prev_day: "Previous day"
+    next_day: "Next day"
+    today: "Back to today"
+    summary: "Day summary"
+    kcal: "kcal"
+    of_goal: "of %{goal} kcal"
+    macros: "P %{protein} g · F %{fat} g · C %{carbs} g"
+    protein_goal: "protein goal %{goal} g"
+    still_planned: "Still planned: %{kcal} kcal"
+    slot_empty: "Nothing planned."
+    entry_macros: "%{kcal} kcal · P %{protein} g"
+    cannot_calculate: "This recipe cannot be calculated."
+    mark_eaten: "Eaten"
+    eaten: "Eaten"
+    weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+    meals:
+      breakfast: "Breakfast"
+      lunch: "Lunch"
+      dinner: "Dinner"
+      snack: "Snack"
   recipes:
     empty: "Recipes will show up here."
   profile:
@@ -28,6 +47,11 @@ en:
     email: "Email"
     password: "Password"
   flash:
+    plan:
+      invalid_date: "Invalid date."
+      eaten: "Marked as eaten."
+      eaten_with_shortfalls: "Marked as eaten. Not enough in the pantry: %{items}."
+      eat_failed: "Could not log the meal."
     sessions:
       try_again_later: "Try again later."
       invalid_credentials: "Wrong email or password."
@@ -37,3 +61,6 @@ en:
       reset: "Your password has been reset."
       mismatch: "Passwords did not match."
       invalid_link: "The password reset link is invalid or has expired."
+  date:
+    formats:
+      short_date: "%-d.%m.%Y"

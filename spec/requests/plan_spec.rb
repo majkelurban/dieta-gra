@@ -1,0 +1,71 @@
+require "rails_helper"
+
+RSpec.describe "Plan screen", type: :request do
+  let(:user) { create_user }
+  let(:today) { user_today(user) }
+  let(:product) { create_product(owner: user, kcal_100g: 100) }
+  let(:recipe) { create_recipe(author: user, name: "Bowl", meal_type: "lunch").tap { add_ingredient(recipe: _1, product:, grams: 200) } }
+
+  before { sign_in(user) }
+
+  it "shows the day with its entries and a button to mark them eaten" do
+    entry = create_plan_entry(user:, recipe:, target_kcal: 400)
+    get root_path
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css("[data-entry-id='#{entry.id}']").text).to include("Bowl")
+    expect(doc.css("form[action='#{eat_plan_entry_path(entry)}']").size).to eq(1)
+  end
+
+  it "navigates to another day and offers a way back to today" do
+    get root_path(date: (today - 1).iso8601)
+    expect(response.body).to include(root_path(date: today - 2), I18n.t("plan.today"))
+  end
+
+  it "does not offer eating for a future day" do
+    entry = create_plan_entry(user:, recipe:, planned_on: today + 1)
+    get root_path(date: (today + 1).iso8601)
+    expect(Nokogiri::HTML(response.body).css("form[action='#{eat_plan_entry_path(entry)}']")).to be_empty
+  end
+
+  it "redirects an invalid date to today with a message" do
+    get root_path(date: "garbage")
+    expect(response).to redirect_to(root_path)
+    expect(flash[:alert]).to eq(I18n.t("flash.plan.invalid_date"))
+  end
+
+  it "marks an entry eaten and returns to its day" do
+    entry = create_plan_entry(user:, recipe:, target_kcal: 400)
+    expect { post eat_plan_entry_path(entry) }.to change(FoodLogEntry, :count).by(1)
+    expect(response).to redirect_to(root_path(date: entry.planned_on))
+    expect(entry.reload).to be_eaten
+    expect(flash[:notice]).to eq(I18n.t("flash.plan.eaten"))
+  end
+
+  it "reports what the pantry did not cover" do
+    entry = create_plan_entry(user:, recipe:, target_kcal: 400)
+    PantryItem.create!(user:, product:, quantity: 50, unit: "g")
+    post eat_plan_entry_path(entry)
+    expect(flash[:notice]).to include(product.name)
+  end
+
+  it "refuses to eat the same entry twice" do
+    entry = create_plan_entry(user:, recipe:, target_kcal: 400)
+    post eat_plan_entry_path(entry)
+    expect { post eat_plan_entry_path(entry) }.not_to change(FoodLogEntry, :count)
+    expect(flash[:alert]).to eq(I18n.t("flash.plan.eat_failed"))
+  end
+
+  it "does not let one user touch another user's entry" do
+    other = create_user(email_address: "other@example.com")
+    entry = create_plan_entry(user: other, recipe: create_recipe(author: other, name: "X").tap { add_ingredient(recipe: _1, product: create_product(owner: other)) })
+    post eat_plan_entry_path(entry)
+    expect(response).to have_http_status(:not_found)
+    expect(entry.reload).not_to be_eaten
+  end
+
+  it "requires signing in" do
+    delete session_path
+    post eat_plan_entry_path(SecureRandom.uuid)
+    expect(response).to redirect_to(new_session_path)
+  end
+end

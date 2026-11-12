@@ -1,3 +1,72 @@
+<% day = @day %>
 <% content_for :title, t("nav.plan") %>
-<h1 class="text-2xl"><%= t("nav.plan") %></h1>
-<p class="card mt-4 text-muted"><%= t("plan.empty") %></p>
+<%
+  date = day.date
+  eaten = day.eaten
+  goals = day.goals
+  kcal_goal = goals&.calorie_goal
+  eaten_kcal = eaten.totals.kcal
+  percent = kcal_goal ? [ (eaten_kcal / kcal_goal * 100).round, 100 ].min : 0
+%>
+
+<header class="flex items-center justify-between gap-2">
+  <%= link_to "‹", root_path(date: date - 1), class: "btn-ghost w-11", "aria-label": t("plan.prev_day") %>
+  <div class="text-center">
+    <h1 class="text-xl"><%= t("plan.weekdays")[date.wday] %>, <%= l(date, format: :short_date) %></h1>
+    <% unless date == day.today %>
+      <%= link_to t("plan.today"), root_path, class: "inline-block py-1 text-sm text-accent underline" %>
+    <% end %>
+  </div>
+  <%= link_to "›", root_path(date: date + 1), class: "btn-ghost w-11", "aria-label": t("plan.next_day") %>
+</header>
+
+<section class="card mt-4" aria-label="<%= t("plan.summary") %>">
+  <p class="flex items-baseline justify-between">
+    <span class="text-2xl font-semibold"><%= number_with_precision(eaten_kcal, precision: 0) %> <span class="text-sm font-normal text-muted"><%= t("plan.kcal") %></span></span>
+    <% if kcal_goal %><span class="text-sm text-muted"><%= t("plan.of_goal", goal: kcal_goal) %></span><% end %>
+  </p>
+  <% if kcal_goal %>
+    <div class="mt-2 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= percent %>">
+      <div class="h-full rounded-full bg-accent" style="width: <%= percent %>%"></div>
+    </div>
+  <% end %>
+  <p class="mt-3 text-sm text-muted">
+    <%= t("plan.macros", protein: number_with_precision(eaten.totals.protein, precision: 0), fat: number_with_precision(eaten.totals.fat, precision: 0), carbs: number_with_precision(eaten.totals.carbs, precision: 0)) %>
+    <% if goals %> · <%= t("plan.protein_goal", goal: goals.protein_goal_g) %><% end %>
+  </p>
+  <% if day.planned.kcal.positive? %>
+    <p class="mt-1 text-sm text-muted"><%= t("plan.still_planned", kcal: number_with_precision(day.planned.kcal, precision: 0)) %></p>
+  <% end %>
+</section>
+
+<% day.slots.each do |meal, items| %>
+  <section class="mt-6" aria-labelledby="slot-<%= meal %>">
+    <h2 id="slot-<%= meal %>" class="mb-2 text-sm uppercase tracking-wide text-muted"><%= t("plan.meals.#{meal}") %></h2>
+    <% if items.empty? %>
+      <p class="card text-sm text-muted"><%= t("plan.slot_empty") %></p>
+    <% else %>
+      <ul class="space-y-2">
+        <% items.each do |item| %>
+          <% entry = item.entry %>
+          <li class="card flex items-center justify-between gap-3" data-entry-id="<%= entry.id %>">
+            <div class="min-w-0">
+              <p class="truncate font-medium <%= "text-muted line-through" if item.eaten? %>"><%= entry.recipe.name %></p>
+              <p class="text-sm text-muted">
+                <% if item.macros %>
+                  <%= t("plan.entry_macros", kcal: number_with_precision(item.macros.kcal, precision: 0), protein: number_with_precision(item.macros.protein, precision: 0)) %>
+                <% else %>
+                  <%= t("plan.cannot_calculate") %>
+                <% end %>
+              </p>
+            </div>
+            <% if item.eaten? %>
+              <span class="text-sm font-semibold text-ok" aria-label="<%= t("plan.eaten") %>">✓</span>
+            <% elsif !day.future? %>
+              <%= button_to t("plan.mark_eaten"), eat_plan_entry_path(entry), method: :post, class: "btn-primary shrink-0" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+<% end %>
