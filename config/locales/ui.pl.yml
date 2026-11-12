@@ -7,7 +7,32 @@ pl:
     recipes: "Przepisy"
     profile: "Profil"
   plan:
-    empty: "Tu pojawi się Twój plan na dziś."
+    prev_day: "Poprzedni dzień"
+    next_day: "Następny dzień"
+    today: "Dziś"
+    summary: "Podsumowanie dnia"
+    kcal: "kcal"
+    of_goal: "z %{goal} kcal"
+    protein_goal: "cel białka %{goal} g"
+    still_planned: "Jeszcze w planie: %{kcal} kcal"
+    slot_empty: "Nic nie zaplanowano."
+    protein_short: "B"
+    fat_short: "T"
+    carbs_short: "W"
+    unit_g: "g"
+    cannot_calculate: "Nie da się policzyć tego przepisu."
+    progress_text: "Zjedzone: %{eaten} z %{goal} kcal"
+    mark_eaten_named: "Oznacz jako zjedzone: %{name}"
+    undo_named: "Cofnij zjedzenie: %{name}"
+    future_note: "Ten dzień jeszcze się nie zaczął, zjedzenie będzie dostępne od tego dnia."
+    undo: "Cofnij"
+    mark_eaten: "Zjedzone"
+    eaten: "Zjedzone"
+    meals:
+      breakfast: "Śniadanie"
+      lunch: "Obiad"
+      dinner: "Kolacja"
+      snack: "Przekąska"
   recipes:
     empty: "Tu pojawią się przepisy."
   profile:
@@ -28,6 +53,13 @@ pl:
     email: "E-mail"
     password: "Hasło"
   flash:
+    plan:
+      uneaten: "Cofnięto. Stan spiżarni nie jest przywracany, popraw go ręcznie."
+      uneat_failed: "Nie udało się cofnąć."
+      invalid_date: "Nieprawidłowa data."
+      eaten: "Zapisane jako zjedzone."
+      eaten_with_shortfalls: "Zapisane jako zjedzone. W spiżarni zabrakło: %{items}."
+      eat_failed: "Nie udało się zapisać posiłku."
     sessions:
       try_again_later: "Spróbuj ponownie za chwilę."
       invalid_credentials: "Zły e-mail lub hasło."
@@ -37,3 +69,7 @@ pl:
       reset: "Hasło zostało zmienione."
       mismatch: "Hasła nie są takie same."
       invalid_link: "Link do resetu hasła jest nieprawidłowy lub wygasł."
+  date:
+    day_names: ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"]
+    formats:
+      short_date: "%-d.%m.%Y"

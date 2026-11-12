@@ -1,0 +1,134 @@
+require "rails_helper"
+
+RSpec.describe "Plan screen", type: :request do
+  let(:user) { create_user }
+  let(:today) { user_today(user) }
+  let(:product) { create_product(owner: user, kcal_100g: 100) }
+  let(:recipe) { create_recipe(author: user, name: "Bowl", meal_type: "lunch").tap { add_ingredient(recipe: _1, product:, grams: 200) } }
+
+  before { sign_in(user) }
+
+  it "shows the day with its entries and a button to mark them eaten" do
+    entry = create_plan_entry(user:, recipe:, target_kcal: 400)
+    get root_path
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css("[data-entry-id='#{entry.id}']").text).to include("Bowl")
+    expect(doc.css("form[action='#{eat_plan_entry_path(entry)}']").size).to eq(1)
+  end
+
+  it "navigates to another day and offers a way back to today" do
+    get root_path(date: (today - 1).iso8601)
+    expect(response.body).to include(root_path(date: today - 2))
+    back = Nokogiri::HTML(response.body).css("a[href='#{root_path}']").find { _1.text.include?(I18n.t("plan.today")) }
+    expect(back.at_css("svg[aria-hidden=true]")).not_to be_nil
+  end
+
+  it "does not offer eating for a future day" do
+    entry = create_plan_entry(user:, recipe:, planned_on: today + 1)
+    get root_path(date: (today + 1).iso8601)
+    expect(Nokogiri::HTML(response.body).css("form[action='#{eat_plan_entry_path(entry)}']")).to be_empty
+  end
+
+  it "redirects an invalid date to today with a message" do
+    get root_path(date: "garbage")
+    expect(response).to redirect_to(root_path)
+    expect(flash[:alert]).to eq(I18n.t("flash.plan.invalid_date"))
+  end
+
+  it "marks an entry eaten and returns to its day" do
+    entry = create_plan_entry(user:, recipe:, target_kcal: 400)
+    expect { post eat_plan_entry_path(entry) }.to change(FoodLogEntry, :count).by(1)
+    expect(response).to redirect_to(root_path(date: entry.planned_on))
+    expect(entry.reload).to be_eaten
+    expect(flash[:notice]).to eq(I18n.t("flash.plan.eaten"))
+  end
+
+  it "reports what the pantry did not cover" do
+    entry = create_plan_entry(user:, recipe:, target_kcal: 400)
+    PantryItem.create!(user:, product:, quantity: 50, unit: "g")
+    post eat_plan_entry_path(entry)
+    expect(flash[:notice]).to include(product.name)
+  end
+
+  it "does not log the same entry twice" do
+    entry = create_plan_entry(user:, recipe:, target_kcal: 400)
+    post eat_plan_entry_path(entry)
+    expect { post eat_plan_entry_path(entry) }.not_to change(FoodLogEntry, :count)
+  end
+
+  it "does not let one user touch another user's entry" do
+    other = create_user(email_address: "other@example.com")
+    entry = create_plan_entry(user: other, recipe: create_recipe(author: other, name: "X").tap { add_ingredient(recipe: _1, product: create_product(owner: other)) })
+    post eat_plan_entry_path(entry)
+    expect(response).to have_http_status(:not_found)
+    expect(entry.reload).not_to be_eaten
+  end
+
+  it "requires signing in" do
+    delete session_path
+    post eat_plan_entry_path(SecureRandom.uuid)
+    expect(response).to redirect_to(new_session_path)
+  end
+
+  it "undoes an eaten entry from the screen" do
+    entry = create_plan_entry(user:, recipe:, target_kcal: 400)
+    post eat_plan_entry_path(entry)
+    get root_path
+    expect(Nokogiri::HTML(response.body).css("form[action='#{uneat_plan_entry_path(entry)}']").size).to eq(1)
+    expect { post uneat_plan_entry_path(entry) }.to change(FoodLogEntry, :count).by(-1)
+    expect(response).to redirect_to(root_path(date: entry.planned_on))
+    expect(flash[:notice]).to eq(I18n.t("flash.plan.uneaten"))
+    expect(entry.reload).not_to be_eaten
+  end
+
+  it "refuses to undo an entry that is not eaten" do
+    entry = create_plan_entry(user:, recipe:, target_kcal: 400)
+    post uneat_plan_entry_path(entry)
+    expect(flash[:alert]).to eq(I18n.t("flash.plan.uneat_failed"))
+  end
+
+  it "shows kcal and all macros of an entry as separate numbers" do
+    create_plan_entry(user:, recipe:, target_kcal: 400)
+    get root_path
+    row = Nokogiri::HTML(response.body).at_css("[data-entry-id] dl")
+    expect(row.css("dd").size).to eq(4)
+    expect(row.css("dt").map { _1.text.strip }).to eq([ I18n.t("plan.kcal"), *%w[protein fat carbs].map { I18n.t("plan.#{_1}_short") } ])
+  end
+
+  it "shows kcal once in the summary (above the bar), not in its macro row" do
+    get root_path
+    summary = Nokogiri::HTML(response.body).at_css("section[aria-label='#{I18n.t("plan.summary")}']")
+    expect(summary.css("dl dd").size).to eq(3)
+  end
+
+  it "does not offer eating for an entry that cannot be calculated" do
+    empty = create_recipe(author: user, name: "Empty")
+    entry = create_plan_entry(user:, recipe: empty)
+    get root_path
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css("form[action='#{eat_plan_entry_path(entry)}']")).to be_empty
+    expect(response.body).to include(I18n.t("plan.cannot_calculate"))
+  end
+
+  it "stays quiet on a double tap (already eaten) instead of showing an error" do
+    entry = create_plan_entry(user:, recipe:, target_kcal: 400)
+    post eat_plan_entry_path(entry)
+    post eat_plan_entry_path(entry)
+    expect(flash[:alert]).to be_nil
+  end
+
+  it "shows an error when eating a future entry is refused" do
+    entry = create_plan_entry(user:, recipe:, planned_on: today + 1)
+    expect { post eat_plan_entry_path(entry) }.not_to change(FoodLogEntry, :count)
+    expect(flash[:alert]).to eq(I18n.t("flash.plan.eat_failed"))
+  end
+
+  it "rejects dates outside the viewable range and array params" do
+    [ "99999-01-01", "1999-12-31", (today + 400).iso8601 ].each do |bad|
+      get root_path(date: bad)
+      expect(response).to redirect_to(root_path)
+    end
+    get root_path, params: { date: [ "x" ] }
+    expect(response).to redirect_to(root_path)
+  end
+end

@@ -41,7 +41,8 @@ module Recipes
     def call
       return failure(:invalid_target) unless valid_target?
 
-      ingredients = @recipe.ingredients.includes(:product).to_a
+      # Uses ingredients (and products) the caller already preloaded, to avoid N+1 on lists.
+      ingredients = @recipe.ingredients.loaded? ? @recipe.ingredients.to_a : @recipe.ingredients.includes(:product).to_a
       return failure(:no_ingredients) if ingredients.empty?
 
       return failure(:piece_weight_missing) if ingredients.any? { piece_rounded_without_weight?(_1) }
