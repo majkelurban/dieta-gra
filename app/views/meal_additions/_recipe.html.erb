@@ -1,0 +1,59 @@
+<%# Locals: recipe, variants, meal_type, date, days, selected (target_kcal string). %>
+<%# Literal class names, so Tailwind sees them: one named peer per variant radio. %>
+<% peers = %w[peer/v0 peer/v1 peer/v2 peer/v3] %>
+<% panel = %w[peer-checked/v0:block peer-checked/v1:block peer-checked/v2:block peer-checked/v3:block] %>
+<%= render "meal_additions/photo", recipe:, classes: "mt-4 aspect-video w-full rounded-2xl" %>
+<h2 class="mt-4 text-xl"><%= recipe.name %></h2>
+<% if recipe.tags.any? %>
+  <ul class="mt-2 flex flex-wrap gap-1.5" aria-label="<%= t("additions.tags") %>">
+    <% recipe.tags.each do |tag| %><li class="rounded-full border border-line px-2.5 py-0.5 text-xs text-muted"><%= tag.tag %></li><% end %>
+  </ul>
+<% end %>
+
+<%= form_with url: meal_additions_path, class: "mt-5", data: { turbo: false } do %>
+  <%= hidden_field_tag :recipe_id, recipe.id %>
+  <%= hidden_field_tag :meal_type, meal_type %>
+  <%= hidden_field_tag :date, date.iso8601 %>
+
+  <fieldset>
+    <legend class="mb-2 text-sm text-muted"><%= t("additions.variant") %></legend>
+    <% variants.each_with_index do |variant, i| %>
+      <%= radio_button_tag :target_kcal, variant.target_kcal&.to_i.to_s, selected == variant.target_kcal&.to_i.to_s, id: "variant-#{i}", class: "#{peers[i]} sr-only" %>
+    <% end %>
+    <div class="grid grid-cols-2 gap-2">
+      <% variants.each_with_index do |variant, i| %>
+        <label for="variant-<%= i %>" class="card cursor-pointer has-[:checked]:border-accent">
+          <span class="block text-xs text-muted"><%= variant.base? ? t("additions.variant_base") : t("additions.variant_percent", percent: "#{variant.percent > 0 ? '+' : ''}#{variant.percent}") %></span>
+          <%= render "plan/macros", macros: variant.totals %>
+        </label>
+      <% end %>
+    </div>
+    <% variants.each_with_index do |variant, i| %>
+      <div class="hidden <%= panel[i] %> mt-5" data-variant-panel="<%= i %>">
+        <h3 class="text-sm uppercase tracking-wide text-muted"><%= t("additions.ingredients") %></h3>
+        <ul class="mt-2 divide-y divide-line">
+          <% variant.lines.each do |line| %>
+            <li class="flex justify-between gap-3 py-2 text-sm">
+              <span><%= line.ingredient.product.name %></span>
+              <span class="shrink-0 text-muted"><%= line.pieces ? t("additions.pieces", pieces: number_with_precision(line.pieces, precision: 1, strip_insignificant_zeros: true), grams: number_with_precision(line.grams, precision: 0)) : t("additions.grams", grams: number_with_precision(line.grams, precision: 0)) %></span>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <% if recipe.steps.any? %>
+    <h3 class="mt-5 text-sm uppercase tracking-wide text-muted"><%= t("additions.steps") %></h3>
+    <ol class="mt-2 list-decimal space-y-2 pl-5 text-sm" data-steps>
+      <% recipe.steps.each do |step| %><li><%= step.body %></li><% end %>
+    </ol>
+  <% end %>
+
+  <div class="mt-6 flex items-center gap-3">
+    <%= label_tag :days, t("additions.days"), class: "text-sm text-muted" %>
+    <%= select_tag :days, options_for_select((1..MealPlans::AddEntries::MAX_DAYS).to_a, days), class: "field w-24" %>
+  </div>
+  <% if meal_type == "snack" %><p class="mt-2 text-xs text-muted"><%= t("additions.snack_note") %></p><% end %>
+  <%= submit_tag t("additions.submit"), class: "btn-primary mt-4 w-full" %>
+<% end %>

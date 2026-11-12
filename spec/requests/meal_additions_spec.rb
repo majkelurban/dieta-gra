@@ -39,11 +39,48 @@ RSpec.describe "Adding meals to the plan", type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
-    it "shows the options form for a chosen recipe" do
+    it "lists tags and photo placeholders next to the names and filters by tags" do
+      RecipeTag.create!(recipe: bowl, tag: "vegan")
+      light = create_recipe(author: user, name: "Salad", meal_type: "lunch").tap { add_ingredient(recipe: _1, product:, grams: 100) }
+      RecipeTag.create!(recipe: light, tag: "quick")
+      get new_meal_addition_path(meal_type: "lunch")
+      doc = Nokogiri::HTML(response.body)
+      expect(doc.css("[data-tag-filters] a").map(&:text)).to eq(%w[quick vegan])
+      expect(response.body).to include("vegan")
+
+      get new_meal_addition_path(meal_type: "lunch", tags: [ "vegan" ])
+      expect(response.body).to include("Bowl")
+      expect(response.body).not_to include("Salad")
+      pressed = Nokogiri::HTML(response.body).css("[data-tag-filters] a[aria-pressed=true]").map(&:text)
+      expect(pressed).to eq(%w[vegan])
+
+      get new_meal_addition_path(meal_type: "lunch", tags: [ "vegan", "quick" ])
+      expect(response.body).to include(I18n.t("additions.none"))
+    end
+
+    it "ignores junk in the tag filter" do
+      get new_meal_addition_path(meal_type: "lunch", tags: [ "", "  ", "x" * 500, [ "nested" ] ])
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "shows the recipe with photo, ingredients, steps and kcal variants, no free text field" do
+      RecipeTag.create!(recipe: bowl, tag: "vegan")
+      RecipeStep.create!(recipe: bowl, position: 0, body: "Boil the rice")
       get new_meal_addition_path(recipe_id: bowl.id, meal_type: "lunch", date: today.iso8601)
       doc = Nokogiri::HTML(response.body)
-      expect(doc.at_css("input[name=days]")["value"]).to eq("1")
-      expect(doc.at_css("input[name=target_kcal]")["value"]).to be_nil
+      expect(doc.at_css("h2").text).to include("Bowl")
+      expect(doc.text).to include("vegan", "Boil the rice", product.name)
+      expect(doc.css("input[type=radio][name=target_kcal]").size).to be >= 3
+      expect(doc.css("input[type=radio][name=target_kcal]").map { _1["value"] }).to eq([ "150", "", "250", "300" ])
+      expect(doc.at_css("input[name=target_kcal][checked]")["value"]).to eq("")
+      expect(doc.css("input[type=number][name=target_kcal], input[type=text][name=target_kcal]")).to be_empty
+      expect(doc.css("select[name=days] option").size).to eq(14)
+    end
+
+    it "shows the uploaded photo" do
+      bowl.photo.attach(io: StringIO.new(Rails.root.join("public/icon.png").binread), filename: "bowl.png", content_type: "image/png")
+      get new_meal_addition_path(meal_type: "lunch")
+      expect(Nokogiri::HTML(response.body).at_css("li img")["src"]).to include("bowl.png")
     end
   end
 
@@ -58,9 +95,9 @@ RSpec.describe "Adding meals to the plan", type: :request do
       expect(user.meal_plan_entries.pluck(:target_kcal).uniq).to eq([ nil ])
     end
 
-    it "scales to the given kcal, accepting a comma" do
-      add(days: 1, target_kcal: "250,5")
-      expect(user.meal_plan_entries.first.target_kcal).to eq(250.5)
+    it "scales to one of the offered variants" do
+      add(days: 1, target_kcal: "300")
+      expect(user.meal_plan_entries.first.target_kcal).to eq(300)
     end
 
     it "shows an error and saves nothing for bad input" do
@@ -71,6 +108,8 @@ RSpec.describe "Adding meals to the plan", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       add(days: 1, target_kcal: "abc")
       expect(response.body).to include(I18n.t("additions.errors.invalid_target"))
+      add(days: 1, target_kcal: "12345")
+      expect(response).to have_http_status(:unprocessable_content)
       expect(user.meal_plan_entries.count).to eq(0)
     end
 
