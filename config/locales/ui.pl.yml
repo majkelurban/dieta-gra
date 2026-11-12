@@ -7,6 +7,8 @@ pl:
     recipes: "Przepisy"
     profile: "Profil"
   plan:
+    add: "Dodaj"
+    add_named: "Dodaj do: %{meal}"
     prev_day: "Poprzedni dzień"
     next_day: "Następny dzień"
     today: "Dziś"
@@ -63,6 +65,9 @@ pl:
     email: "E-mail"
     password: "Hasło"
   flash:
+    additions:
+      added: "Dodano do planu: %{count}."
+      skipped: "Pominięto dni ze zjedzonym wpisem: %{days}."
     plan:
       removed: "Usunięto z planu."
       remove_eaten: "Zjedzonego wpisu nie można usunąć."
@@ -86,3 +91,30 @@ pl:
     day_names: ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"]
     formats:
       short_date: "%-d.%m.%Y"
+  additions:
+    title: "Dodaj posiłek"
+    back: "‹ Wróć do planu"
+    heading: "Dodaj: %{meal}"
+    start: "Od dnia"
+    days: "Na ile dni?"
+    kcal: "Na ile kcal (opcjonalnie)"
+    kcal_placeholder: "Jak w przepisie"
+    kcal_hint: "Zostaw puste, żeby dodać przepis w podstawowej wersji. Wpisz kcal jednej porcji, żeby go przeliczyć."
+    snack_note: "Przekąski dodają się obok innych, bez limitu."
+    submit: "Dodaj do planu"
+    search: "Szukaj przepisu"
+    none: "Brak przepisów w tej kategorii."
+    confirm_title: "Zastąpić wpisy?"
+    confirm_hint: "Te dni mają już niezjedzone wpisy w tym posiłku. „%{recipe}” je zastąpi."
+    replace: "Zastąp i dodaj"
+    cancel: "Anuluj"
+    errors:
+      user_required: "Zaloguj się ponownie."
+      recipe_required: "Wybierz przepis."
+      recipe_not_visible: "Ten przepis jest niedostępny."
+      invalid_date: "Nieprawidłowa data."
+      invalid_days: "Liczba dni musi być od 1 do 14."
+      invalid_meal_type: "Nieprawidłowy posiłek."
+      invalid_target: "Kcal muszą być liczbą większą od zera."
+      add_failed: "Nie udało się dodać. Ten przepis nie wyjdzie przy podanych kcal."
+      remove_failed: "Nie udało się zastąpić wpisów."

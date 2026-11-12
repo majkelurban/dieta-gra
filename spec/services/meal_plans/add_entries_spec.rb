@@ -146,4 +146,31 @@ RSpec.describe MealPlans::AddEntries do
     expect(call(recipe: create_recipe(author: other, name: "Hidden", meal_type: "dinner")).error).to eq(:recipe_not_visible)
     expect(MealPlanEntry.count).to eq(0)
   end
+
+  describe "snacks and append" do
+    let!(:snack) { create_recipe(author: user, name: "Skyr", meal_type: "snack").tap { |r| add_ingredient(recipe: r, product: chicken, grams: 100) } }
+
+    it "adds snacks next to existing ones without conflicts, any number of times" do
+      3.times { expect(described_class.call(user:, recipe: snack, from: today, days: 2)).to be_success }
+      expect(MealPlanEntry.where(user:, meal_type: "snack", planned_on: today).count).to eq(3)
+      expect(MealPlanEntry.where(user:, meal_type: "snack", planned_on: today).order(:position).pluck(:position)).to eq([ 0, 1, 2 ])
+    end
+
+    it "does not skip a day whose snack was eaten" do
+      first = described_class.call(user:, recipe: snack, from: today).entries.first
+      MealPlans::MarkEaten.call(user:, entry: first)
+      res = described_class.call(user:, recipe: snack, from: today)
+      expect(res).to be_success
+      expect(res.skipped).to be_empty
+      expect(res.entries.size).to eq(1)
+    end
+
+    it "appends to any slot with append: true and forces the replace flow with append: false" do
+      call
+      expect(call(append: true)).to be_success
+      expect(MealPlanEntry.where(user:, meal_type: "dinner", planned_on: today).count).to eq(2)
+      expect(described_class.call(user:, recipe: snack, from: today, append: false).entries.size).to eq(1)
+      expect(described_class.call(user:, recipe: snack, from: today, append: false)).to be_needs_confirmation
+    end
+  end
 end

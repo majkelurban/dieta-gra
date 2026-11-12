@@ -1,0 +1,49 @@
+<% content_for :title, t("additions.title") %>
+<% back = root_path(date: @date) %>
+<a href="<%= back %>" class="text-sm text-muted"><%= t("additions.back") %></a>
+<h1 class="mt-2 text-2xl"><%= t("additions.heading", meal: t("plan.meals.#{@meal_type}")) %></h1>
+<p class="text-sm text-muted"><%= t("date.day_names")[@date.wday] %>, <%= l(@date, format: :short_date) %></p>
+
+<% if @recipe %>
+  <div class="card mt-4">
+    <p class="font-semibold"><%= @recipe.name %></p>
+  </div>
+  <%= form_with url: meal_additions_path, class: "mt-4 space-y-4", data: { turbo: false } do |f| %>
+    <%= hidden_field_tag :recipe_id, @recipe.id %>
+    <%= hidden_field_tag :meal_type, @meal_type %>
+    <div>
+      <%= label_tag :date, t("additions.start"), class: "mb-1 block text-sm text-muted" %>
+      <%= date_field_tag :date, @date, class: "field" %>
+    </div>
+    <div>
+      <%= label_tag :days, t("additions.days"), class: "mb-1 block text-sm text-muted" %>
+      <%= number_field_tag :days, @days, min: 1, max: MealPlans::AddEntries::MAX_DAYS, inputmode: "numeric", class: "field" %>
+    </div>
+    <div>
+      <%= label_tag :target_kcal, t("additions.kcal"), class: "mb-1 block text-sm text-muted" %>
+      <%= number_field_tag :target_kcal, params[:target_kcal], min: 1, step: "any", inputmode: "decimal", placeholder: t("additions.kcal_placeholder"), class: "field" %>
+      <p class="mt-1 text-xs text-muted"><%= t("additions.kcal_hint") %></p>
+    </div>
+    <% if @meal_type == "snack" %><p class="text-sm text-muted"><%= t("additions.snack_note") %></p><% end %>
+    <%= submit_tag t("additions.submit"), class: "btn-primary w-full" %>
+  <% end %>
+<% else %>
+  <%= form_with url: new_meal_addition_path, method: :get, class: "mt-4", data: { turbo: false } do %>
+    <%= hidden_field_tag :date, @date.iso8601 %>
+    <%= hidden_field_tag :meal_type, @meal_type %>
+    <%= search_field_tag :q, @query, placeholder: t("additions.search"), "aria-label": t("additions.search"), class: "field" %>
+  <% end %>
+  <% if @recipes.empty? %>
+    <p class="card mt-4 text-sm text-muted"><%= t("additions.none") %></p>
+  <% else %>
+    <ul class="mt-4 space-y-2">
+      <% @recipes.each do |recipe| %>
+        <li>
+          <%= link_to new_meal_addition_path(recipe_id: recipe.id, date: @date.iso8601, meal_type: @meal_type), class: "card block min-h-11 font-medium" do %>
+            <%= recipe.name %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

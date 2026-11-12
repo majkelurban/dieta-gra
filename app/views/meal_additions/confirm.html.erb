@@ -1,0 +1,24 @@
+<% content_for :title, t("additions.confirm_title") %>
+<h1 class="text-2xl"><%= t("additions.confirm_title") %></h1>
+<p class="mt-2 text-sm text-muted"><%= t("additions.confirm_hint", recipe: @recipe.name) %></p>
+<ul class="mt-4 space-y-2" data-conflicts>
+  <% @conflicts.each do |day, entries| %>
+    <li class="card">
+      <p class="font-medium"><%= t("date.day_names")[day.wday] %>, <%= l(day, format: :short_date) %></p>
+      <p class="text-sm text-muted"><%= entries.map { _1.recipe.name }.to_sentence %></p>
+    </li>
+  <% end %>
+</ul>
+<%= form_with url: meal_additions_path, class: "mt-4 space-y-2", data: { turbo: false } do %>
+  <%= hidden_field_tag :recipe_id, @recipe.id %>
+  <%= hidden_field_tag :meal_type, @meal_type %>
+  <%= hidden_field_tag :date, @date.iso8601 %>
+  <%= hidden_field_tag :days, @days %>
+  <%= hidden_field_tag :target_kcal, params[:target_kcal] %>
+  <%= hidden_field_tag :replace, "1" %>
+  <% @conflicts.flat_map { |_, entries| entries.map(&:id) }.each do |id| %>
+    <%= hidden_field_tag "confirmed_ids[]", id, id: nil %>
+  <% end %>
+  <%= submit_tag t("additions.replace"), class: "btn-primary w-full" %>
+<% end %>
+<a href="<%= root_path(date: @date) %>" class="btn-ghost mt-2 w-full"><%= t("additions.cancel") %></a>

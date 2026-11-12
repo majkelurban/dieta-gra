@@ -18,6 +18,7 @@ Rails.application.routes.draw do
     post :uneat, on: :member
     delete :remove, on: :member
   end
+  resources :meal_additions, only: %i[new create]
   resources :recipes, only: :index
   resource :profile, only: :show
 end

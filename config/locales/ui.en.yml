@@ -7,6 +7,8 @@ en:
     recipes: "Recipes"
     profile: "Profile"
   plan:
+    add: "Add"
+    add_named: "Add to: %{meal}"
     prev_day: "Previous day"
     next_day: "Next day"
     today: "Today"
@@ -63,6 +65,9 @@ en:
     email: "Email"
     password: "Password"
   flash:
+    additions:
+      added: "Added to the plan: %{count}."
+      skipped: "Skipped days with an eaten entry: %{days}."
     plan:
       removed: "Removed from the plan."
       remove_eaten: "An eaten entry cannot be removed."
@@ -86,3 +91,30 @@ en:
     day_names: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
     formats:
       short_date: "%Y-%m-%d"
+  additions:
+    title: "Add a meal"
+    back: "‹ Back to the plan"
+    heading: "Add: %{meal}"
+    start: "From day"
+    days: "For how many days?"
+    kcal: "Target kcal (optional)"
+    kcal_placeholder: "As in the recipe"
+    kcal_hint: "Leave empty to add the recipe as stored. Enter the kcal of one portion to scale it."
+    snack_note: "Snacks are added next to the others, with no limit."
+    submit: "Add to the plan"
+    search: "Search recipes"
+    none: "No recipes in this category."
+    confirm_title: "Replace entries?"
+    confirm_hint: "These days already have uneaten entries in this meal. \"%{recipe}\" will replace them."
+    replace: "Replace and add"
+    cancel: "Cancel"
+    errors:
+      user_required: "Please sign in again."
+      recipe_required: "Pick a recipe."
+      recipe_not_visible: "This recipe is not available."
+      invalid_date: "Invalid date."
+      invalid_days: "The number of days must be 1 to 14."
+      invalid_meal_type: "Invalid meal."
+      invalid_target: "Kcal must be a number above zero."
+      add_failed: "Could not add. The recipe does not work at the given kcal."
+      remove_failed: "Could not replace the entries."

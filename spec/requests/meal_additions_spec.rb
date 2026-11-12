@@ -1,0 +1,129 @@
+require "rails_helper"
+
+RSpec.describe "Adding meals to the plan", type: :request do
+  let(:user) { create_user }
+  let(:today) { user_today(user) }
+  let(:product) { create_product(owner: user, kcal_100g: 100) }
+  let!(:bowl) { create_recipe(author: user, name: "Bowl", meal_type: "lunch").tap { add_ingredient(recipe: _1, product:, grams: 200) } }
+  let!(:skyr) { create_recipe(author: user, name: "Skyr", meal_type: "snack").tap { add_ingredient(recipe: _1, product:, grams: 100) } }
+
+  before { sign_in(user) }
+
+  it "has an Add button on every slot, leading to the picker for that slot and day" do
+    get root_path
+    links = Nokogiri::HTML(response.body).css("a[href^='#{new_meal_addition_path}']")
+    expect(links.size).to eq(4)
+    expect(links.map { _1["href"] }).to include(new_meal_addition_path(date: today.iso8601, meal_type: "snack"))
+  end
+
+  describe "picking a recipe" do
+    it "lists the recipes of the slot and filters by name" do
+      other = create_user(email_address: "o@example.com")
+      create_recipe(author: other, name: "Secret lunch", meal_type: "lunch")
+      get new_meal_addition_path(meal_type: "lunch")
+      expect(response.body).to include("Bowl")
+      expect(response.body).not_to include("Secret lunch")
+      expect(response.body).not_to include("Skyr")
+      get new_meal_addition_path(meal_type: "lunch", q: "zzz")
+      expect(response.body).to include(I18n.t("additions.none"))
+    end
+
+    it "treats a wildcard in the query literally" do
+      get new_meal_addition_path(meal_type: "lunch", q: "%")
+      expect(response.body).to include(I18n.t("additions.none"))
+    end
+
+    it "returns 404 for a recipe the user cannot see" do
+      hidden = create_recipe(author: create_user(email_address: "o@example.com"), name: "Hidden", meal_type: "lunch")
+      get new_meal_addition_path(recipe_id: hidden.id)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "shows the options form for a chosen recipe" do
+      get new_meal_addition_path(recipe_id: bowl.id, meal_type: "lunch", date: today.iso8601)
+      doc = Nokogiri::HTML(response.body)
+      expect(doc.at_css("input[name=days]")["value"]).to eq("1")
+      expect(doc.at_css("input[name=target_kcal]")["value"]).to be_nil
+    end
+  end
+
+  describe "adding" do
+    def add(**o) = post(meal_additions_path, params: { recipe_id: bowl.id, meal_type: "lunch", date: today.iso8601, days: 3, **o })
+
+    it "plans the recipe on consecutive days and goes back to the plan" do
+      add
+      expect(response).to redirect_to(root_path(date: today))
+      expect(response).to have_http_status(:see_other)
+      expect(user.meal_plan_entries.pluck(:planned_on)).to match_array([ today, today + 1, today + 2 ])
+      expect(user.meal_plan_entries.pluck(:target_kcal).uniq).to eq([ nil ])
+    end
+
+    it "scales to the given kcal, accepting a comma" do
+      add(days: 1, target_kcal: "250,5")
+      expect(user.meal_plan_entries.first.target_kcal).to eq(250.5)
+    end
+
+    it "shows an error and saves nothing for bad input" do
+      add(days: 99)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(I18n.t("additions.errors.invalid_days"))
+      add(days: "abc")
+      expect(response).to have_http_status(:unprocessable_content)
+      add(days: 1, target_kcal: "abc")
+      expect(response.body).to include(I18n.t("additions.errors.invalid_target"))
+      expect(user.meal_plan_entries.count).to eq(0)
+    end
+
+    it "asks before replacing and replaces only after the confirmation" do
+      old = create_plan_entry(user:, recipe: bowl, planned_on: today, meal_type: "lunch")
+      add(days: 2)
+      expect(response).to have_http_status(:ok)
+      doc = Nokogiri::HTML(response.body)
+      expect(doc.css("[data-conflicts] li").size).to eq(1)
+      expect(user.meal_plan_entries.pluck(:id)).to eq([ old.id ])
+
+      ids = doc.css("input[name='confirmed_ids[]']").map { _1["value"] }
+      expect(ids).to eq([ old.id ])
+      add(days: 2, replace: "1", confirmed_ids: ids)
+      expect(response).to redirect_to(root_path(date: today))
+      expect(user.meal_plan_entries.pluck(:planned_on)).to match_array([ today, today + 1 ])
+      expect(MealPlanEntry.exists?(old.id)).to be(false)
+    end
+
+    it "does not replace entries that appeared after the confirmation page" do
+      add(days: 1)
+      appeared = create_plan_entry(user:, recipe: bowl, planned_on: today + 5, meal_type: "lunch")
+      post meal_additions_path, params: { recipe_id: bowl.id, meal_type: "lunch", date: (today + 5).iso8601, days: 1, replace: "1", confirmed_ids: [ SecureRandom.uuid ] }
+      expect(response).to have_http_status(:ok)
+      expect(MealPlanEntry.exists?(appeared.id)).to be(true)
+    end
+
+    it "adds snacks without limit and without questions" do
+      2.times { post meal_additions_path, params: { recipe_id: skyr.id, meal_type: "snack", date: today.iso8601, days: 1 } }
+      expect(response).to redirect_to(root_path(date: today))
+      expect(user.meal_plan_entries.where(meal_type: "snack").count).to eq(2)
+    end
+
+    it "mentions skipped days that already have an eaten entry" do
+      eaten = create_plan_entry(user:, recipe: bowl, planned_on: today, meal_type: "lunch")
+      MealPlans::MarkEaten.call(user:, entry: eaten)
+      add(days: 2)
+      expect(response).to have_http_status(:ok).or redirect_to(root_path(date: today))
+      expect(user.meal_plan_entries.where(planned_on: today).count).to eq(1)
+    end
+
+    it "returns 404 for a recipe the user cannot see" do
+      hidden = create_recipe(author: create_user(email_address: "o@example.com"), name: "Hidden", meal_type: "lunch")
+      post meal_additions_path, params: { recipe_id: hidden.id, date: today.iso8601, days: 1 }
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "requires signing in" do
+      delete session_path
+      post meal_additions_path, params: { recipe_id: bowl.id }
+      expect(response).to redirect_to(new_session_path)
+      get new_meal_addition_path
+      expect(response).to redirect_to(new_session_path)
+    end
+  end
+end
