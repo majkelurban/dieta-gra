@@ -1,0 +1,28 @@
+en:
+  app:
+    name: "Dieta Gra"
+  nav:
+    label: "Main menu"
+    plan: "Plan"
+    recipes: "Recipes"
+    profile: "Profile"
+  plan:
+    empty: "Your plan for today will show up here."
+  recipes:
+    empty: "Recipes will show up here."
+  profile:
+    sign_out: "Sign out"
+  sessions:
+    title: "Sign in"
+    subtitle: "Sign in to get back to your plan."
+    email: "Email"
+    password: "Password"
+    submit: "Sign in"
+    forgot: "Forgot your password?"
+  passwords:
+    new_title: "Reset password"
+    new_submit: "Email reset instructions"
+    edit_title: "New password"
+    new_password: "New password"
+    repeat_password: "Repeat password"
+    save: "Save"

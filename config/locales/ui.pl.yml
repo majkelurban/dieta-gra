@@ -1,0 +1,28 @@
+pl:
+  app:
+    name: "Dieta Gra"
+  nav:
+    label: "Menu główne"
+    plan: "Plan"
+    recipes: "Przepisy"
+    profile: "Profil"
+  plan:
+    empty: "Tu pojawi się Twój plan na dziś."
+  recipes:
+    empty: "Tu pojawią się przepisy."
+  profile:
+    sign_out: "Wyloguj"
+  sessions:
+    title: "Logowanie"
+    subtitle: "Zaloguj się, żeby wrócić do planu."
+    email: "E-mail"
+    password: "Hasło"
+    submit: "Zaloguj"
+    forgot: "Nie pamiętasz hasła?"
+  passwords:
+    new_title: "Reset hasła"
+    new_submit: "Wyślij instrukcję"
+    edit_title: "Nowe hasło"
+    new_password: "Nowe hasło"
+    repeat_password: "Powtórz hasło"
+    save: "Zapisz"
