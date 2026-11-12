@@ -13,7 +13,7 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   root "plan#show"
-  resources :plan_entries, only: [] do
+  resources :plan_entries, only: :show do
     post :eat, on: :member
     post :uneat, on: :member
     delete :remove, on: :member

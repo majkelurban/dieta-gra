@@ -101,9 +101,9 @@
       <ul class="space-y-2">
         <% items.each do |item| %>
           <% entry = item.entry %>
-          <li class="card" data-entry-id="<%= entry.id %>">
+          <li class="card relative" data-entry-id="<%= entry.id %>">
             <div class="flex items-start justify-between gap-3">
-              <p class="min-w-0 font-medium <%= "text-muted line-through" if item.eaten? %>"><%= entry.recipe.name %></p>
+              <%= link_to plan_entry_path(entry), class: "min-w-0 font-medium after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-2 focus-visible:outline-accent #{"text-muted line-through" if item.eaten?}", aria: { label: t("meal.open_named", name: entry.recipe.name) } do %><%= entry.recipe.name %> <span aria-hidden="true" class="text-muted no-underline">›</span><% end %>
               <% if item.eaten? %>
                 <span class="shrink-0 text-sm font-semibold text-ok"><span aria-hidden="true">✓</span> <%= t("plan.eaten") %></span>
               <% end %>
@@ -116,9 +116,9 @@
               <% end %>
             </div>
             <% if item.eaten? %>
-              <%= button_to t("plan.undo"), uneat_plan_entry_path(entry), method: :post, class: "btn-ghost mt-3 w-full", aria: { label: t("plan.undo_named", name: entry.recipe.name) } %>
+              <%= button_to t("plan.undo"), uneat_plan_entry_path(entry), method: :post, class: "relative z-10 btn-ghost mt-3 w-full", aria: { label: t("plan.undo_named", name: entry.recipe.name) } %>
             <% elsif !day.future? && item.macros %>
-              <%= button_to t("plan.mark_eaten"), eat_plan_entry_path(entry), method: :post, class: "btn-primary mt-3 w-full", aria: { label: t("plan.mark_eaten_named", name: entry.recipe.name) } %>
+              <%= button_to t("plan.mark_eaten"), eat_plan_entry_path(entry), method: :post, class: "relative z-10 btn-primary mt-3 w-full", aria: { label: t("plan.mark_eaten_named", name: entry.recipe.name) } %>
             <% end %>
           </li>
         <% end %>

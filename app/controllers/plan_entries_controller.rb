@@ -1,5 +1,14 @@
 # Actions on single plan entries.
 class PlanEntriesController < ApplicationController
+  # The meal of a plan entry: photo, ingredients as they are now, steps and the actions.
+  def show
+    entry = Current.user.meal_plan_entries.find(params[:id])
+    @detail = MealPlans::EntryDetail.call(user: Current.user, entry:)
+    raise ActiveRecord::RecordNotFound if @detail.error == :not_found
+
+    @today = FoodLog::Entries.today_for(Current.user)
+  end
+
   def eat
     entry = Current.user.meal_plan_entries.find(params[:id])
     result = MealPlans::MarkEaten.call(user: Current.user, entry:)

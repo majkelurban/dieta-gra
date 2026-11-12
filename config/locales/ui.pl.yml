@@ -64,6 +64,16 @@ pl:
   forms:
     email: "E-mail"
     password: "Hasło"
+  meal:
+    back: "Wróć do planu"
+    remove: "Usuń z planu"
+    remove_confirm: "Usunąć ten wpis z planu?"
+    ingredients_plan: "Składniki (wg planu)"
+    logged: "Zapisane jako zjedzone"
+    title: "Posiłek"
+    totals: "Wartości odżywcze"
+    adjusted: "Dopasowane do %{kcal} kcal"
+    open_named: "Otwórz posiłek: %{name}"
   fit:
     title: "Przelicz do celu"
     preview_title: "Tak to wyjdzie"
