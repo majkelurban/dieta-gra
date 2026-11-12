@@ -64,7 +64,34 @@ pl:
   forms:
     email: "E-mail"
     password: "Hasło"
+  fit:
+    title: "Przelicz do celu"
+    preview_title: "Tak to wyjdzie"
+    intro: "Zaznacz niezjedzone posiłki do przeliczenia. Reszta dnia (zjedzone i niezaznaczone) zostaje bez zmian."
+    goal_summary: "Cel dnia"
+    goal: "Cel"
+    eaten: "Zjedzone"
+    unchanged: "bez zmian"
+    difference: "różnica do celu: %{diff}"
+    becomes: "zmieni się na"
+    nothing: "Nie ma niezjedzonych posiłków do przeliczenia."
+    calculate: "Przelicz"
+    cancel: "Anuluj"
+    save: "Zapisz"
+    back: "Wróć do planu"
+    back_to_choice: "Wróć do wyboru"
+    errors:
+      user_required: "Zaloguj się ponownie."
+      invalid_date: "Nieprawidłowa data."
+      no_goal: "Najpierw ustaw dzienny cel kalorii."
+      no_entries: "Zaznacz co najmniej jeden posiłek."
+      not_found: "Któregoś z posiłków już nie ma albo jest zjedzony. Odśwież widok."
+      no_budget: "Na zaznaczone posiłki nie zostaje żadnych kalorii (zostało: %{budget}). Odznacz inne posiłki albo zmień cel."
+      cannot_calculate: "Nie da się policzyć: %{name}."
+      cannot_scale: "Nie da się dopasować do celu: %{name}. Odznacz go albo zmień cel."
   flash:
+    fit:
+      saved: "Przeliczono posiłki: %{count}. Dzień: %{kcal} kcal."
     additions:
       added: "Dodano do planu: %{count}."
       skipped: "Pominięto dni ze zjedzonym wpisem: %{days}."

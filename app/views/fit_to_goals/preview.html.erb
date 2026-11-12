@@ -1,0 +1,49 @@
+<% content_for :title, t("fit.title") %>
+<% result = @result %>
+<% diff = (result.day_total - result.goal).round %>
+
+<header class="flex items-center gap-2">
+  <%= link_to new_fit_to_goal_path(date: @date), class: "btn-ghost w-11", "aria-label": t("fit.back_to_choice") do %><span aria-hidden="true">‹</span><% end %>
+  <div>
+    <h1 class="text-xl"><%= t("fit.preview_title") %></h1>
+    <p class="text-xs text-muted"><%= l(@date, format: :short_date) %></p>
+  </div>
+</header>
+
+<section class="card mt-4" aria-label="<%= t("fit.goal_summary") %>">
+  <p class="flex items-baseline justify-between">
+    <span class="text-2xl font-semibold"><%= number_with_precision(result.day_total, precision: 0) %> <span class="text-sm font-normal text-muted"><%= t("plan.kcal") %></span></span>
+    <span class="text-sm text-muted"><%= t("plan.of_goal", goal: result.goal) %></span>
+  </p>
+  <p class="mt-1 text-xs text-muted">
+    <%= t("fit.eaten") %>: <%= number_with_precision(result.eaten, precision: 0) %>
+    <% if result.fixed.positive? %> · <%= t("fit.unchanged") %>: <%= number_with_precision(result.fixed, precision: 0) %><% end %>
+    <% if diff != 0 %> · <%= t("fit.difference", diff: "#{'+' if diff.positive?}#{diff}") %><% end %>
+  </p>
+</section>
+
+<ul class="mt-4 space-y-2">
+  <% result.rows.each do |row| %>
+    <li class="card flex items-center justify-between gap-3 !px-3 !py-2.5">
+      <span class="min-w-0">
+        <span class="block truncate text-sm font-medium"><%= row.entry.recipe.name %></span>
+        <span class="block text-xs text-muted"><%= t("plan.meals.#{row.entry.meal_type}") %></span>
+      </span>
+      <span class="shrink-0 text-sm">
+        <span class="text-muted line-through"><%= row.from_kcal %></span>
+        <span aria-hidden="true">→</span><span class="sr-only"><%= t("fit.becomes") %></span>
+        <span class="font-bold text-accent"><%= number_with_precision(row.actual_kcal, precision: 0) %> <span class="text-xs font-medium"><%= t("plan.kcal") %></span></span>
+      </span>
+    </li>
+  <% end %>
+</ul>
+
+<%= form_with url: fit_to_goal_path, class: "mt-5", data: { turbo: false } do %>
+  <%= hidden_field_tag :date, @date.iso8601 %>
+  <%= hidden_field_tag :apply, "1" %>
+  <% @selected.each do |id| %><%= hidden_field_tag "entry_ids[]", id, id: nil %><% end %>
+  <div class="flex gap-2">
+    <%= link_to t("fit.back_to_choice"), new_fit_to_goal_path(date: @date), class: "btn-ghost" %>
+    <%= submit_tag t("fit.save"), class: "btn-primary flex-1" %>
+  </div>
+<% end %>

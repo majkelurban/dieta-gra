@@ -64,7 +64,34 @@ en:
   forms:
     email: "Email"
     password: "Password"
+  fit:
+    title: "Fit to goal"
+    preview_title: "This is how it turns out"
+    intro: "Tick the not yet eaten meals to recalculate. The rest of the day (eaten and unticked) stays as it is."
+    goal_summary: "Day goal"
+    goal: "Goal"
+    eaten: "Eaten"
+    unchanged: "unchanged"
+    difference: "difference to goal: %{diff}"
+    becomes: "becomes"
+    nothing: "There are no uneaten meals to recalculate."
+    calculate: "Recalculate"
+    cancel: "Cancel"
+    save: "Save"
+    back: "Back to the plan"
+    back_to_choice: "Back to the choice"
+    errors:
+      user_required: "Please sign in again."
+      invalid_date: "Invalid date."
+      no_goal: "Set a daily calorie goal first."
+      no_entries: "Tick at least one meal."
+      not_found: "One of the meals is gone or already eaten. Refresh the view."
+      no_budget: "No calories are left for the ticked meals (left: %{budget}). Untick other meals or change the goal."
+      cannot_calculate: "Cannot calculate: %{name}."
+      cannot_scale: "Cannot fit to the goal: %{name}. Untick it or change the goal."
   flash:
+    fit:
+      saved: "Recalculated meals: %{count}. Day: %{kcal} kcal."
     additions:
       added: "Added to the plan: %{count}."
       skipped: "Skipped days with an eaten entry: %{days}."
