@@ -113,7 +113,7 @@ module MealPlans
           next failed << [ day, slot, res.entry.errors.full_messages ] unless res.success?
 
           entries << res.entry
-          overdue ||= res.overdue
+          overdue = res.overdue if overdue.blank?
         end
       end
 
@@ -123,10 +123,7 @@ module MealPlans
       Result.new(entries:, empty_slots: empty, failed_slots: failed, overdue: overdue || [], allocation:, error: nil)
     end
 
-    def lock_user
-      sql = MealPlanEntry.sanitize_sql([ "SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "meal_plan_generate:#{@user.id}" ])
-      MealPlanEntry.connection.select_value(sql)
-    end
+    def lock_user = Support.lock_user(@user)
 
     def normalize(tags) = tags.map { |t| t.strip.downcase }.uniq
 
@@ -192,10 +189,7 @@ module MealPlans
       @slots.is_a?(Array) && @slots.any? && @slots.uniq.size == @slots.size && @slots.all? { |s| Recipe::MEAL_TYPES.include?(s) }
     end
 
-    def valid_target?
-      t = @target_kcal
-      (t.is_a?(Integer) || t.is_a?(Float) || t.is_a?(BigDecimal)) && t.finite? && t >= 1 && t <= 100_000
-    end
+    def valid_target? = Support.valid_target?(@target_kcal)
 
     def valid_tags?(tags)
       tags.is_a?(Array) && tags.size <= MAX_TAGS &&

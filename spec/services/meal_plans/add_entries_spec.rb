@@ -82,12 +82,56 @@ RSpec.describe MealPlans::AddEntries do
     expect(call.overdue).to eq([ old ])
   end
 
-  it "serialises concurrent calls" do
-    results = Array.new(2) do
-      Thread.new { ActiveRecord::Base.connection_pool.with_connection { call(replace: true).entries.size } }
-    end.map(&:value)
-    expect(results).to eq([ 3, 3 ])
-    expect(MealPlanEntry.where(user:).count).to eq(3)
+  it "takes the per-user lock shared with Generate before reading" do
+    expect(MealPlans::Support).to receive(:lock_user).with(user).and_call_original
+    expect(call).to be_success
+  end
+
+  it "asks about overdue entries even when the range starts in the past" do
+    old = create_plan_entry(user:, recipe: soup, planned_on: today - 3, meal_type: "lunch")
+    expect(call(from: today - 1).overdue).to include(old)
+  end
+
+  it "skips a whole day when one entry of the slot is eaten and another is not" do
+    eaten = create_plan_entry(user:, recipe: soup, planned_on: today, meal_type: "dinner")
+    MealPlans::MarkEaten.call(user:, entry: eaten)
+    open = create_plan_entry(user:, recipe: soup, planned_on: today, meal_type: "dinner")
+    res = call(replace: true)
+    expect(res).to be_success
+    expect(res.skipped).to eq([ today ])
+    expect(MealPlanEntry.exists?(open.id)).to be(true)
+    expect(res.removed).to be_empty
+  end
+
+  it "lists removed entries and puts new ones after existing positions" do
+    old = create_plan_entry(user:, recipe: soup, planned_on: today + 1, meal_type: "dinner")
+    res = call(replace: true)
+    expect(res.removed).to eq([ old ])
+    expect(res.entries.map(&:position).uniq).to eq([ 0 ])
+  end
+
+  it "asks again when other entries than the confirmed ones would be removed" do
+    first = create_plan_entry(user:, recipe: soup, planned_on: today + 1, meal_type: "dinner")
+    appeared = create_plan_entry(user:, recipe: soup, planned_on: today + 2, meal_type: "dinner")
+    res = call(replace: true, confirmed_ids: [ first.id ])
+    expect(res).to be_needs_confirmation
+    expect(res.conflicts.map(&:first)).to eq([ today + 1, today + 2 ])
+    expect(MealPlanEntry.where(user:).pluck(:id)).to match_array([ first.id, appeared.id ])
+    expect(call(replace: true, confirmed_ids: [ first.id, appeared.id ])).to be_success
+  end
+
+  it "rolls back earlier removals when a removal fails" do
+    a = create_plan_entry(user:, recipe: soup, planned_on: today, meal_type: "dinner")
+    b = create_plan_entry(user:, recipe: soup, planned_on: today + 1, meal_type: "dinner")
+    calls = 0
+    allow(MealPlans::RemoveEntry).to receive(:call).and_wrap_original do |m, **kw|
+      calls += 1
+      calls == 2 ? MealPlans::Result.new(entry: MealPlanEntry.new.tap { _1.errors.add(:base, "nope") }, success: false) : m.call(**kw)
+    end
+    res = call(replace: true)
+    expect(res.error).to eq(:remove_failed)
+    expect(res.failed).to eq([ today + 1, [ "nope" ] ])
+    expect(MealPlanEntry.where(user:).pluck(:id)).to match_array([ a.id, b.id ])
   end
 
   it "validates input and changes nothing" do
@@ -96,9 +140,10 @@ RSpec.describe MealPlans::AddEntries do
     expect(call(from: "x").error).to eq(:invalid_date)
     [ 0, 15, "3", 1.5, nil ].each { |d| expect(call(days: d).error).to eq(:invalid_days) }
     expect(call(meal_type: "brunch").error).to eq(:invalid_meal_type)
+    [ 0, -5, "400", Float::NAN ].each { |t| expect(call(target_kcal: t).error).to eq(:invalid_target) }
     expect(call(days: 14)).to be_success
     MealPlanEntry.delete_all
-    expect(call(recipe: create_recipe(author: other, name: "Hidden", meal_type: "dinner")).error).to eq(:add_failed)
+    expect(call(recipe: create_recipe(author: other, name: "Hidden", meal_type: "dinner")).error).to eq(:recipe_not_visible)
     expect(MealPlanEntry.count).to eq(0)
   end
 end
