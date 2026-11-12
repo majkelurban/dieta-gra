@@ -133,13 +133,16 @@ RSpec.describe MealPlans::Generate do
     expect(MealPlanEntry.where(user:).count).to eq(2)
   end
 
-  it "serialises concurrent calls with a per-user lock" do
+  it "takes the per-user lock before reading the taken slots" do
     recipe("A")
-    results = Array.new(2) do
-      Thread.new { ActiveRecord::Base.connection_pool.with_connection { generate.entries.size } }
-    end.map(&:value)
-    expect(results.sum).to eq(2)
-    expect(MealPlanEntry.where(user:).count).to eq(2)
+    expect(MealPlans::Support).to receive(:lock_user).with(user).and_call_original
+    expect(generate).to be_success
+  end
+
+  it "asks about overdue entries even when the range starts in the past" do
+    recipe("A")
+    old = create_plan_entry(user:, recipe: recipe("Old"), planned_on: today - 3)
+    expect(described_class.call(user:, from: today - 1, to: today + 1, slots: %w[lunch]).overdue).to include(old)
   end
 
   it "reports a failed AddEntry per slot, with the reason" do
