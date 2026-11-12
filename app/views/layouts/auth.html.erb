@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <%= render "layouts/head" %>
+  </head>
+
+  <%# Guests (sign in, password reset): centred column, no tab bar. %>
+  <body class="min-h-dvh bg-bg pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-text antialiased">
+    <main class="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-4 py-10">
+      <%= render "shared/flash" %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

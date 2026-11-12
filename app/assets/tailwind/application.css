@@ -1,1 +1,35 @@
 @import "tailwindcss";
+
+/* Theme tokens: dark only, yellow accent. Change the look of the whole app here. */
+@theme {
+  /* Inter is not bundled yet: until it is, the system fonts are used. */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-bg: #121110;
+  --color-surface: #1c1a17;
+  --color-surface-2: #26231f;
+  --color-line: #36322c;
+  --color-text: #f5f3ee;
+  --color-muted: #9a958b;
+  --color-accent: #facc15;
+  --color-on-accent: #1a1500;
+  --color-ok: #4ade80;
+  --color-danger: #f87171;
+}
+
+@layer base {
+  html { color-scheme: dark; background: var(--color-bg); }
+  body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  h1, h2, h3 { font-weight: 700; letter-spacing: -0.01em; }
+}
+
+/* Shared components (PWA and Studio). */
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-surface p-4; }
+  .btn-primary { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[0.98] bg-accent text-on-accent hover:brightness-110; }
+  .btn-ghost { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[0.98] border border-line bg-surface text-text hover:bg-surface-2; }
+  .field { @apply w-full rounded-xl border border-line bg-surface-2 px-3 py-2.5 text-text placeholder:text-muted focus:border-accent; }
+  .flash-alert { @apply rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger; }
+  .flash-notice { @apply rounded-xl border border-ok/40 bg-ok/10 px-3 py-2 text-sm text-ok; }
+}

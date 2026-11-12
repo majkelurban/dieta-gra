@@ -1,11 +1,13 @@
-<%= tag.div(flash[:alert], style: "color:red") if flash[:alert] %>
-<%= tag.div(flash[:notice], style: "color:green") if flash[:notice] %>
+<% content_for :title, t("sessions.title") %>
+<h1 class="text-3xl text-accent"><%= t("app.name") %></h1>
+<p class="mt-1 mb-6 text-muted"><%= t("sessions.subtitle") %></p>
 
-<%= form_with url: session_path do |form| %>
-  <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "Enter your email address", value: params[:email_address] %><br>
-  <%= form.password_field :password, required: true, autocomplete: "current-password", placeholder: "Enter your password", maxlength: 72 %><br>
-  <%= form.submit "Sign in" %>
+<%= form_with url: session_path, class: "space-y-3" do |form| %>
+  <%= form.label :email_address, t("forms.email"), class: "sr-only" %>
+  <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: t("forms.email"), value: params[:email_address], class: "field" %>
+  <%= form.label :password, t("forms.password"), class: "sr-only" %>
+  <%= form.password_field :password, required: true, autocomplete: "current-password", placeholder: t("forms.password"), maxlength: 72, class: "field" %>
+  <%= form.submit t("sessions.submit"), class: "btn-primary w-full" %>
 <% end %>
-<br>
 
-<%= link_to "Forgot password?", new_password_path %>
+<p class="mt-4 text-sm"><%= link_to t("sessions.forgot"), new_password_path, class: "inline-block py-2 text-muted underline" %></p>

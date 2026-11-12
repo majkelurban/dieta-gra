@@ -1,0 +1,18 @@
+<%# Bottom navigation of the PWA. The active tab is marked with the accent colour. %>
+<% tabs = [
+  [ :plan, t("nav.plan"), root_path, "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z", controller_name == "plan" ],
+  [ :recipes, t("nav.recipes"), recipes_path, "M4 6h16M4 12h16M4 18h10", controller_name == "recipes" ],
+  [ :profile, t("nav.profile"), profile_path, "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0", controller_name == "profiles" ]
+] %>
+<nav class="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]" aria-label="<%= t("nav.label") %>">
+  <ul class="mx-auto flex max-w-xl">
+    <% tabs.each do |key, label, path, icon, active| %>
+      <li class="flex-1">
+        <%= link_to path, class: "flex flex-col items-center gap-1 py-2.5 text-xs font-medium #{active ? 'text-accent' : 'text-muted'}", aria: { current: (active ? "page" : nil) }, data: { tab: key } do %>
+          <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="<%= icon %>"/></svg>
+          <%= label %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</nav>
