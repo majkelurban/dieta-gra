@@ -1,0 +1,55 @@
+<% content_for :title, t("fit.title") %>
+<% goal = @day.goals&.calorie_goal %>
+
+<header class="flex items-center gap-2">
+  <%= link_to root_path(date: @date), class: "btn-ghost w-11", "aria-label": t("fit.back") do %><span aria-hidden="true">‹</span><% end %>
+  <div>
+    <h1 class="text-xl"><%= t("fit.title") %></h1>
+    <p class="text-xs text-muted"><%= l(@date, format: :short_date) %></p>
+  </div>
+</header>
+
+<section class="card mt-4 text-sm" aria-label="<%= t("fit.goal_summary") %>">
+  <p class="text-muted"><%= t("fit.intro") %></p>
+  <% if goal %>
+    <p class="mt-2 flex justify-between"><span><%= t("fit.goal") %></span><span class="font-semibold"><%= goal %> <%= t("plan.kcal") %></span></p>
+    <p class="flex justify-between"><span><%= t("fit.eaten") %></span><span class="font-semibold"><%= number_with_precision(@day.eaten.totals.kcal, precision: 0) %> <%= t("plan.kcal") %></span></p>
+  <% end %>
+</section>
+
+<% if goal.nil? %>
+  <p class="card mt-4 text-sm text-muted"><%= t("fit.errors.no_goal") %></p>
+<% elsif @items.empty? %>
+  <p class="card mt-4 text-sm text-muted"><%= t("fit.nothing") %></p>
+<% else %>
+  <%= form_with url: fit_to_goal_path, class: "mt-2", data: { turbo: false } do %>
+    <%= hidden_field_tag :date, @date.iso8601 %>
+    <% @items.each do |meal, items| %>
+      <fieldset class="mt-5">
+        <legend class="mb-2 text-sm uppercase tracking-wide text-muted"><%= t("plan.meals.#{meal}") %></legend>
+        <ul class="space-y-2">
+          <% items.each do |item| %>
+            <% entry = item.entry %>
+            <li>
+              <label class="group/tile card relative flex min-h-14 cursor-pointer items-center justify-between gap-3 !px-3 !py-2.5 transition has-[:checked]:border-accent has-[:checked]:bg-accent/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
+                <%= check_box_tag "entry_ids[]", entry.id, @selected.include?(entry.id.to_s), id: "entry-#{entry.id}", class: "sr-only" %>
+                <span class="flex min-w-0 items-center gap-2.5">
+                  <span class="flex size-5 shrink-0 items-center justify-center rounded-md border border-line text-on-accent group-has-[:checked]/tile:border-accent group-has-[:checked]/tile:bg-accent" aria-hidden="true">
+                    <svg class="hidden size-3.5 group-has-[:checked]/tile:block" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>
+                  </span>
+                  <span class="truncate text-sm font-medium"><%= entry.recipe.name %></span>
+                </span>
+                <span class="shrink-0 text-sm font-bold text-accent"><%= number_with_precision(item.macros.kcal, precision: 0) %> <span class="text-xs font-medium"><%= t("plan.kcal") %></span></span>
+              </label>
+            </li>
+          <% end %>
+        </ul>
+      </fieldset>
+    <% end %>
+
+    <div class="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[5] mt-6 flex gap-2 rounded-2xl border border-line bg-surface/95 p-2 backdrop-blur">
+      <%= link_to t("fit.cancel"), root_path(date: @date), class: "btn-ghost" %>
+      <%= submit_tag t("fit.calculate"), class: "btn-primary flex-1" %>
+    </div>
+  <% end %>
+<% end %>

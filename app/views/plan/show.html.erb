@@ -83,6 +83,13 @@
   <% end %>
 </section>
 
+<% if kcal_goal && date >= day.today && day.slots.values.flatten.any? { !_1.eaten? && _1.macros } %>
+  <%= link_to new_fit_to_goal_path(date: date.iso8601), class: "btn-ghost mt-3 w-full" do %>
+    <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M10 4v12"/><circle cx="10" cy="10" r="7"/></svg>
+    <%= t("fit.title") %>
+  <% end %>
+<% end %>
+
 <% if day.future? %><p class="mt-4 text-sm text-muted"><%= t("plan.future_note") %></p><% end %>
 
 <% day.slots.each do |meal, items| %>
