@@ -1,0 +1,72 @@
+<% content_for :title, t("product_logs.title") %>
+<% back = @product ? new_product_log_path(date: @date.iso8601, meal_type: @meal_type) : root_path(date: @date) %>
+<a href="<%= back %>" class="text-sm text-muted"><%= @product ? t("additions.back_to_list") : t("additions.back") %></a>
+<h1 class="mt-2 text-2xl"><%= t("product_logs.heading", meal: t("plan.meals.#{@meal_type}")) %></h1>
+<p class="text-sm text-muted"><%= t("date.day_names")[@date.wday] %>, <%= l(@date, format: :short_date) %></p>
+
+<% if @product %>
+  <%= form_with url: product_logs_path, class: "mt-4", data: { turbo: false } do %>
+    <%= hidden_field_tag :product_id, @product.id %>
+    <%= hidden_field_tag :meal_type, @meal_type %>
+    <%= hidden_field_tag :date, @date.iso8601 %>
+
+    <section class="card">
+      <h2 class="text-lg"><%= @product.name %></h2>
+      <p class="text-xs text-muted"><%= @product.category.name %> · <%= t("product_logs.per_100g") %></p>
+      <div class="mt-2"><%= render "plan/macros", macros: Data.define(:kcal, :protein, :fat, :carbs).new(kcal: @product.kcal_100g, protein: @product.protein_100g, fat: @product.fat_100g, carbs: @product.carbs_100g) %></div>
+    </section>
+
+    <fieldset class="mt-4">
+      <legend class="mb-2 text-sm font-semibold"><%= t("product_logs.amount") %></legend>
+      <div class="space-y-2">
+        <% @options.each_with_index do |opt, i| %>
+          <label class="group/tile card relative flex min-h-14 cursor-pointer items-center justify-between gap-3 !px-3 !py-2.5 transition has-[:checked]:border-accent has-[:checked]:bg-accent/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
+            <%= radio_button_tag :grams, opt.grams.to_s("F"), i.zero? && params[:custom_grams].blank?, id: "portion-#{i}", class: "sr-only" %>
+            <span class="flex min-w-0 items-center gap-2.5">
+              <span class="flex size-5 shrink-0 items-center justify-center rounded-full border border-line text-on-accent group-has-[:checked]/tile:border-accent group-has-[:checked]/tile:bg-accent" aria-hidden="true">
+                <svg class="hidden size-3.5 group-has-[:checked]/tile:block" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>
+              </span>
+              <span class="text-sm font-medium">
+                <% case opt.kind when :piece %><%= t("product_logs.pieces", count: opt.count) %> <span class="text-muted">(<%= number_with_precision(opt.grams, precision: 0, strip_insignificant_zeros: true) %> g)</span>
+                <% when :package %><%= opt.name %> <span class="text-muted">(<%= number_with_precision(opt.grams, precision: 0, strip_insignificant_zeros: true) %> g)</span>
+                <% else %><%= number_with_precision(opt.grams, precision: 0, strip_insignificant_zeros: true) %> g<% end %>
+              </span>
+            </span>
+            <%= render "plan/macros", macros: opt.totals %>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div class="card mt-4 flex items-center justify-between gap-3">
+      <%= label_tag :custom_grams, t("product_logs.custom"), class: "text-sm font-semibold" %>
+      <%= text_field_tag :custom_grams, params[:custom_grams], inputmode: "decimal", placeholder: "g", autocomplete: "off", class: "field !w-28 text-right" %>
+    </div>
+    <p class="mt-1 text-xs text-muted"><%= t("product_logs.custom_hint") %></p>
+    <%= submit_tag t("product_logs.submit"), class: "btn-primary mt-4 w-full" %>
+  <% end %>
+<% else %>
+  <%= form_with url: new_product_log_path, method: :get, class: "mt-4", data: { turbo: false } do %>
+    <%= hidden_field_tag :date, @date.iso8601 %>
+    <%= hidden_field_tag :meal_type, @meal_type %>
+    <%= search_field_tag :q, @query, placeholder: t("product_logs.search"), "aria-label": t("product_logs.search"), class: "field" %>
+  <% end %>
+
+  <% if @recent.any? %>
+    <h2 class="mt-5 mb-2 text-sm uppercase tracking-wide text-muted"><%= t("product_logs.recent") %></h2>
+    <ul class="space-y-2" data-recent>
+      <%= render partial: "product_logs/product", collection: @recent, as: :product %>
+    </ul>
+  <% end %>
+
+  <h2 class="mt-5 mb-2 text-sm uppercase tracking-wide text-muted"><%= @query.empty? ? t("product_logs.all") : t("product_logs.results") %></h2>
+  <% if @products.empty? %>
+    <p class="card text-sm text-muted"><%= t("product_logs.none") %></p>
+  <% else %>
+    <ul class="space-y-2" data-results>
+      <%= render partial: "product_logs/product", collection: @products, as: :product %>
+    </ul>
+  <% end %>
+
+  <%= link_to t("product_logs.new_product"), new_product_path(date: @date.iso8601, meal_type: @meal_type), class: "btn-ghost mt-4 w-full" %>
+<% end %>

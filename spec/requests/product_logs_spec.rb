@@ -1,0 +1,163 @@
+require "rails_helper"
+
+RSpec.describe "Logging products", type: :request do
+  let(:user) { create_user }
+  let(:today) { user_today(user) }
+  let!(:banana) { create_product(owner: nil, name: "Banana", kcal_100g: 90) }
+
+  before { sign_in(user) }
+
+  it "has an Add product button on every slot of today, not on future days" do
+    get root_path
+    links = Nokogiri::HTML(response.body).css("a[href^='#{new_product_log_path}']")
+    expect(links.size).to eq(4)
+    get root_path(date: (today + 1).iso8601)
+    expect(Nokogiri::HTML(response.body).css("a[href^='#{new_product_log_path}']")).to be_empty
+  end
+
+  describe "picking a product" do
+    it "lists, searches, and shows recently used products on top" do
+      create_product(owner: nil, name: "Cheese")
+      FoodLog::LogProduct.call(user:, product: banana, grams: BigDecimal("100"), meal_type: "snack")
+      get new_product_log_path(meal_type: "snack")
+      doc = Nokogiri::HTML(response.body)
+      expect(doc.css("[data-recent] li").map(&:text).join).to include("Banana")
+      expect(doc.css("[data-results] li").size).to eq(2)
+      get new_product_log_path(meal_type: "snack", q: "chee")
+      doc = Nokogiri::HTML(response.body)
+      expect(doc.css("[data-recent]")).to be_empty
+      expect(doc.css("[data-results] li").map(&:text).join).to include("Cheese")
+    end
+
+    it "hides other people's products, and 404s on them" do
+      secret = create_product(owner: create_user(email_address: "o@example.com"), name: "Secret")
+      get new_product_log_path(meal_type: "snack")
+      expect(response.body).not_to include("Secret")
+      get new_product_log_path(meal_type: "snack", product_id: secret.id)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "404s on a bad meal type, bad date, and a future date" do
+      get new_product_log_path(meal_type: "brunch")
+      expect(response).to have_http_status(:not_found)
+      get new_product_log_path(meal_type: "snack", date: "nope")
+      expect(response).to have_http_status(:not_found)
+      get new_product_log_path(meal_type: "snack", date: (today + 1).iso8601)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "shows portions with their numbers for the chosen product" do
+      get new_product_log_path(meal_type: "snack", product_id: banana.id)
+      expect(response.body).to include("100 g", "200 g")
+      expect(Nokogiri::HTML(response.body).css("input[name=grams]").size).to eq(4)
+    end
+  end
+
+  describe "saving" do
+    def save(**params) = post(product_logs_path, params: { product_id: banana.id, meal_type: "snack" }.merge(params))
+
+    it "logs the chosen portion as eaten and shows it in the plan with a confirmed remove button" do
+      expect { save(grams: "150") }.to change(FoodLogEntry, :count).by(1)
+      expect(response).to redirect_to(root_path(date: today))
+      entry = FoodLogEntry.last
+      expect(entry).to have_attributes(grams: 150, meal_type: "snack", eaten_on: today)
+      get root_path
+      card = Nokogiri::HTML(response.body).at_css("li[data-log-entry-id='#{entry.id}']")
+      expect(card.text).to include("Banana", "150 g")
+      expect(card.at_css("form")["data-turbo-confirm"]).to include("Banana")
+    end
+
+    it "lets a typed amount win over a tile, accepting a comma" do
+      save(grams: "100", custom_grams: "37,5")
+      expect(FoodLogEntry.last.grams).to eq(BigDecimal("37.5"))
+    end
+
+    it "logs for a past day" do
+      save(grams: "100", date: (today - 2).iso8601)
+      expect(FoodLogEntry.last.eaten_on).to eq(today - 2)
+    end
+
+    it "refuses bad amounts without saving" do
+      [ "", "0", "-5", "abc", "1e3x", "NaN", "999999" ].each do |bad|
+        expect { save(grams: bad) }.not_to change(FoodLogEntry, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+
+    it "refuses the future and somebody else's product" do
+      save(grams: "100", date: (today + 1).iso8601)
+      expect(response).to have_http_status(:not_found)
+      secret = create_product(owner: create_user(email_address: "o@example.com"), name: "Secret")
+      post product_logs_path, params: { product_id: secret.id, meal_type: "snack", grams: "100" }
+      expect(response).to have_http_status(:not_found)
+      expect(FoodLogEntry.count).to eq(0)
+    end
+  end
+
+  describe "removing" do
+    let!(:entry) { FoodLog::LogProduct.call(user:, product: banana, grams: BigDecimal("100"), meal_type: "snack").entry }
+
+    it "deletes the entry" do
+      expect { delete product_log_path(entry) }.to change(FoodLogEntry, :count).by(-1)
+      expect(response).to redirect_to(root_path(date: today))
+    end
+
+    it "does not touch an entry of the plan, nor somebody else's" do
+      recipe = create_recipe(author: user, name: "R", meal_type: "lunch").tap { add_ingredient(recipe: _1, product: banana, grams: 100) }
+      plan = create_plan_entry(user:, recipe:)
+      MealPlans::MarkEaten.call(user:, entry: plan)
+      expect { delete product_log_path(plan.reload.food_log_entry) }.not_to change(FoodLogEntry, :count)
+      expect(flash[:alert]).to eq(I18n.t("flash.product_logs.linked"))
+      other = create_user(email_address: "o@example.com")
+      foreign = FoodLog::LogProduct.call(user: other, product: banana, grams: BigDecimal("100"), meal_type: "snack").entry
+      delete product_log_path(foreign)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "counts into the day totals while it exists" do
+      get root_path
+      expect(response.body).to include("90")
+    end
+  end
+end
+
+RSpec.describe "Creating a product while logging", type: :request do
+  let(:user) { create_user }
+  let!(:category) { create_category(name: "Fruit") }
+  let(:valid) { { name: "Mango", category_id: category.id, kcal_100g: "60,5", protein_100g: "0.8", fat_100g: "0.4", carbs_100g: "15" } }
+
+  before { sign_in(user) }
+
+  it "renders the form" do
+    get new_product_path(meal_type: "snack")
+    expect(response.body).to include("Fruit")
+  end
+
+  it "creates a private product and goes to the amount screen" do
+    expect { post products_path, params: { meal_type: "snack", product: valid } }.to change(Product, :count).by(1)
+    product = Product.find_by!(name: "Mango")
+    expect(product).to have_attributes(owner_user_id: user.id, kcal_100g: BigDecimal("60.5"))
+    expect(response).to redirect_to(new_product_log_path(product_id: product.id, date: user_today(user).iso8601, meal_type: "snack"))
+  end
+
+  it "counts a product with a piece weight in pieces" do
+    post products_path, params: { meal_type: "snack", product: valid.merge(grams_per_piece: "120") }
+    expect(Product.find_by!(name: "Mango")).to have_attributes(counted_in_pieces: true, grams_per_piece: 120)
+  end
+
+  it "re-renders with errors for invalid data, a missing category, and ignores unknown fields" do
+    expect { post products_path, params: { meal_type: "snack", product: valid.merge(protein_100g: "80", fat_100g: "80") } }.not_to change(Product, :count)
+    expect(response).to have_http_status(:unprocessable_content)
+    post products_path, params: { meal_type: "snack", product: valid.merge(category_id: "") }
+    expect(response).to have_http_status(:unprocessable_content)
+    post products_path, params: { meal_type: "snack", product: valid.merge(owner_user_id: SecureRandom.uuid) }
+    expect(Product.find_by!(name: "Mango").owner_user_id).to eq(user.id)
+  end
+
+  it "404s for a bad meal type or future date" do
+    get new_product_path(meal_type: "x")
+    expect(response).to have_http_status(:not_found)
+    get new_product_path(meal_type: "snack", date: (user_today(user) + 1).iso8601)
+    expect(response).to have_http_status(:not_found)
+  end
+end
