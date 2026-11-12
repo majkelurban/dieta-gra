@@ -21,7 +21,7 @@
         <% next_tags = active ? @tags - [ tag ] : @tags + [ tag ] %>
         <li>
           <%= link_to tag, new_meal_addition_path(date: @date.iso8601, meal_type: @meal_type, q: @query.presence, tags: next_tags.presence),
-                class: "inline-flex min-h-11 items-center rounded-full border px-3.5 text-sm #{active ? 'border-accent bg-accent text-on-accent font-semibold' : 'border-line text-muted'}",
+                class: "inline-flex min-h-11 items-center rounded-full border px-3.5 text-sm #{active ? 'border-accent bg-accent text-on-accent font-semibold' : tag_color(tag)}",
                 aria: { pressed: active.to_s } %>
         </li>
       <% end %>
@@ -38,7 +38,11 @@
             <%= render "meal_additions/photo", recipe:, classes: "size-16 shrink-0 rounded-xl" %>
             <span class="min-w-0">
               <span class="block font-medium"><%= recipe.name %></span>
-              <% if recipe.tags.any? %><span class="block truncate text-xs text-muted"><%= recipe.tags.map(&:tag).join(" · ") %></span><% end %>
+              <% if recipe.tags.any? %>
+                <span class="mt-1 flex flex-wrap gap-1">
+                  <% recipe.tags.each do |tag| %><span class="rounded-full border px-2 py-px text-[11px] <%= tag_color(tag.tag) %>"><%= tag.tag %></span><% end %>
+                </span>
+              <% end %>
             </span>
           <% end %>
         </li>

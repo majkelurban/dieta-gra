@@ -207,4 +207,21 @@ RSpec.describe "Adding meals to the plan", type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  describe "tag colours" do
+    include ApplicationHelper
+
+    it "gives a tag the same colour every time, whatever its case" do
+      expect(tag_color("Vegan")).to eq(tag_color("vegan"))
+      expect(ApplicationHelper::TAG_COLORS).to include(tag_color("quick"))
+    end
+
+    it "shows coloured tag chips in the list and on the recipe" do
+      RecipeTag.create!(recipe: bowl, tag: "vegan")
+      get new_meal_addition_path(meal_type: "lunch")
+      expect(Nokogiri::HTML(response.body).css("li span.rounded-full").first["class"]).to include(tag_color("vegan"))
+      get new_meal_addition_path(recipe_id: bowl.id, meal_type: "lunch")
+      expect(Nokogiri::HTML(response.body).css("ul[aria-label] li").first["class"]).to include(tag_color("vegan"))
+    end
+  end
 end

@@ -16,7 +16,7 @@
 
 <% if recipe.tags.any? %>
   <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="<%= t("additions.tags") %>">
-    <% recipe.tags.each do |tag| %><li class="rounded-full border border-line px-2.5 py-0.5 text-xs text-muted"><%= tag.tag %></li><% end %>
+    <% recipe.tags.each do |tag| %><li class="rounded-full border px-2.5 py-0.5 text-xs <%= tag_color(tag.tag) %>"><%= tag.tag %></li><% end %>
   </ul>
 <% end %>
 
