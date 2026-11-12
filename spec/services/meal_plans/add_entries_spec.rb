@@ -138,6 +138,10 @@ RSpec.describe MealPlans::AddEntries do
     expect(described_class.call(user: nil, recipe: dinner, from: today).error).to eq(:user_required)
     expect(described_class.call(user:, recipe: nil, from: today).error).to eq(:recipe_required)
     expect(call(from: "x").error).to eq(:invalid_date)
+    expect(call(from: "9999-12-31").error).to eq(:invalid_date)
+    expect(call(from: "1999-12-31").error).to eq(:invalid_date)
+    expect(call(from: today + 365, days: 3).error).to eq(:invalid_date)
+    expect(call(from: today + 364, days: 3)).to be_success
     [ 0, 15, "3", 1.5, nil ].each { |d| expect(call(days: d).error).to eq(:invalid_days) }
     expect(call(meal_type: "brunch").error).to eq(:invalid_meal_type)
     [ 0, -5, "400", Float::NAN ].each { |t| expect(call(target_kcal: t).error).to eq(:invalid_target) }

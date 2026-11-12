@@ -3,6 +3,12 @@ module MealPlans
   module Support
     module_function
 
+    FIRST_DAY = Date.new(2000, 1, 1)
+    FUTURE_DAYS = 366
+
+    # The days the plan can show and plan: from 2000-01-01 up to a year ahead of the user's today.
+    def plannable?(date, today) = date.between?(FIRST_DAY, today + FUTURE_DAYS)
+
     def failure(entry, attribute, error)
       entry.errors.add(attribute, error)
       Result.new(entry:, success: false)

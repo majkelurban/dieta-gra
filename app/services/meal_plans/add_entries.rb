@@ -57,6 +57,7 @@ module MealPlans
       from = FoodLog::Entries.parse_date(@from)
       return failure(:invalid_date) if from.nil?
       return failure(:invalid_days) unless @days.is_a?(Integer) && @days.between?(1, MAX_DAYS)
+      return failure(:invalid_date) unless plannable_range?(from)
 
       meal_type = @meal_type || @recipe.meal_type
       return failure(:invalid_meal_type) unless Recipe::MEAL_TYPES.include?(meal_type)
@@ -73,6 +74,14 @@ module MealPlans
     end
 
     private
+
+    # The first and the last day must be days the plan can show (see Support.plannable?).
+    def plannable_range?(from)
+      today = FoodLog::Entries.today_for(@user)
+      Support.plannable?(from, today) && Support.plannable?(from + (@days - 1), today)
+    rescue Date::Error
+      false
+    end
 
     def run(dates, meal_type)
       append = @append.nil? ? meal_type == "snack" : @append
@@ -93,7 +102,7 @@ module MealPlans
     # Replacing locks the pantry rows first and then the entries by id, like Allocate, MarkEaten
     # and Adjust, so nothing can be eaten or recalculated halfway through.
     def read_slot(dates, meal_type)
-      scope = MealPlanEntry.where(user_id: @user.id, meal_type:, planned_on: dates).order(:id)
+      scope = MealPlanEntry.where(user_id: @user.id, meal_type:, planned_on: dates).order(:id).preload(:recipe)
       return scope.to_a unless @replace
 
       Pantry::Support.lock_items(@user).pluck(:id)

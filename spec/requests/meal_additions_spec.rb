@@ -165,4 +165,46 @@ RSpec.describe "Adding meals to the plan", type: :request do
       expect(response).to redirect_to(new_session_path)
     end
   end
+
+  describe "bad context params" do
+    it "returns 404 for an unknown meal type or a broken or out-of-range date, never a silent default" do
+      get new_meal_addition_path(meal_type: "brunch")
+      expect(response).to have_http_status(:not_found)
+      get new_meal_addition_path(meal_type: "lunch", date: "garbage")
+      expect(response).to have_http_status(:not_found)
+      get new_meal_addition_path(meal_type: "lunch", date: "9999-12-31")
+      expect(response).to have_http_status(:not_found)
+      post meal_additions_path, params: { recipe_id: bowl.id, meal_type: "lunch", date: "2026-13-45", days: 1 }
+      expect(response).to have_http_status(:not_found)
+      expect(user.meal_plan_entries.count).to eq(0)
+    end
+
+    it "refuses a range that runs past the last plannable day" do
+      post meal_additions_path, params: { recipe_id: bowl.id, meal_type: "lunch", date: (today + 366).iso8601, days: 3 }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(I18n.t("additions.errors.invalid_date"))
+      expect(user.meal_plan_entries.count).to eq(0)
+    end
+
+    it "defaults a blank number of days to one" do
+      post meal_additions_path, params: { recipe_id: bowl.id, meal_type: "lunch", date: today.iso8601, days: "" }
+      expect(user.meal_plan_entries.count).to eq(1)
+    end
+
+    it "asks again when replace is sent without confirmed ids, and does not replace a snack" do
+      old = create_plan_entry(user:, recipe: bowl, planned_on: today, meal_type: "lunch")
+      post meal_additions_path, params: { recipe_id: bowl.id, meal_type: "lunch", date: today.iso8601, days: 1, replace: "1" }
+      expect(response).to have_http_status(:ok)
+      expect(MealPlanEntry.exists?(old.id)).to be(true)
+      create_plan_entry(user:, recipe: skyr, planned_on: today, meal_type: "snack")
+      post meal_additions_path, params: { recipe_id: skyr.id, meal_type: "snack", date: today.iso8601, days: 1, replace: "1" }
+      expect(user.meal_plan_entries.where(meal_type: "snack").count).to eq(2)
+    end
+
+    it "returns 404 on create for a recipe the user cannot see" do
+      hidden = create_recipe(author: create_user(email_address: "o@example.com"), name: "Hidden", meal_type: "lunch")
+      post meal_additions_path, params: { recipe_id: hidden.id, meal_type: "lunch", date: today.iso8601, days: 1 }
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end

@@ -17,7 +17,7 @@ class MealAdditionsController < ApplicationController
 
   def create
     recipe = visible_recipes.find(params[:recipe_id])
-    @days = Integer(params[:days].to_s, 10, exception: false)
+    @days = params[:days].blank? ? 1 : Integer(params[:days].to_s, 10, exception: false)
     load_recipe(recipe)
     target = chosen_target
     return render_error(:invalid_target) if target == :invalid
@@ -48,8 +48,12 @@ class MealAdditionsController < ApplicationController
   end
 
   def load_context
-    @date = FoodLog::Entries.parse_date(params[:date]) || FoodLog::Entries.today_for(Current.user)
-    @meal_type = Recipe::MEAL_TYPES.include?(params[:meal_type]) ? params[:meal_type] : "breakfast"
+    @meal_type = params[:meal_type].presence || "breakfast"
+    return head :not_found unless Recipe::MEAL_TYPES.include?(@meal_type)
+
+    # A missing date means today; a present but broken one is an error, never a silent "today".
+    @date = params[:date].blank? ? FoodLog::Entries.today_for(Current.user) : FoodLog::Entries.parse_date(params[:date])
+    head :not_found if @date.nil? || !MealPlans::Support.plannable?(@date, FoodLog::Entries.today_for(Current.user))
   end
 
   def visible_recipes = Recipe.visible_to(Current.user)
