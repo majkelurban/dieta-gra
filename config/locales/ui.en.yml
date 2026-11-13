@@ -7,9 +7,7 @@ en:
     recipes: "Recipes"
     profile: "Profile"
   plan:
-    add: "Add"
     add_named: "Add to: %{meal}"
-    replace: "Replace"
     add_meal: "Add meal"
     replace_meal: "Replace meal"
     replace_named: "Replace meal: %{meal}"

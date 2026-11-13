@@ -274,3 +274,63 @@ RSpec.describe "Add menu on a slot", type: :request do
     expect(doc.css("a[href^='#{new_meal_addition_path}']").size).to eq(4)
   end
 end
+
+RSpec.describe "Planning products on future days", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
+  let(:user) { create_user }
+  let(:today) { user_today(user) }
+  let!(:banana) { create_product(owner: nil, name: "Banana", kcal_100g: 90) }
+
+  before { sign_in(user) }
+
+  def save(**params) = post(product_logs_path, params: { product_id: banana.id, meal_type: "snack", grams: "100" }.merge(params))
+
+  it "accepts the range edges: today + 366 yes, today + 367 no" do
+    save(date: (today + 366).iso8601)
+    expect(response).to have_http_status(:see_other)
+    save(date: (today + 367).iso8601)
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "re-renders a bad future amount with plan wording" do
+    save(date: (today + 1).iso8601, grams: "abc")
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include(I18n.t("product_logs.submit_plan"))
+  end
+
+  it "decides plan or log by the user's local day, not UTC" do
+    user.update!(time_zone: "Pacific/Auckland")
+    travel_to Time.utc(2026, 11, 13, 20, 0) do # already 14 Nov 09:00 in Auckland
+      local = user_today(user)
+      expect(local).to eq(Date.new(2026, 11, 14))
+      save(date: local.iso8601)
+      expect(FoodLogEntry.count).to eq(1)
+      save(date: (local + 1).iso8601)
+      expect(MealPlanEntry.where(planned_on: local + 1).count).to eq(1)
+    end
+  end
+
+  it "plans a product, then removes it from the planned card" do
+    day = today + 2
+    save(date: day.iso8601)
+    entry = MealPlanEntry.find_by!(product_id: banana.id, planned_on: day)
+    get root_path(date: day.iso8601)
+    expect(response.body).to include(remove_plan_entry_path(entry))
+    delete remove_plan_entry_path(entry, back: day.iso8601)
+    expect(response).to have_http_status(:see_other)
+    expect(MealPlanEntry.exists?(entry.id)).to be(false)
+  end
+
+  it "goes from a new private product on a future day to a plan entry" do
+    category = create_category(name: "Fruit")
+    day = (today + 1).iso8601
+    post products_path, params: { meal_type: "snack", date: day, product: { name: "Mango", category_id: category.id, kcal_100g: "60", protein_100g: "1", fat_100g: "0.4", carbs_100g: "15" } }
+    expect(response).to have_http_status(:see_other)
+    expect(response.location).to include(new_product_log_path, "date=#{day}")
+    mango = Product.find_by!(name: "Mango")
+    post product_logs_path, params: { product_id: mango.id, meal_type: "snack", date: day, grams: "120" }
+    expect(MealPlanEntry.where(product_id: mango.id, grams: 120).count).to eq(1)
+    expect(FoodLogEntry.count).to eq(0)
+  end
+end
