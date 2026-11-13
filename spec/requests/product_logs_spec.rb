@@ -222,3 +222,31 @@ RSpec.describe "Typed amount in pieces", type: :request do
     expect(response).to have_http_status(:unprocessable_content)
   end
 end
+
+RSpec.describe "Add menu on a slot", type: :request do
+  let(:user) { create_user }
+  let(:today) { user_today(user) }
+
+  before { sign_in(user) }
+
+  it "groups meal and product behind one Add button on today and past days" do
+    [ today, today - 1 ].each do |day|
+      get root_path(date: day.iso8601)
+      menus = Nokogiri::HTML(response.body).css("details[data-add-menu]")
+      expect(menus.size).to eq(4)
+      menus.each do |menu|
+        expect(menu.at_css("summary").text).to include(I18n.t("plan.add"))
+        hrefs = menu.css("a").map { _1["href"] }
+        expect(hrefs.grep(/\A#{new_meal_addition_path}/).size).to eq(1)
+        expect(hrefs.grep(/\A#{new_product_log_path}/).size).to eq(1)
+      end
+    end
+  end
+
+  it "keeps a single plain Add button on future days (no products there)" do
+    get root_path(date: (today + 1).iso8601)
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css("details[data-add-menu]")).to be_empty
+    expect(doc.css("a[href^='#{new_meal_addition_path}']").size).to eq(4)
+  end
+end

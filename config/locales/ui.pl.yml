@@ -10,6 +10,8 @@ pl:
     add: "Dodaj"
     add_named: "Dodaj do: %{meal}"
     replace: "Zamień"
+    add_meal: "Posiłek"
+    replace_meal: "Zamień posiłek"
     replace_named: "Zamień posiłek: %{meal}"
     prev_day: "Poprzedni dzień"
     next_day: "Następny dzień"
