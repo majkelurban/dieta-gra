@@ -26,7 +26,7 @@ class ProductsController < ApplicationController
     today = FoodLog::Entries.today_for(Current.user)
     @date = params[:date].blank? ? today : FoodLog::Entries.parse_date(params[:date].to_s)
     @meal_type = params[:meal_type].to_s
-    raise ActiveRecord::RecordNotFound if @date.nil? || @date > today || !Recipe::MEAL_TYPES.include?(@meal_type)
+    raise ActiveRecord::RecordNotFound if @date.nil? || !MealPlans::Support.plannable?(@date, today) || !Recipe::MEAL_TYPES.include?(@meal_type)
     @categories = ProductCategory.order(:position, :name)
   end
 

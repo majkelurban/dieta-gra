@@ -7,12 +7,11 @@ RSpec.describe "Logging products", type: :request do
 
   before { sign_in(user) }
 
-  it "has an Add product button on every slot of today, not on future days" do
+  it "has an Add product button on every slot of today and of future days" do
     get root_path
-    links = Nokogiri::HTML(response.body).css("a[href^='#{new_product_log_path}']")
-    expect(links.size).to eq(4)
+    expect(Nokogiri::HTML(response.body).css("a[href^='#{new_product_log_path}']").size).to eq(4)
     get root_path(date: (today + 1).iso8601)
-    expect(Nokogiri::HTML(response.body).css("a[href^='#{new_product_log_path}']")).to be_empty
+    expect(Nokogiri::HTML(response.body).css("a[href^='#{new_product_log_path}']").size).to eq(4)
   end
 
   describe "picking a product" do
@@ -37,13 +36,19 @@ RSpec.describe "Logging products", type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
-    it "404s on a bad meal type, bad date, and a future date" do
+    it "404s on a bad meal type, bad date, and a date beyond the plannable range" do
       get new_product_log_path(meal_type: "brunch")
       expect(response).to have_http_status(:not_found)
       get new_product_log_path(meal_type: "snack", date: "nope")
       expect(response).to have_http_status(:not_found)
-      get new_product_log_path(meal_type: "snack", date: (today + 1).iso8601)
+      get new_product_log_path(meal_type: "snack", date: (today + 400).iso8601)
       expect(response).to have_http_status(:not_found)
+    end
+
+    it "offers a future day with plan wording" do
+      get new_product_log_path(product_id: banana.id, meal_type: "snack", date: (today + 1).iso8601)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(I18n.t("product_logs.submit_plan"), I18n.t("product_logs.amount_plan"))
     end
 
     it "shows portions with their numbers for the chosen product" do
@@ -84,8 +89,26 @@ RSpec.describe "Logging products", type: :request do
       end
     end
 
-    it "refuses the future and somebody else's product" do
+    it "plans (does not log) on a future day" do
       save(grams: "100", date: (today + 1).iso8601)
+      expect(response).to redirect_to(root_path(date: today + 1))
+      expect(response).to have_http_status(:see_other)
+      expect(FoodLogEntry.count).to eq(0)
+      expect(MealPlanEntry.where(product_id: banana.id, planned_on: today + 1, grams: 100).count).to eq(1)
+      get root_path(date: (today + 1).iso8601)
+      expect(response.body).to include(I18n.t("flash.product_logs.planned", name: "Banana"))
+    end
+
+    it "keeps the planned amount for a typed value and refuses a bad one on a future day" do
+      save(grams: "100", custom_grams: "250", date: (today + 1).iso8601)
+      expect(MealPlanEntry.last.grams).to eq(250)
+      save(grams: "100", custom_grams: "abc", date: (today + 1).iso8601)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(MealPlanEntry.count).to eq(1)
+    end
+
+    it "refuses a date beyond the plannable range and somebody else's product" do
+      save(grams: "100", date: (today + 400).iso8601)
       expect(response).to have_http_status(:not_found)
       secret = create_product(owner: create_user(email_address: "o@example.com"), name: "Secret")
       post product_logs_path, params: { product_id: secret.id, meal_type: "snack", grams: "100" }
@@ -154,10 +177,12 @@ RSpec.describe "Creating a product while logging", type: :request do
     expect(Product.find_by!(name: "Mango").owner_user_id).to eq(user.id)
   end
 
-  it "404s for a bad meal type or future date" do
+  it "works for a future day and 404s for a bad meal type or a date beyond the range" do
+    get new_product_path(meal_type: "snack", date: (user_today(user) + 1).iso8601)
+    expect(response).to have_http_status(:ok)
     get new_product_path(meal_type: "x")
     expect(response).to have_http_status(:not_found)
-    get new_product_path(meal_type: "snack", date: (user_today(user) + 1).iso8601)
+    get new_product_path(meal_type: "snack", date: (user_today(user) + 400).iso8601)
     expect(response).to have_http_status(:not_found)
   end
 end
@@ -242,10 +267,10 @@ RSpec.describe "Add menu on a slot", type: :request do
     end
   end
 
-  it "keeps a single plain Add button on future days (no products there)" do
+  it "shows both Add buttons on future days too" do
     get root_path(date: (today + 1).iso8601)
     doc = Nokogiri::HTML(response.body)
-    expect(doc.css("[data-add-menu]")).to be_empty
+    expect(doc.css("[data-add-menu]").size).to eq(4)
     expect(doc.css("a[href^='#{new_meal_addition_path}']").size).to eq(4)
   end
 end

@@ -98,6 +98,8 @@ pl:
     unit_pcs: "szt."
     custom_hint: "Wpisana ilość zastępuje wybraną opcję."
     submit: "Zapisz jako zjedzone"
+    amount_plan: "Ile planujesz zjeść?"
+    submit_plan: "Dodaj do planu"
     grams: "%{grams} g"
     remove: "Usuń"
     remove_named: "Usuń z dziennika: %{name}"
@@ -150,6 +152,7 @@ pl:
   flash:
     product_logs:
       logged: "Zapisano jako zjedzone: %{name}."
+      planned: "Dodano do planu: %{name}."
       removed: "Usunięto z dziennika."
       linked: "Ten wpis należy do planu. Cofnij go w widoku posiłku."
       remove_failed: "Nie udało się usunąć."

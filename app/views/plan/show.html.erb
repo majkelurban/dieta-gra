@@ -146,13 +146,9 @@
     <% replacing = meal != "snack" && items.any? { !_1.eaten? } %>
     <% meal_label = t("plan.meals.#{meal}") %>
     <% meal_link = new_meal_addition_path(date: date.iso8601, meal_type: meal) %>
-    <% if date <= day.today %>
-      <div class="mt-2 grid grid-cols-2 gap-2" data-add-menu>
-        <%= link_to t(replacing ? "plan.replace_meal" : "plan.add_meal"), meal_link, class: "btn-ghost", aria: { label: t(replacing ? "plan.replace_named" : "plan.add_named", meal: meal_label) } %>
-        <%= link_to t("product_logs.add_product"), new_product_log_path(date: date.iso8601, meal_type: meal), class: "btn-ghost", aria: { label: t("product_logs.add_product_named", meal: meal_label) } %>
-      </div>
-    <% else %>
-      <%= link_to t(replacing ? "plan.replace" : "plan.add"), meal_link, class: "btn-ghost mt-2 w-full", aria: { label: t(replacing ? "plan.replace_named" : "plan.add_named", meal: meal_label) } %>
-    <% end %>
+    <div class="mt-2 grid grid-cols-2 gap-2" data-add-menu>
+      <%= link_to t(replacing ? "plan.replace_meal" : "plan.add_meal"), meal_link, class: "btn-ghost", aria: { label: t(replacing ? "plan.replace_named" : "plan.add_named", meal: meal_label) } %>
+      <%= link_to t("product_logs.add_product"), new_product_log_path(date: date.iso8601, meal_type: meal), class: "btn-ghost", aria: { label: t("product_logs.add_product_named", meal: meal_label) } %>
+    </div>
   </section>
 <% end %>
