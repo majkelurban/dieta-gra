@@ -18,10 +18,10 @@ RSpec.describe "Piece weight from the amount screen", type: :request do
     expect(response.body).not_to include("product_piece_weights/new")
   end
 
-  it "logs pieces typed in using the suggested weight" do
+  it "plans pieces typed in using the suggested weight" do
     post product_piece_weights_path, params: { product_id: egg.id, meal_type: "breakfast", grams_per_piece: "60" }
     post product_logs_path, params: { product_id: egg.id, meal_type: "breakfast", custom_grams: "2", custom_unit: "pcs" }
-    expect(user.food_log_entries.last.grams).to eq(120)
+    expect(user.meal_plan_entries.last.grams).to eq(120)
   end
 
   it "re-renders with an error on a bad weight" do
