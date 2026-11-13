@@ -1,0 +1,38 @@
+<% content_for :title, t("products.title") %>
+<a href="<%= new_product_log_path(date: @date.iso8601, meal_type: @meal_type) %>" class="text-sm text-muted"><%= t("additions.back_to_list") %></a>
+<h1 class="mt-2 text-2xl"><%= t("products.title") %></h1>
+<p class="text-sm text-muted"><%= t("products.hint") %></p>
+
+<% if @product.errors.any? %>
+  <ul class="card mt-4 space-y-1 border-red-400/40 text-sm text-red-300" role="alert">
+    <% @product.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+  </ul>
+<% end %>
+
+<%= form_with model: @product, url: products_path, class: "mt-4 space-y-3", data: { turbo: false } do |f| %>
+  <%= hidden_field_tag :meal_type, @meal_type %>
+  <%= hidden_field_tag :date, @date.iso8601 %>
+  <div>
+    <%= f.label :name, t("products.name"), class: "mb-1 block text-sm font-semibold" %>
+    <%= f.text_field :name, required: true, maxlength: 255, class: "field" %>
+  </div>
+  <div>
+    <%= f.label :category_id, t("products.category"), class: "mb-1 block text-sm font-semibold" %>
+    <%= f.select :category_id, options_from_collection_for_select(@categories, :id, :name, @product.category_id), { prompt: t("products.choose") }, required: true, class: "field" %>
+  </div>
+  <p class="pt-1 text-sm font-semibold"><%= t("products.per_100g") %></p>
+  <div class="grid grid-cols-2 gap-3">
+    <% { kcal_100g: "kcal", protein_100g: "protein", fat_100g: "fat", carbs_100g: "carbs", fiber_100g: "fiber" }.each do |field, key| %>
+      <div>
+        <%= f.label field, t("products.#{key}"), class: "mb-1 block text-xs text-muted" %>
+        <%= f.text_field field, inputmode: "decimal", required: field != :fiber_100g, autocomplete: "off", class: "field" %>
+      </div>
+    <% end %>
+    <div>
+      <%= f.label :grams_per_piece, t("products.grams_per_piece"), class: "mb-1 block text-xs text-muted" %>
+      <%= f.text_field :grams_per_piece, inputmode: "decimal", autocomplete: "off", class: "field" %>
+    </div>
+  </div>
+  <p class="text-xs text-muted"><%= t("products.private_note") %></p>
+  <%= f.submit t("products.submit"), class: "btn-primary w-full" %>
+<% end %>

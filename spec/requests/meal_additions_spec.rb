@@ -242,15 +242,15 @@ RSpec.describe "Add or replace button on the plan", type: :request do
     create_plan_entry(user:, recipe:, meal_type: "lunch")
     create_plan_entry(user:, recipe:, meal_type: "snack")
     get root_path
-    expect(label_for("lunch")).to eq(I18n.t("plan.replace"))
-    expect(label_for("dinner")).to eq(I18n.t("plan.add"))
-    expect(label_for("snack")).to eq(I18n.t("plan.add"))
+    expect(label_for("lunch")).to eq(I18n.t("plan.replace_meal"))
+    expect(label_for("dinner")).to eq(I18n.t("plan.add_meal"))
+    expect(label_for("snack")).to eq(I18n.t("plan.add_meal"))
   end
 
   it "says Add again when the only meal of the slot is eaten" do
     entry = create_plan_entry(user:, recipe:, meal_type: "lunch")
     MealPlans::MarkEaten.call(user:, entry:)
     get root_path
-    expect(label_for("lunch")).to eq(I18n.t("plan.add"))
+    expect(label_for("lunch")).to eq(I18n.t("plan.add_meal"))
   end
 end

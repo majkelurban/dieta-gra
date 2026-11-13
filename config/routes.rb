@@ -19,6 +19,8 @@ Rails.application.routes.draw do
     delete :remove, on: :member
   end
   resources :meal_additions, only: %i[new create]
+  resources :product_logs, only: %i[new create destroy]
+  resources :products, only: %i[new create]
   resource :fit_to_goal, only: %i[new create]
   resources :recipes, only: :index
   resource :profile, only: :show

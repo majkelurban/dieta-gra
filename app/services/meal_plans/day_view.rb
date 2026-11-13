@@ -9,14 +9,15 @@ module MealPlans
   # entry's `target_kcal` (or the recipe as stored when there is no target).
   #
   # Result: `date`, `today`, `slots` (hash meal_type => items, all four slots always present),
-  # `planned` (macros of the entries not eaten yet), `eaten` (FoodLog::DailySummary result),
+  # `extras` (hash meal_type => food log entries eaten on their own, without a plan entry, e.g. a logged
+  # product), `planned` (macros of the entries not eaten yet), `eaten` (FoodLog::DailySummary result),
   # `goals`, `error` and `success?`. Failures: missing user (:user_required), bad date (:invalid_date).
   class DayView
     Macros = Data.define(:kcal, :protein, :fat, :carbs)
     Item = Data.define(:entry, :macros) do
       def eaten? = entry.eaten?
     end
-    Result = Data.define(:date, :today, :slots, :planned, :eaten, :goals, :error) do
+    Result = Data.define(:date, :today, :slots, :extras, :planned, :eaten, :goals, :error) do
       def success? = error.nil?
       def future? = date > today
     end
@@ -41,10 +42,17 @@ module MealPlans
       slots = Recipe::MEAL_TYPES.index_with { |meal| items.select { _1.entry.meal_type == meal } }
       eaten = FoodLog::DailySummary.call(user: @user, date:)
 
-      Result.new(date:, today:, slots:, planned: sum(items.reject(&:eaten?)), eaten:, goals: eaten.goals, error: nil)
+      Result.new(date:, today:, slots:, extras: extras_for(date), planned: sum(items.reject(&:eaten?)), eaten:, goals: eaten.goals, error: nil)
     end
 
     private
+
+    # Food log entries of the day that no plan entry points to (a product or recipe logged on its own).
+    def extras_for(date)
+      planned_logs = MealPlanEntry.where(user_id: @user.id).where.not(food_log_entry_id: nil).select(:food_log_entry_id)
+      logged = FoodLogEntry.where(user_id: @user.id, eaten_on: date).where.not(id: planned_logs).order(:created_at, :id).to_a
+      Recipe::MEAL_TYPES.index_with { |meal| logged.select { _1.meal_type == meal } }
+    end
 
     def macros_for(entry)
       return from_log(entry.food_log_entry) if entry.eaten?
@@ -77,7 +85,7 @@ module MealPlans
     end
 
     def failure(error)
-      Result.new(date: nil, today: nil, slots: {}, planned: nil, eaten: nil, goals: nil, error:)
+      Result.new(date: nil, today: nil, slots: {}, extras: {}, planned: nil, eaten: nil, goals: nil, error:)
     end
   end
 end
