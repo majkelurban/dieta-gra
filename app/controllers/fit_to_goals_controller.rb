@@ -30,7 +30,7 @@ class FitToGoalsController < ApplicationController
     raise ActiveRecord::RecordNotFound unless @day.success?
 
     @date = @day.date
-    @items = @day.slots.transform_values { |items| items.reject(&:eaten?).select(&:macros) }.reject { |_, items| items.empty? }
+    @items = @day.slots.transform_values { |items| items.reject(&:eaten?).reject { _1.entry.product? }.select(&:macros) }.reject { |_, items| items.empty? }
   end
 
   # A plain array of strings only; anything else counts as "nothing ticked". Capped, so a huge
@@ -43,7 +43,7 @@ class FitToGoalsController < ApplicationController
   end
 
   def error_message(result)
-    name = result.failed_entry&.recipe&.name
+    name = result.failed_entry&.display_name
     t("fit.errors.#{result.error}", name:, budget: [ result.budget.to_i, 0 ].max, total: result.day_total&.round)
   end
 end

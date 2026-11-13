@@ -95,7 +95,7 @@ module MealPlans
       @counts = Hash.new(0)
       @total = 0
       # Read inside the lock, so a slot filled a moment ago by another request is seen.
-      taken = MealPlanEntry.where(user_id: @user.id, planned_on: from..to).pluck(:planned_on, :meal_type).to_set
+      taken = MealPlanEntry.where(user_id: @user.id, planned_on: from..to, product_id: nil).pluck(:planned_on, :meal_type).to_set
 
       entries = []
       empty = []

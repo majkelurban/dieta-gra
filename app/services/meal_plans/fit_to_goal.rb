@@ -7,7 +7,8 @@ module MealPlans
   # The budget is split between the chosen entries in proportion to their current energy, so a big
   # dinner stays bigger than a breakfast. Each new target is rounded to 5 kcal and checked with
   # Recipes::Scale; the stored value is the target (energy of ONE portion), as everywhere else.
-  # Eaten entries and entries that were not chosen are never changed.
+  # Eaten entries and entries that were not chosen are never changed. A planned product amount is
+  # fixed: it is never chosen and counts toward the unchosen part of the day.
   #
   # `apply: false` (default) only calculates, for a preview. `apply: true` saves in one
   # transaction under the per-user lock: the entries are locked and re-read first, the new targets
@@ -93,9 +94,10 @@ module MealPlans
       goal = UserGoal.find_by(user_id: @user.id)&.calorie_goal
       return failure(:no_goal) if goal.nil?
 
-      entries = @user.meal_plan_entries.uneaten.for_day(date).ordered.includes(recipe: { ingredients: :product }).to_a
+      entries = @user.meal_plan_entries.uneaten.for_day(date).ordered.includes(:product, recipe: { ingredients: :product }).to_a
       chosen = entries.select { @entry_ids.include?(_1.id.to_s) }
-      return failure(:not_found) if chosen.size != @entry_ids.size
+      # A product amount is fixed, so it cannot be chosen; it counts as a fixed part of the day.
+      return failure(:not_found) if chosen.size != @entry_ids.size || chosen.any?(&:product?)
 
       eaten = FoodLog::DailySummary.call(user: @user, date:).totals.kcal
       unchosen = (entries - chosen).to_h { [ _1, current_kcal(_1) ] }
@@ -131,7 +133,9 @@ module MealPlans
     # What the entry gives now: its target calculated by Scale, or the recipe as stored. nil when
     # it cannot be calculated.
     def current_kcal(entry)
-      if entry.target_kcal
+      if entry.product?
+        (entry.product.kcal_100g * entry.grams / 100)
+      elsif entry.target_kcal
         result = Recipes::Scale.call(recipe: entry.recipe, target_kcal: entry.target_kcal)
         result.success? ? result.totals.kcal : nil
       else

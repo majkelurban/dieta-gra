@@ -102,7 +102,8 @@ module MealPlans
     # Replacing locks the pantry rows first and then the entries by id, like Allocate, MarkEaten
     # and Adjust, so nothing can be eaten or recalculated halfway through.
     def read_slot(dates, meal_type)
-      scope = MealPlanEntry.where(user_id: @user.id, meal_type:, planned_on: dates).order(:id).preload(:recipe)
+      # Planned products share a slot with a meal; only meals conflict with a meal.
+      scope = MealPlanEntry.where(user_id: @user.id, meal_type:, planned_on: dates, product_id: nil).order(:id).preload(:recipe)
       return scope.to_a unless @replace
 
       Pantry::Support.lock_items(@user).pluck(:id)

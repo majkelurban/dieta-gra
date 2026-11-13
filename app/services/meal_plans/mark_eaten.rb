@@ -34,8 +34,7 @@ module MealPlans
       Support.with_locked_entry(@user, @entry) do |found|
         next Support.failure(found, :base, :already_eaten) if found.eaten?
 
-        log = FoodLog::LogRecipe.call(user: @user, recipe: found.recipe, target_kcal: found.target_kcal,
-                                      eaten_on: found.planned_on, meal_type: found.meal_type)
+        log = log_entry(found)
         unless log.success?
           log.entry.errors.full_messages.each { |m| found.errors.add(:base, m) }
           next Result.new(entry: found, success: false)
@@ -48,6 +47,17 @@ module MealPlans
         PantryAllocation.where(meal_plan_entry_id: found.id).delete_all
         consumed = Pantry::Consume.call(user: @user, entry: found)
         Result.new(entry: found, food_log_entry: log.entry, shortfalls: consumed.shortfalls, success: true)
+      end
+    end
+
+    # A product entry is logged like a product eaten on its own (FoodLog::LogProduct).
+    def log_entry(found)
+      if found.product?
+        FoodLog::LogProduct.call(user: @user, product: found.product, grams: found.grams,
+                                 eaten_on: found.planned_on, meal_type: found.meal_type)
+      else
+        FoodLog::LogRecipe.call(user: @user, recipe: found.recipe, target_kcal: found.target_kcal,
+                                eaten_on: found.planned_on, meal_type: found.meal_type)
       end
     end
   end

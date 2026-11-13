@@ -4,7 +4,7 @@ module MealPlans
   # `total` is the real count, so the screen can say "and N more". AddEntry's `overdue`
   # list is taken from here, so there is one definition. Nothing is changed here: the user decides per entry (MarkEaten or RemoveEntry).
   #
-  # Result: `entries` (with recipes loaded), `total`, `error` (:user_required) and `success?`.
+  # Result: `entries` (with recipes and products loaded), `total`, `error` (:user_required) and `success?`.
   class Overdue
     MAX = 50
     Result = Data.define(:entries, :total, :error) do
@@ -22,7 +22,7 @@ module MealPlans
       return Result.new(entries: [], total: 0, error: :user_required) if @user.nil?
 
       scope = @user.meal_plan_entries.uneaten.where(planned_on: ...FoodLog::Entries.today_for(@user))
-      Result.new(entries: scope.ordered.includes(:recipe).limit(MAX).to_a, total: scope.count, error: nil)
+      Result.new(entries: scope.ordered.includes(:recipe, :product).limit(MAX).to_a, total: scope.count, error: nil)
     end
   end
 end

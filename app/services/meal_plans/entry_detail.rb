@@ -6,7 +6,7 @@ module MealPlans
   #
   # Pass an entry of the user (the controller scopes it). Result: `entry`, `recipe` (with tags,
   # steps, ingredients and products loaded), `lines` (Recipes::Scale::Line), `totals`
-  # (Recipes::Scale::Totals; the stored-recipe lines carry no per-line macros), `target_kcal`, `logged`, `error` (:not_found, :cannot_calculate) and
+  # (Recipes::Scale::Totals; the stored-recipe lines carry no per-line macros), `target_kcal`, `logged`, `error` (:not_found, :product_entry (no recipe to show), :cannot_calculate) and
   # `success?`.
   class EntryDetail
     Result = Data.define(:entry, :recipe, :lines, :totals, :target_kcal, :logged, :error) do
@@ -22,6 +22,7 @@ module MealPlans
 
     def call
       return failure(:not_found) if @user.nil? || @entry.nil? || @entry.user_id != @user.id
+      return failure(:product_entry) if @entry.product?
 
       recipe = Recipe.includes(:tags, :steps, ingredients: :product).with_attached_photo.find(@entry.recipe_id)
       lines, totals = @entry.target_kcal ? scaled(recipe) : base(recipe)

@@ -4,7 +4,7 @@ class PlanEntriesController < ApplicationController
   def show
     entry = Current.user.meal_plan_entries.find(params[:id])
     @detail = MealPlans::EntryDetail.call(user: Current.user, entry:)
-    raise ActiveRecord::RecordNotFound if @detail.error == :not_found
+    raise ActiveRecord::RecordNotFound if %i[not_found product_entry].include?(@detail.error)
 
     @today = FoodLog::Entries.today_for(Current.user)
   end

@@ -6,7 +6,8 @@ module MealPlans
   # `date` defaults to today in the user's time zone (Date or ISO 8601 string); any valid day can
   # be viewed. Each item carries the entry and its `macros` (nil when the recipe cannot be
   # calculated): the stored snapshot for an eaten entry, otherwise the recipe scaled to the
-  # entry's `target_kcal` (or the recipe as stored when there is no target).
+  # entry's `target_kcal` (or the recipe as stored when there is no target); a product entry gives the
+  # product's macros for its grams.
   #
   # Result: `date`, `today`, `slots` (hash meal_type => items, all four slots always present),
   # `extras` (hash meal_type => food log entries eaten on their own, without a plan entry, e.g. a logged
@@ -37,7 +38,7 @@ module MealPlans
       return failure(:invalid_date) if date.nil? || !Support.plannable?(date, today)
 
       entries = @user.meal_plan_entries.for_day(date).ordered
-                     .includes(:food_log_entry, recipe: { ingredients: :product }).to_a
+                     .includes(:food_log_entry, :product, recipe: { ingredients: :product }).to_a
       items = entries.map { |e| Item.new(entry: e, macros: macros_for(e)) }
       slots = Recipe::MEAL_TYPES.index_with { |meal| items.select { _1.entry.meal_type == meal } }
       eaten = FoodLog::DailySummary.call(user: @user, date:)
@@ -56,8 +57,15 @@ module MealPlans
 
     def macros_for(entry)
       return from_log(entry.food_log_entry) if entry.eaten?
+      return of_product(entry.product, entry.grams) if entry.product?
 
       entry.target_kcal ? scaled(entry) : stored(entry.recipe)
+    end
+
+    # A product amount: per-100 g values times grams.
+    def of_product(product, grams)
+      per = ->(column) { ((product.public_send(column) || 0) * grams / 100).round(1) }
+      Macros.new(kcal: per.(:kcal_100g), protein: per.(:protein_100g), fat: per.(:fat_100g), carbs: per.(:carbs_100g))
     end
 
     def from_log(log) = Macros.new(kcal: log.kcal, protein: log.protein, fat: log.fat, carbs: log.carbs)
