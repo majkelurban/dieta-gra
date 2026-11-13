@@ -5,7 +5,7 @@
   <% @conflicts.each do |day, entries| %>
     <li class="card">
       <p class="font-medium"><%= t("date.day_names")[day.wday] %>, <%= l(day, format: :short_date) %></p>
-      <p class="text-sm text-muted"><%= entries.map { _1.recipe.name }.to_sentence %></p>
+      <p class="text-sm text-muted"><%= entries.map(&:display_name).to_sentence %></p>
     </li>
   <% end %>
 </ul>

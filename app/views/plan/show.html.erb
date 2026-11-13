@@ -45,15 +45,15 @@
           <li class="relative border-t border-line pt-3" data-overdue-id="<%= entry.id %>">
             <%= button_to remove_plan_entry_path(entry, back: date.iso8601), method: :delete,
                   class: "absolute top-1 right-0 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-danger hover:bg-surface-2",
-                  aria: { label: t("plan.overdue.remove_named", name: entry.recipe.name) },
+                  aria: { label: t("plan.overdue.remove_named", name: entry.display_name) },
                   form: { data: { turbo_confirm: t("plan.overdue.remove_confirm") } } do %>
               <%= t("plan.overdue.remove") %>
               <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>
             <% end %>
-            <p class="pr-24 font-medium"><%= entry.recipe.name %></p>
+            <p class="pr-24 font-medium"><%= entry.display_name %></p>
             <p class="pr-24 text-sm text-muted"><%= t("date.day_names")[entry.planned_on.wday] %>, <%= l(entry.planned_on, format: :short_date) %> · <%= t("plan.meals.#{entry.meal_type}") %></p>
             <div class="mt-3 flex justify-center">
-              <%= button_to t("plan.mark_eaten"), eat_plan_entry_path(entry, back: date.iso8601), method: :post, class: "btn-primary px-8", aria: { label: t("plan.mark_eaten_named", name: entry.recipe.name) } %>
+              <%= button_to t("plan.mark_eaten"), eat_plan_entry_path(entry, back: date.iso8601), method: :post, class: "btn-primary px-8", aria: { label: t("plan.mark_eaten_named", name: entry.display_name) } %>
             </div>
           </li>
         <% end %>
@@ -104,7 +104,11 @@
           <% entry = item.entry %>
           <li class="card relative" data-entry-id="<%= entry.id %>">
             <div class="flex items-start justify-between gap-3">
-              <%= link_to plan_entry_path(entry), class: "min-w-0 font-medium after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-2 focus-visible:outline-accent #{"text-muted line-through" if item.eaten?}", aria: { label: t("meal.open_named", name: entry.recipe.name) } do %><%= entry.recipe.name %> <span aria-hidden="true" class="text-muted no-underline">›</span><% end %>
+              <% if entry.product? %>
+                <p class="min-w-0 font-medium <%= "text-muted line-through" if item.eaten? %>"><%= entry.display_name %> <span class="text-sm font-normal text-muted"><%= t("product_logs.grams", grams: number_with_precision(entry.grams, precision: 0, strip_insignificant_zeros: true)) %></span></p>
+              <% else %>
+              <%= link_to plan_entry_path(entry), class: "min-w-0 font-medium after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-2 focus-visible:outline-accent #{"text-muted line-through" if item.eaten?}", aria: { label: t("meal.open_named", name: entry.display_name) } do %><%= entry.display_name %> <span aria-hidden="true" class="text-muted no-underline">›</span><% end %>
+              <% end %>
               <% if item.eaten? %>
                 <span class="shrink-0 text-sm font-semibold text-ok"><span aria-hidden="true">✓</span> <%= t("plan.eaten") %></span>
               <% end %>
@@ -117,9 +121,12 @@
               <% end %>
             </div>
             <% if item.eaten? %>
-              <%= button_to t("plan.undo"), uneat_plan_entry_path(entry), method: :post, class: "relative z-10 btn-ghost mt-3 w-full", aria: { label: t("plan.undo_named", name: entry.recipe.name) } %>
+              <%= button_to t("plan.undo"), uneat_plan_entry_path(entry), method: :post, class: "relative z-10 btn-ghost mt-3 w-full", aria: { label: t("plan.undo_named", name: entry.display_name) } %>
             <% elsif !day.future? && item.macros %>
-              <%= button_to t("plan.mark_eaten"), eat_plan_entry_path(entry), method: :post, class: "relative z-10 btn-primary mt-3 w-full", aria: { label: t("plan.mark_eaten_named", name: entry.recipe.name) } %>
+              <%= button_to t("plan.mark_eaten"), eat_plan_entry_path(entry), method: :post, class: "relative z-10 btn-primary mt-3 w-full", aria: { label: t("plan.mark_eaten_named", name: entry.display_name) } %>
+            <% end %>
+            <% if entry.product? && !item.eaten? %>
+              <%= button_to t("plan.overdue.remove"), remove_plan_entry_path(entry, back: date.iso8601), method: :delete, class: "relative z-10 btn-ghost mt-2 w-full !text-red-300", aria: { label: t("plan.overdue.remove_named", name: entry.display_name) }, form: { data: { turbo_confirm: t("meal.remove_confirm") } } %>
             <% end %>
           </li>
         <% end %>

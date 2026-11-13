@@ -38,7 +38,7 @@ module MealPlans
       entry.assign_attributes(user_id: @user.id, recipe:, planned_on: date, meal_type:, target_kcal: @target_kcal)
       saved = ActiveRecord::Base.transaction(requires_new: true) do
         # Serialises adds to one slot, so two quick clicks never get the same position.
-        lock_slot(date, meal_type)
+        Support.lock_slot(@user, date, meal_type)
         last = MealPlanEntry.where(user_id: @user.id, planned_on: date, meal_type:).maximum(:position)
         entry.position = last ? last + 1 : 0
         entry.save
@@ -58,12 +58,6 @@ module MealPlans
       return [] if entry.planned_on < today
 
       Overdue.call(user: @user).entries
-    end
-
-    def lock_slot(date, meal_type)
-      key = "meal_plan:#{@user.id}:#{date}:#{meal_type}"
-      sql = MealPlanEntry.sanitize_sql([ "SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", key ])
-      MealPlanEntry.connection.select_value(sql)
     end
   end
 end

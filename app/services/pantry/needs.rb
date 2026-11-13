@@ -7,6 +7,8 @@ module Pantry
     # happens once per product), or [nil, reason]. Uses Recipes::Scale when the entry has a target
     # kcal, otherwise the recipe's stored grams.
     def for_entry(entry)
+      return [ [], nil ] if entry.product? # a product entry reserves and takes nothing
+
       recipe = entry.recipe
       if entry.target_kcal
         scaled = Recipes::Scale.call(recipe:, target_kcal: entry.target_kcal)

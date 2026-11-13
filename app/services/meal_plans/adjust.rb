@@ -35,7 +35,8 @@ module MealPlans
       # update_all without a lock is safe against MarkEaten: under READ COMMITTED the UPDATE re-checks
       # `food_log_entry_id IS NULL` on a row changed meanwhile. The lower bound of 1 kcal is stricter than
       # the model and DB checks (> 0) on purpose.
-      scope = MealPlanEntry.uneaten.where(user_id: @user.id, planned_on: from..to)
+      # Product entries have a fixed amount, no target.
+      scope = MealPlanEntry.uneaten.where(user_id: @user.id, planned_on: from..to, product_id: nil)
       scope = scope.where(meal_type: @meal_type) if @meal_type
       ActiveRecord::Base.transaction(requires_new: true) do
         # Pantry rows first (same order as Allocate and MarkEaten). The new target changes what the

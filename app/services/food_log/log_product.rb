@@ -19,7 +19,7 @@ module FoodLog
       return Entries.failure(entry, :user, :required) if @user.nil?
       return Entries.failure(entry, :product, :required) if @product.nil?
 
-      g = parse_grams
+      g = Entries.parse_grams(@grams)
       return Entries.failure(entry, :grams, :invalid) if g.nil?
 
       date, date_error = Entries.resolve_date(@user, @eaten_on)
@@ -33,16 +33,6 @@ module FoodLog
                               kcal: per.(product.kcal_100g), protein: per.(product.protein_100g),
                               fat: per.(product.fat_100g), carbs: per.(product.carbs_100g), fiber: per.(product.fiber_100g))
       Entries.save(entry)
-    end
-
-    private
-
-    def parse_grams
-      return nil unless @grams.is_a?(Integer) || @grams.is_a?(Float) || @grams.is_a?(BigDecimal)
-      return nil unless @grams.finite?
-
-      g = @grams.to_d.round(2)
-      g.positive? && g <= 100_000 ? g : nil
     end
   end
 end

@@ -17,6 +17,7 @@ module MealPlans
       Support.with_locked_entry(@user, @entry) do |found|
         next Support.failure(found, :recipe, :required) if @recipe.nil?
         next Support.failure(found, :base, :already_eaten) if found.eaten?
+        next Support.failure(found, :base, :product_entry) if found.product?
 
         recipe = Recipe.visible_to(@user).find_by(id: @recipe.id)
         next Support.failure(found, :base, :not_visible) if recipe.nil?

@@ -21,6 +21,13 @@ module MealPlans
       MealPlanEntry.connection.select_value(sql)
     end
 
+    # Serialises adds to one slot (day + meal type), so two quick clicks never get the same position.
+    def lock_slot(user, date, meal_type)
+      key = "meal_plan:#{user.id}:#{date}:#{meal_type}"
+      sql = MealPlanEntry.sanitize_sql([ "SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", key ])
+      MealPlanEntry.connection.select_value(sql)
+    end
+
     def valid_target?(target)
       (target.is_a?(Integer) || target.is_a?(Float) || target.is_a?(BigDecimal)) && target.finite? && target >= 1 && target <= 100_000
     end

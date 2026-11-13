@@ -37,7 +37,7 @@
                   <span class="flex size-5 shrink-0 items-center justify-center rounded-md border border-line text-on-accent group-has-[:checked]/tile:border-accent group-has-[:checked]/tile:bg-accent" aria-hidden="true">
                     <svg class="hidden size-3.5 group-has-[:checked]/tile:block" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>
                   </span>
-                  <span class="truncate text-sm font-medium"><%= entry.recipe.name %></span>
+                  <span class="truncate text-sm font-medium"><%= entry.display_name %></span>
                 </span>
                 <span class="shrink-0 text-sm font-bold text-accent"><%= number_with_precision(item.macros.kcal, precision: 0) %> <span class="text-xs font-medium"><%= t("plan.kcal") %></span></span>
               </label>

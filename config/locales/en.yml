@@ -92,7 +92,16 @@ en:
           attributes:
             planned_on:
               invalid: "is not a valid date"
+            grams:
+              invalid: "must be a number above zero and at most 100000"
+              present: "is only for a product entry"
+            target_kcal:
+              present: "is not used for a product entry"
+            product:
+              required: "must be given"
             base:
+              recipe_or_product: "A plan entry needs exactly one of a recipe or a product"
+              product_entry: "This is a product amount, not a meal"
               not_visible: "This item is not available to you"
               not_found: "This plan entry does not exist"
               already_eaten: "This meal is already marked as eaten"
