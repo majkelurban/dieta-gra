@@ -11,6 +11,7 @@ class User < ApplicationRecord
   has_many :recipes, foreign_key: :author_id, dependent: :destroy, inverse_of: :author
   has_many :product_variants, foreign_key: :owner_user_id, dependent: :destroy, inverse_of: :owner_user
   has_many :products, foreign_key: :owner_user_id, dependent: :destroy, inverse_of: :owner_user
+  has_many :product_piece_suggestions, dependent: :destroy, inverse_of: :user
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :display_name, with: ->(n) { n.strip }
