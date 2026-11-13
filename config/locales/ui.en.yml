@@ -10,7 +10,7 @@ en:
     add: "Add"
     add_named: "Add to: %{meal}"
     replace: "Replace"
-    add_meal: "Meal"
+    add_meal: "Add meal"
     replace_meal: "Replace meal"
     replace_named: "Replace meal: %{meal}"
     prev_day: "Previous day"
