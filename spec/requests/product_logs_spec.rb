@@ -61,30 +61,30 @@ RSpec.describe "Logging products", type: :request do
   describe "saving" do
     def save(**params) = post(product_logs_path, params: { product_id: banana.id, meal_type: "snack" }.merge(params))
 
-    it "logs the chosen portion as eaten and shows it in the plan with a confirmed remove button" do
-      expect { save(grams: "150") }.to change(FoodLogEntry, :count).by(1)
+    it "plans the chosen portion for today (not eaten) and shows it in the plan" do
+      expect { save(grams: "150") }.to change(MealPlanEntry, :count).by(1)
+      expect(FoodLogEntry.count).to eq(0)
       expect(response).to redirect_to(root_path(date: today))
-      entry = FoodLogEntry.last
-      expect(entry).to have_attributes(grams: 150, meal_type: "snack", eaten_on: today)
+      entry = MealPlanEntry.last
+      expect(entry).to have_attributes(grams: 150, meal_type: "snack", planned_on: today, product_id: banana.id)
+      expect(entry.food_log_entry_id).to be_nil
       get root_path
-      card = Nokogiri::HTML(response.body).at_css("li[data-log-entry-id='#{entry.id}']")
-      expect(card.text).to include("Banana", "150 g")
-      expect(card.at_css("form")["data-turbo-confirm"]).to include("Banana")
+      expect(response.body).to include(remove_plan_entry_path(entry))
     end
 
     it "lets a typed amount win over a tile, accepting a comma" do
       save(grams: "100", custom_grams: "37,5")
-      expect(FoodLogEntry.last.grams).to eq(BigDecimal("37.5"))
+      expect(MealPlanEntry.last.grams).to eq(BigDecimal("37.5"))
     end
 
-    it "logs for a past day" do
+    it "plans on a past day too" do
       save(grams: "100", date: (today - 2).iso8601)
-      expect(FoodLogEntry.last.eaten_on).to eq(today - 2)
+      expect(MealPlanEntry.last.planned_on).to eq(today - 2)
     end
 
     it "refuses bad amounts without saving" do
       [ "", "0", "-5", "abc", "1e3x", "NaN", "999999" ].each do |bad|
-        expect { save(grams: bad) }.not_to change(FoodLogEntry, :count)
+        expect { save(grams: bad) }.not_to change(MealPlanEntry, :count)
         expect(response).to have_http_status(:unprocessable_content)
       end
     end
@@ -230,20 +230,20 @@ RSpec.describe "Typed amount in pieces", type: :request do
 
   it "turns typed pieces into grams, accepting halves" do
     save(egg, grams: "100", custom_grams: "2", custom_unit: "pcs")
-    expect(FoodLogEntry.last.grams).to eq(120)
+    expect(MealPlanEntry.last.grams).to eq(120)
     save(egg, grams: "100", custom_grams: "1,5", custom_unit: "pcs")
-    expect(FoodLogEntry.last.grams).to eq(90)
+    expect(MealPlanEntry.last.grams).to eq(90)
   end
 
   it "keeps grams as grams and refuses pieces for a product without a piece weight" do
     save(egg, grams: "100", custom_grams: "2", custom_unit: "g")
-    expect(FoodLogEntry.last.grams).to eq(2)
-    expect { save(rice, grams: "100", custom_grams: "2", custom_unit: "pcs") }.not_to change(FoodLogEntry, :count)
+    expect(MealPlanEntry.last.grams).to eq(2)
+    expect { save(rice, grams: "100", custom_grams: "2", custom_unit: "pcs") }.not_to change(MealPlanEntry, :count)
     expect(response).to have_http_status(:unprocessable_content)
   end
 
   it "refuses absurd piece counts" do
-    expect { save(egg, custom_grams: "5000", custom_unit: "pcs") }.not_to change(FoodLogEntry, :count)
+    expect { save(egg, custom_grams: "5000", custom_unit: "pcs") }.not_to change(MealPlanEntry, :count)
     expect(response).to have_http_status(:unprocessable_content)
   end
 end
@@ -299,13 +299,14 @@ RSpec.describe "Planning products on future days", type: :request do
     expect(response.body).to include(I18n.t("product_logs.submit_plan"))
   end
 
-  it "decides plan or log by the user's local day, not UTC" do
+  it "plans on the user's local today, not UTC" do
     user.update!(time_zone: "Pacific/Auckland")
     travel_to Time.utc(2026, 11, 13, 20, 0) do # already 14 Nov 09:00 in Auckland
       local = user_today(user)
       expect(local).to eq(Date.new(2026, 11, 14))
       save(date: local.iso8601)
-      expect(FoodLogEntry.count).to eq(1)
+      expect(MealPlanEntry.where(planned_on: local).count).to eq(1)
+      expect(FoodLogEntry.count).to eq(0)
       save(date: (local + 1).iso8601)
       expect(MealPlanEntry.where(planned_on: local + 1).count).to eq(1)
     end
