@@ -38,6 +38,30 @@
     <%= render "plan/macros", macros: shown %>
   </section>
 
+  <% if @variants.to_a.size > 1 %>
+    <%# Same tiles as when adding a meal; the chosen one is the entry's current target. %>
+    <%= form_with url: variant_plan_entry_path(entry), method: :patch, class: "mt-4", data: { turbo: false } do %>
+      <fieldset>
+        <legend class="mb-2 text-sm font-semibold"><%= t("meal.change_variant") %></legend>
+        <div class="space-y-2">
+          <% @variants.each_with_index do |variant, i| %>
+            <label class="group/tile card relative flex min-h-14 cursor-pointer items-center justify-between gap-3 !px-3 !py-2.5 transition has-[:checked]:border-accent has-[:checked]:bg-accent/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
+              <%= radio_button_tag :target_kcal, variant.target_kcal&.to_i.to_s, variant.target_kcal.to_i == entry.target_kcal.to_i && variant.target_kcal.nil? == entry.target_kcal.nil?, id: "variant-#{i}", class: "sr-only" %>
+              <span class="flex min-w-0 items-center gap-2.5">
+                <span class="flex size-5 shrink-0 items-center justify-center rounded-full border border-line text-on-accent group-has-[:checked]/tile:border-accent group-has-[:checked]/tile:bg-accent" aria-hidden="true">
+                  <svg class="hidden size-3.5 group-has-[:checked]/tile:block" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>
+                </span>
+                <span class="text-sm font-medium"><%= variant.base? ? t("additions.variant_base") : t("additions.variant_percent", percent: "#{variant.percent.positive? ? '+' : ''}#{variant.percent}") %></span>
+              </span>
+              <%= render "plan/macros", macros: variant.totals %>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+      <%= submit_tag t("meal.save_variant"), class: "btn-primary mt-3 w-full" %>
+    <% end %>
+  <% end %>
+
   <section class="card mt-4">
     <h2 class="text-sm font-semibold"><%= t(entry.eaten? ? "meal.ingredients_plan" : "additions.ingredients") %></h2>
     <%= render "meal_additions/lines", lines: d.lines %>

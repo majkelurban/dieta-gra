@@ -67,6 +67,8 @@ pl:
     email: "E-mail"
     password: "Hasło"
   meal:
+    change_variant: "Zmień porcję"
+    save_variant: "Zapisz porcję"
     back: "Wróć do planu"
     remove: "Usuń z planu"
     remove_confirm: "Usunąć ten wpis z planu?"
@@ -160,6 +162,10 @@ pl:
       added: "Dodano do planu: %{count}."
       skipped: "Pominięto dni ze zjedzonym wpisem: %{days}."
     plan:
+      variant_saved: "Zapisano. Posiłek ma teraz %{kcal} kcal."
+      variant_base_saved: "Zapisano: posiłek jak w przepisie."
+      variant_failed: "Nie udało się zmienić porcji."
+      variant_invalid: "Tej opcji kcal nie ma na liście."
       removed: "Usunięto z planu."
       remove_eaten: "Zjedzonego wpisu nie można usunąć."
       remove_failed: "Nie udało się usunąć."

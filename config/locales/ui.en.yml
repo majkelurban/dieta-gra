@@ -67,6 +67,8 @@ en:
     email: "Email"
     password: "Password"
   meal:
+    change_variant: "Change the amount"
+    save_variant: "Save amount"
     back: "Back to the plan"
     remove: "Remove from plan"
     remove_confirm: "Remove this entry from the plan?"
@@ -160,6 +162,10 @@ en:
       added: "Added to the plan: %{count}."
       skipped: "Skipped days with an eaten entry: %{days}."
     plan:
+      variant_saved: "Saved. The meal is now %{kcal} kcal."
+      variant_base_saved: "Saved: the meal is as in the recipe."
+      variant_failed: "Could not change the amount."
+      variant_invalid: "This kcal option is not available."
       removed: "Removed from the plan."
       remove_eaten: "An eaten entry cannot be removed."
       remove_failed: "Could not remove."

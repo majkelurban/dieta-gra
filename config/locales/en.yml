@@ -105,6 +105,8 @@ en:
               not_visible: "This item is not available to you"
               not_found: "This plan entry does not exist"
               already_eaten: "This meal is already marked as eaten"
+              not_a_recipe: "This entry is a product amount, it has no kcal variants"
+              cannot_calculate: "This recipe cannot be calculated"
               no_longer_exists: "This item no longer exists"
               invalid_target: "Target kcal must be a number between 1 and 100000"
               invalid_range: "The start date must not be after the end date, and the range is at most 366 days"
