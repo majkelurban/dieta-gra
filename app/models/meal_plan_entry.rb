@@ -30,7 +30,7 @@ class MealPlanEntry < ApplicationRecord
   def product? = product_id.present?
 
   # Recipe or product name, for labels.
-  def display_name = product? ? product&.name : recipe&.name
+  def display_name = product? ? product.name : recipe.name
 
   private
 

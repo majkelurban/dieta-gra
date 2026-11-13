@@ -30,7 +30,7 @@ module MealPlans
       today = FoodLog::Entries.today_for(@user)
       return Support.failure(entry, :planned_on, :invalid) if date.nil? || !Support.plannable?(date, today)
 
-      grams = parse_grams
+      grams = FoodLog::Entries.parse_grams(@grams)
       return Support.failure(entry, :grams, :invalid) if grams.nil?
 
       product = Product.visible_to(@user).find_by(id: @product.id)
@@ -46,16 +46,6 @@ module MealPlans
       Result.new(entry:, overdue: saved && date >= today ? Overdue.call(user: @user).entries : [], success: saved)
     rescue ActiveRecord::InvalidForeignKey
       Support.failure(entry, :base, :no_longer_exists)
-    end
-
-    private
-
-    def parse_grams
-      return nil unless @grams.is_a?(Integer) || @grams.is_a?(Float) || @grams.is_a?(BigDecimal)
-      return nil unless @grams.finite?
-
-      g = @grams.to_d.round(2)
-      g.positive? && g <= 100_000 ? g : nil
     end
   end
 end

@@ -44,7 +44,8 @@ RSpec.describe "Product entries in the plan" do
       "a product without grams" => [ { product_id: :eggs }, /grams_check/ ],
       "grams on a recipe" => [ { recipe_id: :recipe, grams: 5 }, /grams_check/ ],
       "zero grams" => [ { product_id: :eggs, grams: 0 }, /grams_check/ ],
-      "a target on a product" => [ { product_id: :eggs, grams: 5, target_kcal: 100 }, /product_target_check/ ]
+      "a target on a product" => [ { product_id: :eggs, grams: 5, target_kcal: 100 }, /product_target_check/ ],
+      "grams above the cap" => [ { product_id: :eggs, grams: 100_000.01 }, /grams_check/ ]
     }.each do |label, (attrs, error)|
       it "rejects #{label} in the database" do
         values = attrs.transform_values { |v| v == :recipe ? recipe.id : (v == :eggs ? eggs.id : v) }
@@ -88,6 +89,12 @@ RSpec.describe "Product entries in the plan" do
       expect(add_product(product: create_product(owner: user, name: "Mine"))).to be_success
     end
 
+    it "accepts exactly 100000 g and refuses amounts that round to zero" do
+      expect(add_product(grams: 100_000)).to be_success
+      expect(add_product(grams: 0.004)).not_to be_success
+      expect(add_product(grams: 0.01)).to be_success
+    end
+
     it "refuses bad input without raising" do
       [ nil, 0, -5, Float::INFINITY, Float::NAN, "100", 100_001 ].each { |g| expect(add_product(grams: g)).not_to be_success }
       expect(add_product(user: nil)).not_to be_success
@@ -120,6 +127,15 @@ RSpec.describe "Product entries in the plan" do
       log = r.food_log_entry
       expect(log).to have_attributes(kind: "product", name: "Eggs", grams: 120, kcal: 168, eaten_on: today, meal_type: "breakfast")
       expect(entry.reload.food_log_entry_id).to eq(log.id)
+    end
+
+    it "fails with the reason when the product is no longer visible" do
+      entry = add_product(planned_on: today).entry
+      Product.where(id: eggs.id).update_all(owner_user_id: other.id)
+      r = MealPlans::MarkEaten.call(user:, entry: entry.reload)
+      expect(r).not_to be_success
+      expect(r.entry.errors[:base]).to eq([ "This item is not available to you" ])
+      expect(FoodLogEntry.count).to eq(0)
     end
 
     it "refuses a future product like a future meal" do

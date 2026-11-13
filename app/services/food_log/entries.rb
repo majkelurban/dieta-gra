@@ -8,6 +8,16 @@ module FoodLog
       Result.new(entry:, success: false)
     end
 
+    # A grams amount as BigDecimal (2 places) when it is an Integer, Float or BigDecimal in
+    # (0, 100000]; nil otherwise. Shared by LogProduct and MealPlans::AddProductEntry.
+    def parse_grams(value)
+      return nil unless value.is_a?(Integer) || value.is_a?(Float) || value.is_a?(BigDecimal)
+      return nil unless value.finite?
+
+      g = value.to_d.round(2)
+      g.positive? && g <= 100_000 ? g : nil
+    end
+
     def today_for(user) = Time.use_zone(user.time_zone) { Time.zone.today }
 
     # A Date or an ISO 8601 date string; anything else (nil, Time, DateTime, garbage) gives nil.
