@@ -16,7 +16,7 @@ class ProductLogsController < ApplicationController
 
   def create
     load_product(params[:product_id])
-    grams = parse_grams(params[:custom_grams].presence || params[:grams])
+    grams = chosen_grams
     return render_error(:invalid_grams) if grams.nil?
 
     result = FoodLog::LogProduct.call(user: Current.user, product: @product, grams:, meal_type: @meal_type, eaten_on: @date)
@@ -55,6 +55,17 @@ class ProductLogsController < ApplicationController
 
     @product = Product.visible_to(Current.user).includes(:category, :packages).find(id)
     @options = Products::PortionOptions.call(product: @product)
+  end
+
+  # The typed amount (in grams, or in pieces for a product counted in pieces) wins over a tile.
+  def chosen_grams
+    return parse_grams(params[:grams]) if params[:custom_grams].blank?
+    return parse_grams(params[:custom_grams]) unless params[:custom_unit].to_s == "pcs"
+    return unless @product.counted_in_pieces && @product.grams_per_piece
+
+    pieces = parse_grams(params[:custom_grams])
+    grams = pieces && (pieces * @product.grams_per_piece).round(2)
+    grams if grams&.positive? && grams <= 100_000
   end
 
   # Grams as typed (comma or dot); anything that is not a plain positive number is refused.

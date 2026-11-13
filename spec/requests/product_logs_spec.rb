@@ -186,3 +186,39 @@ RSpec.describe "Malformed params", type: :request do
     expect(Nokogiri::HTML(response.body).at_css("input[name=grams][checked]")["value"]).to eq("150.0")
   end
 end
+
+RSpec.describe "Typed amount in pieces", type: :request do
+  let(:user) { create_user }
+  let!(:egg) { create_product(owner: nil, name: "Egg", kcal_100g: 143).tap { _1.update!(counted_in_pieces: true, grams_per_piece: 60) } }
+  let!(:rice) { create_product(owner: nil, name: "Rice") }
+
+  before { sign_in(user) }
+
+  def save(product, **params) = post(product_logs_path, params: { product_id: product.id, meal_type: "snack" }.merge(params))
+
+  it "shows the unit select only for products counted in pieces" do
+    get new_product_log_path(meal_type: "snack", product_id: egg.id)
+    expect(Nokogiri::HTML(response.body).css("select[name=custom_unit] option").map { _1["value"] }).to eq(%w[g pcs])
+    get new_product_log_path(meal_type: "snack", product_id: rice.id)
+    expect(Nokogiri::HTML(response.body).css("select[name=custom_unit]")).to be_empty
+  end
+
+  it "turns typed pieces into grams, accepting halves" do
+    save(egg, grams: "100", custom_grams: "2", custom_unit: "pcs")
+    expect(FoodLogEntry.last.grams).to eq(120)
+    save(egg, grams: "100", custom_grams: "1,5", custom_unit: "pcs")
+    expect(FoodLogEntry.last.grams).to eq(90)
+  end
+
+  it "keeps grams as grams and refuses pieces for a product without a piece weight" do
+    save(egg, grams: "100", custom_grams: "2", custom_unit: "g")
+    expect(FoodLogEntry.last.grams).to eq(2)
+    expect { save(rice, grams: "100", custom_grams: "2", custom_unit: "pcs") }.not_to change(FoodLogEntry, :count)
+    expect(response).to have_http_status(:unprocessable_content)
+  end
+
+  it "refuses absurd piece counts" do
+    expect { save(egg, custom_grams: "5000", custom_unit: "pcs") }.not_to change(FoodLogEntry, :count)
+    expect(response).to have_http_status(:unprocessable_content)
+  end
+end
