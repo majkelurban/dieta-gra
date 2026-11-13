@@ -56,18 +56,17 @@ class ProductLogsController < ApplicationController
     raise ActiveRecord::RecordNotFound unless id.is_a?(String)
 
     @product = Product.visible_to(Current.user).includes(:category, :packages).find(id)
-    @piece_grams = Products::PieceWeight.call(user: Current.user, product: @product)
-    @options = Products::PortionOptions.call(product: @product, piece_grams: @piece_grams)
+    @options = Products::PortionOptions.call(product: @product)
   end
 
   # The typed amount (in grams, or in pieces for a product counted in pieces) wins over a tile.
   def chosen_grams
     return parse_grams(params[:grams]) if params[:custom_grams].blank?
     return parse_grams(params[:custom_grams]) unless params[:custom_unit].to_s == "pcs"
-    return unless @piece_grams
+    return unless @product.counted_in_pieces && @product.grams_per_piece
 
     pieces = parse_grams(params[:custom_grams])
-    grams = pieces && (pieces * @piece_grams).round(2)
+    grams = pieces && (pieces * @product.grams_per_piece).round(2)
     grams if grams&.positive? && grams <= 100_000
   end
 

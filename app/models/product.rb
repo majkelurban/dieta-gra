@@ -7,7 +7,6 @@ class Product < ApplicationRecord
 
   has_many :packages, class_name: "ProductPackage", dependent: :destroy, inverse_of: :product
 
-  has_many :piece_suggestions, class_name: "ProductPieceSuggestion", dependent: :destroy, inverse_of: :product
   has_many :variants, class_name: "ProductVariant", dependent: :destroy, inverse_of: :product
 
   normalizes :name, with: ->(n) { n.squish }

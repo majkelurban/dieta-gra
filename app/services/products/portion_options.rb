@@ -13,10 +13,8 @@ module Products
 
     def self.call(...) = new(...).call
 
-    # piece_grams: the weight of one piece for this user (see Products::PieceWeight); defaults to the product's own.
-    def initialize(product:, piece_grams: nil)
+    def initialize(product:)
       @product = product
-      @piece_grams = piece_grams || (product&.counted_in_pieces ? product.grams_per_piece : nil)
     end
 
     def call
@@ -28,9 +26,9 @@ module Products
     private
 
     def pieces
-      return [] unless @piece_grams
+      return [] unless @product.counted_in_pieces && @product.grams_per_piece
 
-      (1..MAX_PIECES).map { |n| option(:piece, count: n, grams: @piece_grams * n) }
+      (1..MAX_PIECES).map { |n| option(:piece, count: n, grams: @product.grams_per_piece * n) }
     end
 
     def packages

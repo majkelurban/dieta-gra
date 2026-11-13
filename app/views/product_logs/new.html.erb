@@ -42,7 +42,7 @@
       <%= label_tag :custom_grams, t("product_logs.custom"), class: "text-sm font-semibold" %>
       <div class="flex items-center gap-2">
         <%= text_field_tag :custom_grams, params[:custom_grams], inputmode: "decimal", placeholder: "0", autocomplete: "off", class: "field !w-24 text-right" %>
-        <% if @piece_grams %>
+        <% if @product.counted_in_pieces && @product.grams_per_piece %>
           <%= select_tag :custom_unit, options_for_select([ [ t("product_logs.unit_g"), "g" ], [ t("product_logs.unit_pcs"), "pcs" ] ], params[:custom_unit]), "aria-label": t("product_logs.unit"), class: "field !w-auto" %>
         <% else %>
           <span class="text-sm text-muted"><%= t("product_logs.unit_g") %></span>
@@ -50,9 +50,6 @@
       </div>
     </div>
     <p class="mt-1 text-xs text-muted"><%= t("product_logs.custom_hint") %></p>
-    <% unless @piece_grams %>
-      <%= link_to t("product_logs.set_piece_weight"), new_product_piece_weight_path(product_id: @product.id, date: @date.iso8601, meal_type: @meal_type), class: "mt-2 inline-block text-sm text-accent" %>
-    <% end %>
     <%= submit_tag t("product_logs.submit_plan"), class: "btn-primary mt-4 w-full" %>
   <% end %>
 <% else %>

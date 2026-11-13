@@ -94,7 +94,6 @@ pl:
     unit: "Jednostka"
     unit_g: "g"
     unit_pcs: "szt."
-    set_piece_weight: "Nie znasz wagi sztuki? Dopisz"
     custom_hint: "Wpisana ilość zastępuje wybraną opcję."
     submit: "Zapisz jako zjedzone"
     amount_plan: "Ile planujesz zjeść?"
@@ -106,15 +105,6 @@ pl:
     errors:
       invalid_grams: "Podaj ilość w gramach większą od zera."
       log_failed: "Nie udało się zapisać."
-  piece_weights:
-    title: "Waga jednej sztuki"
-    label: "Waga jednej sztuki (g)"
-    hint_global: "U Ciebie działa od razu. Wartości są weryfikowane, zanim trafią do wspólnego katalogu."
-    hint_private: "Twój produkt będzie można liczyć w sztukach."
-    submit: "Zapisz"
-    errors:
-      invalid: "Podaj wagę w gramach większą od zera."
-      failed: "Nie udało się zapisać."
   products:
     title: "Nowy produkt"
     hint: "Produkt będzie widoczny tylko dla Ciebie."

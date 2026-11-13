@@ -94,7 +94,6 @@ en:
     unit: "Unit"
     unit_g: "g"
     unit_pcs: "pcs"
-    set_piece_weight: "Don't know the weight of one piece? Add it"
     custom_hint: "A typed amount wins over the selected tile."
     submit: "Save as eaten"
     amount_plan: "How much do you plan to eat?"
@@ -106,15 +105,6 @@ en:
     errors:
       invalid_grams: "Enter an amount in grams above zero."
       log_failed: "Could not save."
-  piece_weights:
-    title: "Weight of one piece"
-    label: "Weight of one piece (g)"
-    hint_global: "Applies to you right away. Everyone's value is reviewed before it enters the shared catalog."
-    hint_private: "Your product will be counted in pieces."
-    submit: "Save"
-    errors:
-      invalid: "Enter a weight in grams above zero."
-      failed: "Could not save."
   products:
     title: "New product"
     hint: "The product will be visible only to you."
