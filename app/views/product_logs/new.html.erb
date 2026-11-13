@@ -17,7 +17,7 @@
     </section>
 
     <fieldset class="mt-4">
-      <legend class="mb-2 text-sm font-semibold"><%= t("product_logs.amount") %></legend>
+      <legend class="mb-2 text-sm font-semibold"><%= t(@planning ? "product_logs.amount_plan" : "product_logs.amount") %></legend>
       <div class="space-y-2">
         <% @options.each_with_index do |opt, i| %>
           <label class="group/tile card relative flex min-h-14 cursor-pointer items-center justify-between gap-3 !px-3 !py-2.5 transition has-[:checked]:border-accent has-[:checked]:bg-accent/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
@@ -50,7 +50,7 @@
       </div>
     </div>
     <p class="mt-1 text-xs text-muted"><%= t("product_logs.custom_hint") %></p>
-    <%= submit_tag t("product_logs.submit"), class: "btn-primary mt-4 w-full" %>
+    <%= submit_tag t(@planning ? "product_logs.submit_plan" : "product_logs.submit"), class: "btn-primary mt-4 w-full" %>
   <% end %>
 <% else %>
   <%= form_with url: new_product_log_path, method: :get, class: "mt-4", data: { turbo: false } do %>

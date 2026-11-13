@@ -7,9 +7,7 @@ en:
     recipes: "Recipes"
     profile: "Profile"
   plan:
-    add: "Add"
     add_named: "Add to: %{meal}"
-    replace: "Replace"
     add_meal: "Add meal"
     replace_meal: "Replace meal"
     replace_named: "Replace meal: %{meal}"
@@ -98,6 +96,8 @@ en:
     unit_pcs: "pcs"
     custom_hint: "A typed amount wins over the selected tile."
     submit: "Save as eaten"
+    amount_plan: "How much do you plan to eat?"
+    submit_plan: "Add to the plan"
     grams: "%{grams} g"
     remove: "Remove"
     remove_named: "Remove from the log: %{name}"
@@ -150,6 +150,7 @@ en:
   flash:
     product_logs:
       logged: "Saved as eaten: %{name}."
+      planned: "Added to the plan: %{name}."
       removed: "Removed from the log."
       linked: "This entry belongs to the plan. Undo it in the meal view."
       remove_failed: "Could not remove."

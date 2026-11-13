@@ -19,9 +19,10 @@ class ProductLogsController < ApplicationController
     grams = chosen_grams
     return render_error(:invalid_grams) if grams.nil?
 
-    result = FoodLog::LogProduct.call(user: Current.user, product: @product, grams:, meal_type: @meal_type, eaten_on: @date)
+    result = MealPlans::RecordProduct.call(user: Current.user, product: @product, grams:, date: @date, meal_type: @meal_type)
+    notice = t(@planning ? "flash.product_logs.planned" : "flash.product_logs.logged", name: @product.name)
     if result.success?
-      redirect_to root_path(date: @date), notice: t("flash.product_logs.logged", name: @product.name), status: :see_other
+      redirect_to root_path(date: @date), notice:, status: :see_other
     else
       render_error(:log_failed)
     end
@@ -41,12 +42,15 @@ class ProductLogsController < ApplicationController
 
   private
 
-  # Eaten food only: today or earlier. A bad date or meal type is a 404, not a silent fallback.
+  # Today or earlier is logged as eaten, a later day (within the plannable range) goes to the plan.
+  # A bad date or meal type is a 404, not a silent fallback.
   def load_context
     today = FoodLog::Entries.today_for(Current.user)
     @date = params[:date].blank? ? today : FoodLog::Entries.parse_date(params[:date].to_s)
     @meal_type = params[:meal_type].to_s
-    raise ActiveRecord::RecordNotFound if @date.nil? || @date > today || !Recipe::MEAL_TYPES.include?(@meal_type)
+    raise ActiveRecord::RecordNotFound if @date.nil? || !MealPlans::Support.plannable?(@date, today) || !Recipe::MEAL_TYPES.include?(@meal_type)
+
+    @planning = MealPlans::RecordProduct.planning?(user: Current.user, date: @date)
   end
 
   # One lookup, only among visible products; anything but a plain id (array, hash) is a 404.
