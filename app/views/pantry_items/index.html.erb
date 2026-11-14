@@ -25,46 +25,60 @@
   <p class="card mt-4 text-sm text-muted" data-pantry-no-match><%= t("pantry.no_match") %></p>
 <% else %>
   <ul class="mt-3 space-y-2" data-pantry-list>
-    <% @rows.each do |row| %>
-      <% item = row.item %>
-      <% unit = t("pantry.units.#{item.unit}") %>
-      <% qty = number_with_precision(item.quantity, precision: 2, strip_insignificant_zeros: true) %>
-      <% border = { expired: "border-red-300", soon: "border-accent", ok: "border-line", none: "border-line" }.fetch(row.status) %>
-      <li class="card border <%= border %> !p-0" data-pantry-id="<%= item.id %>" data-status="<%= row.status %>">
+    <% @groups.each do |batches| %>
+      <% product = batches.first.item.product %>
+      <% unit = t("pantry.units.#{batches.first.item.unit}") %>
+      <% total = batches.sum { _1.item.quantity } %>
+      <% worst = (%i[expired soon] & batches.map(&:status)).first %>
+      <% border = { expired: "border-red-300", soon: "border-accent" }.fetch(worst, "border-line") %>
+      <% first_dated = batches.map { _1.item.expires_on }.compact.min %>
+      <li class="card border <%= border %> !p-0" data-pantry-product="<%= product.id %>" data-status="<%= worst || :ok %>">
         <details class="group">
           <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2">
             <span class="min-w-0">
-              <span class="block truncate font-medium"><%= item.product.name %></span>
-              <% if item.expires_on && row.status != :ok %>
-                <span class="block text-xs <%= row.status == :expired ? "text-red-300" : "text-accent" %>"><%= t("pantry.status.#{row.status}") %>: <%= l(item.expires_on, format: :short_date) %></span>
+              <span class="block truncate font-medium"><%= product.name %></span>
+              <% if worst %>
+                <span class="block text-xs <%= worst == :expired ? "text-red-300" : "text-accent" %>"><%= t("pantry.status.#{worst}") %></span>
               <% end %>
             </span>
-            <span class="flex shrink-0 items-center gap-2"><span class="font-semibold"><%= qty %> <%= unit %></span><span aria-hidden="true" class="text-muted transition group-open:rotate-90">›</span></span>
+            <span class="flex shrink-0 items-center gap-2">
+              <% if batches.size > 1 %><span class="text-xs text-muted"><%= t("pantry.batches", count: batches.size) %></span><% end %>
+              <span class="font-semibold"><%= number_with_precision(total, precision: 2, strip_insignificant_zeros: true) %> <%= unit %></span>
+              <span aria-hidden="true" class="text-muted transition group-open:rotate-90">›</span>
+            </span>
           </summary>
-          <div class="border-t border-line px-3 pb-3 pt-2">
-            <% if item.expires_on %><p class="text-xs text-muted"><%= t("pantry.status.ok") %>: <%= l(item.expires_on, format: :short_date) %></p><% end %>
-            <div class="mt-2 flex items-center justify-between gap-3">
-              <%= button_to "−", pantry_item_path(item, direction: "down"), method: :patch, class: "btn-ghost w-11", aria: { label: t("pantry.less_named", name: item.product.name) } %>
-              <p class="text-lg font-semibold"><%= qty %> <%= unit %></p>
-              <%= button_to "+", pantry_item_path(item, direction: "up"), method: :patch, class: "btn-ghost w-11", aria: { label: t("pantry.more_named", name: item.product.name) } %>
-            </div>
-            <% if row.reservations.any? %>
-              <div class="mt-3 border-t border-line pt-2" data-reserved>
-                <p class="text-xs uppercase tracking-wide text-muted"><%= t("pantry.reserved") %>: <%= number_with_precision(row.reserved, precision: 2, strip_insignificant_zeros: true) %> <%= unit %></p>
-                <% if row.over_reserved? %><p class="mt-1 text-sm font-semibold text-red-300" data-over-reserved><%= t("pantry.over_reserved", have: qty, unit:) %></p><% end %>
-                <ul class="mt-1 text-sm text-muted">
-                  <% row.reservations.each do |res| %>
-                    <% entry = res.meal_plan_entry %>
-                    <li><%= link_to l(entry.planned_on, format: :short_date), root_path(date: entry.planned_on), class: "underline" %> · <%= entry.display_name %> · <%= number_with_precision(res.quantity, precision: 2, strip_insignificant_zeros: true) %> <%= unit %></li>
-                  <% end %>
-                </ul>
+          <div class="divide-y divide-line border-t border-line px-3 pb-2">
+            <% batches.each do |row| %>
+              <% item = row.item %>
+              <% qty = number_with_precision(item.quantity, precision: 2, strip_insignificant_zeros: true) %>
+              <div class="py-2" data-pantry-id="<%= item.id %>" data-status="<%= row.status %>">
+                <p class="text-xs <%= row.status == :expired ? "text-red-300" : (row.status == :soon ? "text-accent" : "text-muted") %>" data-batch-date>
+                  <%= item.expires_on ? "#{t("pantry.status.#{row.status == :ok ? :ok : row.status}")}: #{l(item.expires_on, format: :short_date)}" : t("pantry.no_date") %>
+                </p>
+                <div class="mt-1 flex items-center justify-between gap-3">
+                  <%= button_to "−", pantry_item_path(item, direction: "down"), method: :patch, class: "btn-ghost w-11", aria: { label: t("pantry.less_named", name: product.name) } %>
+                  <p class="text-lg font-semibold"><%= qty %> <%= unit %></p>
+                  <%= button_to "+", pantry_item_path(item, direction: "up"), method: :patch, class: "btn-ghost w-11", aria: { label: t("pantry.more_named", name: product.name) } %>
+                </div>
+                <% if row.reservations.any? %>
+                  <div class="mt-2" data-reserved>
+                    <p class="text-xs uppercase tracking-wide text-muted"><%= t("pantry.reserved") %>: <%= number_with_precision(row.reserved, precision: 2, strip_insignificant_zeros: true) %> <%= unit %></p>
+                    <% if row.over_reserved? %><p class="mt-1 text-sm font-semibold text-red-300" data-over-reserved><%= t("pantry.over_reserved", have: qty, unit:) %></p><% end %>
+                    <ul class="mt-1 text-sm text-muted">
+                      <% row.reservations.each do |res| %>
+                        <% entry = res.meal_plan_entry %>
+                        <li><%= link_to l(entry.planned_on, format: :short_date), root_path(date: entry.planned_on), class: "underline" %> · <%= entry.display_name %> · <%= number_with_precision(res.quantity, precision: 2, strip_insignificant_zeros: true) %> <%= unit %></li>
+                      <% end %>
+                    </ul>
+                  </div>
+                <% end %>
+                <div class="mt-1 flex justify-end">
+                  <%= button_to t("pantry.remove"), pantry_item_path(item), method: :delete, class: "inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-red-300",
+                                form: { data: { turbo_confirm: t(row.reservations.any? ? "pantry.remove_confirm_reserved" : "pantry.remove_confirm", name: product.name) } },
+                                aria: { label: t("pantry.remove_named", name: product.name) } %>
+                </div>
               </div>
             <% end %>
-            <div class="mt-2 flex justify-end">
-              <%= button_to t("pantry.remove"), pantry_item_path(item), method: :delete, class: "inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-red-300",
-                            form: { data: { turbo_confirm: t(row.reservations.any? ? "pantry.remove_confirm_reserved" : "pantry.remove_confirm", name: item.product.name) } },
-                            aria: { label: t("pantry.remove_named", name: item.product.name) } %>
-            </div>
           </div>
         </details>
       </li>

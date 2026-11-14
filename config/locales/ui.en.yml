@@ -52,6 +52,8 @@ en:
     all_categories: "All"
     no_match: "Nothing matches the filter."
     expires_hint: "Tap the field and pick a date from the calendar. You can leave it empty."
+    batches: "batches: %{count}"
+    no_date: "no date"
     no_open_list: "Make a shopping list first."
     shopped: "Added %{name} to %{list}."
     shop_failed: "Could not add to the list."
