@@ -107,63 +107,55 @@ RSpec.describe "Shopping lists, review fixes", type: :request do
   end
 end
 
-RSpec.describe "Shopping lists, really bought", type: :request do
-  it "saves the amount from the item form and rejects junk" do
-    user = create_user
-    sign_in(user)
-    day = Date.current + 1
-    MealPlans::AddProductEntry.call(user:, product: create_product(owner: user, name: "Cheese"), grams: 60, planned_on: day, meal_type: "lunch")
-    list = Shopping::Generate.call(user:, from: day, to: day).list
-    item = list.items.first
-    item.update!(bought: true)
-    get shopping_list_path(list)
-    expect(response.body).to include(purchased_shopping_list_item_path(list, item))
-    patch purchased_shopping_list_item_path(list, item), params: { bought_quantity: "120" }
-    expect(item.reload.bought_quantity).to eq(120)
-    patch purchased_shopping_list_item_path(list, item), params: { bought_quantity: "abc" }
-    expect(flash[:alert]).to be_present
-    expect(item.reload.bought_quantity).to eq(120)
-  end
-end
+RSpec.describe "Shopping lists, finishing shopping", type: :request do
+  let(:user) { create_user }
+  let(:rice) { create_product(owner: user, name: "Rice") }
+  let(:list) { user.shopping_lists.create!(name: "W", from_date: Date.current, to_date: Date.current) }
+  let(:item) { list.items.create!(name: "Rice", product: rice, quantity: 60, unit: "g", position: 0) }
 
-RSpec.describe "Purchased items are tucked away", type: :request do
-  it "moves ticked items with a saved amount into a collapsed section" do
-    user = create_user
-    sign_in(user)
-    list = user.shopping_lists.create!(name: "W", from_date: Date.current, to_date: Date.current)
-    a = Shopping::AddItem.call(user:, list:, name: "Cheese", quantity: 60).item
-    Shopping::AddItem.call(user:, list:, name: "Bread", quantity: 1)
-    patch shopping_list_item_path(list, a)
+  before { sign_in(user) }
+
+  it "ticking alone never touches the pantry" do
+    patch shopping_list_item_path(list, item)
+    expect(item.reload.bought).to be(true)
+    expect(user.pantry_items.count).to eq(0)
     doc = Nokogiri::HTML(get(shopping_list_path(list)) && response.body)
-    expect(doc.css("[data-purchased]")).to be_empty
-    a.update_columns(bought_quantity: 120)
-    get shopping_list_path(list)
-    doc = Nokogiri::HTML(response.body)
-    expect(doc.css("details[data-purchased] [data-shopping-item]").size).to eq(1)
-    expect(doc.css("[data-shopping-group] [data-shopping-item]").size).to eq(1)
+    expect(doc.css("input[name^=\"items[\"]")).to be_empty
   end
-end
 
-RSpec.describe "Shopping lists, pantry stays in step", type: :request do
-  it "stocks on purchase, adds only the difference, takes back on untick, never duplicates" do
-    user = create_user
-    sign_in(user)
-    rice = create_product(owner: user, name: "Rice")
-    list = user.shopping_lists.create!(name: "W", from_date: Date.current, to_date: Date.current)
-    item = list.items.create!(name: "Rice", product: rice, quantity: 60, unit: "g", position: 0)
+  it "finish adds the entered amounts and dates, and can be repeated to correct without duplicating" do
     patch shopping_list_item_path(list, item)
-    expect(user.pantry_items.sole.quantity).to eq(60)
-    patch purchased_shopping_list_item_path(list, item, bought_quantity: "120")
-    expect(user.pantry_items.sole.quantity).to eq(120)
-    patch purchased_shopping_list_item_path(list, item, bought_quantity: "120", expires_on: (Date.current + 9).iso8601)
-    expect(user.pantry_items.pluck(:quantity, :expires_on)).to eq([ [ 120, Date.current + 9 ] ])
-    patch purchased_shopping_list_item_path(list, item, bought_quantity: "120", expires_on: (Date.current + 9).iso8601)
-    expect(user.pantry_items.sole.quantity).to eq(120)
+    get finish_shopping_list_path(list)
+    expect(response.body).to include("items[#{item.id}][quantity]")
+    post complete_shopping_list_path(list), params: { items: { item.id => { quantity: "400", expires_on: "" } } }
+    expect(user.pantry_items.pluck(:quantity, :expires_on)).to eq([ [ 400, nil ] ])
+    post complete_shopping_list_path(list), params: { items: { item.id => { quantity: "400", expires_on: "" } } }
+    expect(user.pantry_items.sole.quantity).to eq(400)
+    post complete_shopping_list_path(list), params: { items: { item.id => { quantity: "300", expires_on: (Date.current + 9).iso8601 } } }
+    expect(user.pantry_items.pluck(:quantity, :expires_on)).to eq([ [ 300, Date.current + 9 ] ])
     patch shopping_list_item_path(list, item)
+    post complete_shopping_list_path(list)
     expect(user.pantry_items.count).to eq(0)
     expect(list.reload.status).to eq("open")
+  end
+
+  it "blank amount falls back to the planned one, junk is rejected, manual items are skipped" do
+    patch shopping_list_item_path(list, item)
+    post complete_shopping_list_path(list), params: { items: { item.id => { quantity: "abc", expires_on: "" } } }
+    expect(flash[:alert]).to be_present
+    expect(user.pantry_items.count).to eq(0)
+    post complete_shopping_list_path(list), params: { items: { item.id => { quantity: "", expires_on: "" } } }
+    expect(user.pantry_items.sole.quantity).to eq(60)
     manual = Shopping::AddItem.call(user:, list:, name: "Salt").item
     patch shopping_list_item_path(list, manual)
-    expect(user.pantry_items.count).to eq(0)
+    post complete_shopping_list_path(list)
+    expect(user.pantry_items.count).to eq(1)
+  end
+
+  it "does not let one user finish another user's list" do
+    other = create_user(email_address: "b@example.com")
+    foreign = other.shopping_lists.create!(name: "x", from_date: Date.current, to_date: Date.current)
+    post complete_shopping_list_path(foreign)
+    expect(response).to have_http_status(:not_found)
   end
 end
