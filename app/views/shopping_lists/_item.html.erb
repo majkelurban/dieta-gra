@@ -11,11 +11,4 @@
     </span>
     <% if item.quantity %><span class="text-sm"><%= number_with_precision(item.quantity, precision: 2, strip_insignificant_zeros: true) %> <%= t("pantry.units.#{item.unit}") %></span><% end %>
   <% end %>
-  <% if item.bought && list.open? && item.product %>
-    <%= form_with url: purchased_shopping_list_item_path(list, item), method: :patch, class: "mt-1 flex items-center gap-2 px-2" do %>
-      <%= label_tag "bought_quantity_#{item.id}", t("shopping.really_bought", unit: t("pantry.units.#{item.unit}")), class: "text-xs text-muted" %>
-      <%= text_field_tag :bought_quantity, number_with_precision(item.bought_quantity, precision: 2, strip_insignificant_zeros: true), id: "bought_quantity_#{item.id}", inputmode: "decimal", placeholder: number_with_precision(item.quantity, precision: 2, strip_insignificant_zeros: true), class: "w-24" %>
-      <%= submit_tag t("shopping.save"), class: "btn-ghost" %>
-    <% end %>
-  <% end %>
 </li>

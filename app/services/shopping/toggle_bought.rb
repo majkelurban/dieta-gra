@@ -22,8 +22,7 @@ module Shopping
         return AddItem::Result.new(item: nil, error: :not_found) if item.nil?
 
         item.bought = @bought.nil? ? !item.bought : @bought
-        ok = ActiveRecord::Base.transaction { (item.save && SyncPantry.call(user: @user, item:)) || raise(ActiveRecord::Rollback) }
-        ok ? AddItem::Result.new(item:, error: nil) : AddItem::Result.new(item: item.reload, error: :pantry_failed)
+        item.save ? AddItem::Result.new(item:, error: nil) : AddItem::Result.new(item: item.reload, error: :invalid)
       end
     end
   end

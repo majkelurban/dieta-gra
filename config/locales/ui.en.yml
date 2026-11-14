@@ -7,6 +7,13 @@ en:
     recipes: "Recipes"
     profile: "Profile"
   shopping:
+    finish: "Finish shopping"
+    back_to_list: "Back to the list"
+    finish_hint: "Enter what you actually bought and an optional expiry date (can be added later in the pantry). Saving adds to the pantry. You can fix the list and save again."
+    planned: "planned"
+    finish_empty: "Nothing is ticked. Saving will take back what was added from here earlier."
+    finish_save: "Add to pantry"
+    finished: "Pantry updated."
     expires_optional: "Best before (optional)"
     purchased: "Bought (%{count})"
     title: "Shopping list"
@@ -33,6 +40,7 @@ en:
       open: "open"
       done: "done"
     errors:
+      entry_invalid: "Enter an amount above zero (e.g. 250) and a valid date."
       user_required: "Sign in again."
       invalid_range: "Bad date: the end is before the start."
       too_long: "The range can be at most 31 days."

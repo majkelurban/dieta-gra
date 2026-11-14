@@ -7,6 +7,13 @@ pl:
     recipes: "Przepisy"
     profile: "Profil"
   shopping:
+    finish: "Zakończ zakupy"
+    back_to_list: "Wróć do listy"
+    finish_hint: "Wpisz, ile faktycznie kupiłeś, i datę ważności (opcjonalnie, można dodać później w Spiżarni). Zapis dodaje do spiżarni. Listę można potem poprawić i zapisać ponownie."
+    planned: "planowane"
+    finish_empty: "Nic nie jest odhaczone. Zapis zabierze ze spiżarni to, co wcześniej stąd dodano."
+    finish_save: "Dodaj do spiżarni"
+    finished: "Spiżarnia zaktualizowana."
     expires_optional: "Ważne do (opcjonalnie)"
     purchased: "Kupione (%{count})"
     title: "Lista zakupów"
@@ -33,6 +40,7 @@ pl:
       open: "otwarta"
       done: "zamknięta"
     errors:
+      entry_invalid: "Podaj ilość większą od zera (np. 250) i poprawną datę."
       user_required: "Zaloguj się ponownie."
       invalid_range: "Zła data: koniec przed początkiem."
       too_long: "Zakres może mieć najwyżej 31 dni."

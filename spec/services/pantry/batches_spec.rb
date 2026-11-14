@@ -85,7 +85,7 @@ RSpec.describe "Pantry expiry change and purchased date", type: :request do
     expect(b.reload.expires_on).to be_nil
     list = user.shopping_lists.create!(name: "W", from_date: Date.current, to_date: Date.current)
     item = list.items.create!(name: "Rice", product: rice, quantity: 60, unit: "g", bought: true, position: 0)
-    patch purchased_shopping_list_item_path(list, item, bought_quantity: "120", expires_on: (Date.current + 30).iso8601)
+    post complete_shopping_list_path(list), params: { items: { item.id => { quantity: "120", expires_on: (Date.current + 30).iso8601 } } }
     expect(PantryItem.where(product: rice, expires_on: Date.current + 30).sole.quantity).to eq(120)
   end
 end

@@ -37,7 +37,40 @@ class ShoppingListsController < ApplicationController
                 **(result.success? ? { notice: skipped_notice(result) } : { alert: t("shopping.errors.#{result.error}") })
   end
 
+  def finish
+    @list = Current.user.shopping_lists.find(params[:id])
+    @items = @list.items.includes(:product).where(bought: true).where.not(product_id: nil).to_a
+  end
+
+  def complete
+    list = Current.user.shopping_lists.find(params[:id])
+    entries = parse_entries
+    return redirect_to finish_shopping_list_path(list), alert: t("shopping.errors.entry_invalid"), status: :see_other if entries.nil?
+
+    result = Shopping::Finish.call(user: Current.user, list:, entries:)
+    if result.success?
+      redirect_to shopping_list_path(list), notice: t("shopping.finished"), status: :see_other
+    else
+      redirect_to finish_shopping_list_path(list), alert: t("shopping.errors.#{result.error}"), status: :see_other
+    end
+  end
+
   private
+
+  # { item_id => { quantity:, expires_on: } }, or nil when any amount or date is junk.
+  def parse_entries
+    raw = params[:items]
+    return {} unless raw.respond_to?(:to_unsafe_h)
+
+    raw.to_unsafe_h.to_h do |id, f|
+      q = f["quantity"].to_s.strip.tr(",", ".")
+      quantity = q.empty? ? nil : (q.match?(/\A\d{1,6}(\.\d{1,2})?\z/) ? BigDecimal(q) : :bad)
+      date = f["expires_on"].to_s.strip.empty? ? nil : (Date.iso8601(f["expires_on"].to_s) rescue :bad)
+      return nil if quantity == :bad || date == :bad || quantity&.zero?
+
+      [ id.to_s, { quantity:, expires_on: date } ]
+    end
+  end
 
   def skipped_notice(result)
     result.skipped.any? ? t("shopping.skipped", count: result.skipped.size) : t("shopping.ready")
