@@ -47,6 +47,16 @@ pl:
       item_not_found: "Nie ma takiej pozycji."
       item_list_not_found: "Nie ma takiej listy."
   pantry:
+    no_open_list: "Najpierw zrób listę zakupów."
+    shopped: "Dopisano %{name} do listy %{list}."
+    shop_failed: "Nie udało się dopisać do listy."
+    expiring:
+      bar: "%{count} z ważnością w spiżarni"
+      bar_cta: "Zobacz"
+      title: "Kończy się ważność: %{count}"
+      ideas: "Do zużycia w"
+      shop: "Dopisz do zakupów"
+      shop_named: "Dopisz do zakupów: %{name}"
     title: "Spiżarnia"
     back: "Wróć do profilu"
     back_list: "Wróć do spiżarni"

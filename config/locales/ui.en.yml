@@ -47,6 +47,16 @@ en:
       item_not_found: "No such item."
       item_list_not_found: "No such list."
   pantry:
+    no_open_list: "Make a shopping list first."
+    shopped: "Added %{name} to %{list}."
+    shop_failed: "Could not add to the list."
+    expiring:
+      bar: "%{count} expiring in the pantry"
+      bar_cta: "View"
+      title: "Expiring soon: %{count}"
+      ideas: "Use in"
+      shop: "Add to shopping list"
+      shop_named: "Add to shopping list: %{name}"
     title: "Pantry"
     back: "Back to profile"
     back_list: "Back to the pantry"
