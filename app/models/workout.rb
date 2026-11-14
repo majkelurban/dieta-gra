@@ -2,6 +2,7 @@
 class Workout < ApplicationRecord
   belongs_to :user, inverse_of: :workouts
   belongs_to :activity_log, optional: true
+  belongs_to :workout_template, optional: true
   has_many :sets, -> { order(:position, :set_number) }, class_name: "WorkoutSet", dependent: :destroy, inverse_of: :workout
 
   scope :open, -> { where(finished_at: nil) }

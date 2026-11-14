@@ -52,6 +52,7 @@ Rails.application.routes.draw do
     get :catalog, on: :collection
   end
   resources :workouts, only: %i[show create update]
+  resources :workout_templates, only: %i[index create edit update destroy]
   resources :workout_sets, only: %i[create]
   resources :activity_logs, only: %i[create destroy]
   resources :recipes, only: :index

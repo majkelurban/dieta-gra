@@ -1,0 +1,17 @@
+<% content_for :title, t("workouts.templates.title") %>
+<%= link_to t("exercises.back_activity"), exercises_path, class: "text-sm text-muted" %>
+<h1 class="mt-2 text-2xl"><%= t("workouts.templates.title") %></h1>
+<% @templates.each do |tpl| %>
+  <section class="card mt-4" data-template="<%= tpl.name %>">
+    <div class="flex items-baseline justify-between">
+      <h2 class="text-base"><%= tpl.name %></h2>
+      <%= link_to t("workouts.templates.edit"), edit_workout_template_path(tpl), class: "text-sm text-accent underline" %>
+    </div>
+    <p class="text-sm text-muted"><%= tpl.items.map { "#{_1.exercise.display_name} ×#{_1.target_sets}" }.join(", ").presence || t("workouts.templates.empty") %></p>
+    <%= button_to t("workouts.start"), workouts_path(template_id: tpl.id), class: "btn-primary mt-3 w-full" if tpl.items.any? %>
+  </section>
+<% end %>
+<%= form_with url: workout_templates_path, class: "card mt-4 flex gap-2", data: { turbo: false } do %>
+  <%= text_field_tag :name, nil, placeholder: t("workouts.templates.name_ph"), "aria-label": t("workouts.templates.name_ph"), maxlength: 60, class: "field" %>
+  <%= submit_tag t("workouts.templates.create"), class: "btn-primary" %>
+<% end %>
