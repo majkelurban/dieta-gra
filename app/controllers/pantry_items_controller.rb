@@ -32,10 +32,18 @@ class PantryItemsController < ApplicationController
 
   # +/- on the amount: params[:direction] is "up" or "down" (one step; never below zero).
   def update
+    direction = params[:direction].to_s
+    return head :unprocessable_content unless %w[up down].include?(direction)
+
     item = Current.user.pantry_items.find(params[:id])
-    step = item.pieces? ? BigDecimal("1") : STEP
-    quantity = params[:direction].to_s == "up" ? item.quantity + step : [ item.quantity - step, 0 ].max
-    result = Pantry::SetQuantity.call(user: Current.user, item:, **(item.pieces? ? { pieces: quantity } : { grams: quantity }))
+    result = nil
+    # The row is locked while the new amount is worked out, so two quick taps add up instead of overwriting each other.
+    ActiveRecord::Base.transaction do
+      item.lock!
+      step = item.pieces? ? BigDecimal("1") : STEP
+      quantity = direction == "up" ? item.quantity + step : [ item.quantity - step, 0 ].max
+      result = Pantry::SetQuantity.call(user: Current.user, item:, **(item.pieces? ? { pieces: quantity } : { grams: quantity }))
+    end
     redirect_to pantry_items_path, status: :see_other, **(result.success? ? {} : { alert: t("flash.pantry.update_failed") })
   end
 

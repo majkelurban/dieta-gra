@@ -65,3 +65,33 @@ RSpec.describe "Pantry screen", type: :request do
     expect(Nokogiri::HTML(response.body).css("[data-pantry-products] li").size).to eq(1)
   end
 end
+
+RSpec.describe "Pantry screen, details", type: :request do
+  let(:user) { create_user }
+
+  before { sign_in(user) }
+
+  it "refuses a missing or unknown direction and steps pieces by one" do
+    egg = create_product(owner: user, name: "Egg", counted_in_pieces: true, grams_per_piece: 60)
+    item = Pantry::AddItem.call(user:, product: egg, pieces: 3).item
+    patch pantry_item_path(item)
+    expect(response).to have_http_status(:unprocessable_content)
+    patch pantry_item_path(item, direction: "sideways")
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(item.reload.quantity).to eq(3)
+    patch pantry_item_path(item, direction: "up")
+    expect(item.reload.quantity).to eq(4)
+  end
+
+  it "flags a row whose stock fell below what the plan reserves" do
+    rice = create_product(owner: user, name: "Rice", kcal_100g: 100)
+    item = Pantry::AddItem.call(user:, product: rice, grams: 300).item
+    recipe = create_recipe(author: user, name: "Pilaf", meal_type: "lunch").tap { add_ingredient(recipe: _1, product: rice, grams: 250) }
+    create_plan_entry(user:, recipe:, planned_on: Date.current + 1, meal_type: "lunch")
+    Pantry::Allocate.call(user:, from: Date.current + 1, to: Date.current + 1)
+    patch pantry_item_path(item, direction: "down")
+    patch pantry_item_path(item, direction: "down")
+    get pantry_items_path
+    expect(Nokogiri::HTML(response.body).css("[data-over-reserved]")).not_to be_empty
+  end
+end

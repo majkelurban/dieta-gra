@@ -14,6 +14,8 @@ pl:
     empty: "Spiżarnia jest pusta. Dodaj, co masz w domu."
     remove: "Usuń"
     remove_named: "Usuń ze spiżarni: %{name}"
+    remove_confirm_reserved: "Usunąć %{name}? Plan ma na nim rezerwacje, znikną."
+    over_reserved: "Rezerwacje przekraczają stan (masz %{have} %{unit})."
     remove_confirm: "Usunąć %{name} ze spiżarni?"
     less_named: "Mniej: %{name}"
     more_named: "Więcej: %{name}"
@@ -27,7 +29,7 @@ pl:
       piece: "szt."
     status:
       expired: "po terminie"
-      soon: "kończy się"
+      soon: "termin"
       ok: "ważne do"
       none: ""
     errors:

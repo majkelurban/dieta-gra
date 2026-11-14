@@ -11,7 +11,9 @@ module Pantry
   class Overview
     SOON_DAYS = 3
 
-    Row = Data.define(:item, :status, :reserved, :free, :reservations)
+    Row = Data.define(:item, :status, :reserved, :free, :reservations) do
+      def over_reserved? = reserved > item.quantity
+    end
     Result = Data.define(:rows, :error) do
       def success? = error.nil?
     end
@@ -31,7 +33,7 @@ module Pantry
                                      .joins(:meal_plan_entry).merge(MealPlanEntry.uneaten)
                                      .includes(meal_plan_entry: %i[recipe product]).group_by(&:pantry_item_id)
       rows = items.map { build(_1, reservations.fetch(_1.id, []), today) }
-      Result.new(rows: rows.sort_by { |r| [ r.item.expires_on ? 0 : 1, r.item.expires_on || today, r.item.product.name.downcase ] }, error: nil)
+      Result.new(rows: rows.sort_by { |r| [ r.item.expires_on ? 0 : 1, r.item.expires_on || today, r.item.product.name.downcase, r.item.id ] }, error: nil)
     end
 
     private

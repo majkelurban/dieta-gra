@@ -14,6 +14,8 @@ en:
     empty: "The pantry is empty. Add what you have at home."
     remove: "Remove"
     remove_named: "Remove from the pantry: %{name}"
+    remove_confirm_reserved: "Remove %{name}? The plan has reservations on it; they will be dropped."
+    over_reserved: "Reservations exceed the stock (you have %{have} %{unit})."
     remove_confirm: "Remove %{name} from the pantry?"
     less_named: "Less: %{name}"
     more_named: "More: %{name}"
