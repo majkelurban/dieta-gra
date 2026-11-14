@@ -7,5 +7,8 @@ class PlanController < ApplicationController
     @week = FoodLog::WeekSummary.call(user: Current.user, date: @day.date)
     @copy_days = MealPlans::CopyCandidates.call(user: Current.user, date: @day.date).days
     @overdue = MealPlans::Overdue.call(user: Current.user)
+    @expiring = Pantry::Expiring.call(user: Current.user)
+    @expiring_items = @expiring.expired + @expiring.expiring_soon
+    @use_up = Pantry::UseUpIdeas.call(user: Current.user, items: @expiring_items)
   end
 end

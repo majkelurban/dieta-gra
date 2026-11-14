@@ -22,7 +22,9 @@ Rails.application.routes.draw do
     delete :remove, on: :member
   end
   resources :day_copies, only: :create
-  resources :pantry_items, only: %i[index new create update destroy]
+  resources :pantry_items, only: %i[index new create update destroy] do
+    post :shop, on: :member
+  end
   resources :shopping_lists, only: %i[index show create destroy] do
     post :regenerate, on: :member
     post :finish, on: :member
