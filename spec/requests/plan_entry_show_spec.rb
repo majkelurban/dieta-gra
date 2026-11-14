@@ -167,7 +167,7 @@ RSpec.describe "Changing the kcal variant from the meal view", type: :request do
 
   it "goes back to the recipe as stored with a blank target" do
     entry.update!(target_kcal: 300)
-    patch variant_plan_entry_path(entry), params: { target_kcal: "" }
+    patch variant_plan_entry_path(entry), params: { target_kcal: "base" }
     expect(entry.reload.target_kcal).to be_nil
   end
 
@@ -181,6 +181,21 @@ RSpec.describe "Changing the kcal variant from the meal view", type: :request do
     MealPlans::MarkEaten.call(user:, entry:)
     patch variant_plan_entry_path(entry), params: { target_kcal: "300" }
     expect(flash[:alert]).to be_present
+  end
+
+  it "refuses a missing target param instead of resetting to base" do
+    entry.update!(target_kcal: 300)
+    patch variant_plan_entry_path(entry)
+    expect(flash[:alert]).to be_present
+    expect(entry.reload.target_kcal).to eq(300)
+  end
+
+  it "shows no checked tile for a custom target and the form still sends an explicit value" do
+    entry.update!(target_kcal: 333)
+    get plan_entry_path(entry)
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css("input[name=target_kcal][checked]")).to be_empty
+    expect(doc.css("input[name=target_kcal][value=base]")).not_to be_empty
   end
 
   it "404s on somebody else's entry and on array params" do

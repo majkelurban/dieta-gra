@@ -13,9 +13,10 @@ class PlanEntriesController < ApplicationController
   # Picks another ready-made kcal variant of a not yet eaten meal; only the offered targets are accepted.
   def variant
     entry = Current.user.meal_plan_entries.find(params[:id])
+    # "base" is the recipe as stored; a missing or malformed value is refused, never read as "base".
     raw = params[:target_kcal].to_s
-    target = raw.empty? ? nil : BigDecimal(raw, exception: false)
-    return redirect_to plan_entry_path(entry), alert: t("flash.plan.variant_invalid"), status: :see_other if !raw.empty? && target.nil?
+    target = raw == "base" ? nil : BigDecimal(raw, exception: false)
+    return redirect_to plan_entry_path(entry), alert: t("flash.plan.variant_invalid"), status: :see_other if raw.empty? || (raw != "base" && target.nil?)
 
     result = MealPlans::ChangeVariant.call(user: Current.user, entry:, target_kcal: target)
     if result.success?

@@ -34,7 +34,8 @@ module MealPlans
         next Support.failure(found, :base, :not_a_recipe) if found.product?
         next Support.failure(found, :base, :already_eaten) if found.eaten?
 
-        variants = Recipes::KcalVariants.call(recipe: Recipe.includes(ingredients: :product).find(found.recipe_id)).variants
+        recipe = Recipe.includes(ingredients: :product).find_by(id: found.recipe_id)
+        variants = recipe ? Recipes::KcalVariants.call(recipe:).variants : []
         next Support.failure(found, :base, :cannot_calculate) if variants.empty?
 
         variant = variants.find { _1.target_kcal == target } if valid_input?
@@ -42,7 +43,10 @@ module MealPlans
 
         PantryAllocation.where(meal_plan_entry_id: found.id).delete_all
         found.update!(target_kcal: variant.target_kcal)
-        Pantry::Allocate.call(user: @user, from: found.planned_on, to: found.planned_on) if found.planned_on >= FoodLog::Entries.today_for(@user)
+        if found.planned_on >= FoodLog::Entries.today_for(@user)
+          allocated = Pantry::Allocate.call(user: @user, from: found.planned_on, to: found.planned_on)
+          next Support.failure(found, :base, :cannot_calculate) unless allocated.success?
+        end
         Result.new(entry: found, success: true)
       end
     end
