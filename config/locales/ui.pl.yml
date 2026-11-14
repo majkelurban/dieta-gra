@@ -7,7 +7,8 @@ pl:
     recipes: "Przepisy"
     profile: "Profil"
   plan:
-    copy_prev: "Jak wczoraj"
+    copy_prev: "Jak poprzedniego dnia"
+    copy_prev_named: "Kopiuj z poprzedniego dnia: %{meal}"
     week:
       label: "Tydzień"
       day_status: "%{day}: %{status}"

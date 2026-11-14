@@ -9,6 +9,8 @@ class DayCopiesController < ApplicationController
     result = MealPlans::CopyDay.call(user: Current.user, from: to - 1, to:, meal_types: meal.empty? ? nil : [ meal ])
     if result.success? && result.entries.any?
       redirect_to root_path(date: to), notice: t("flash.plan.copied", count: result.entries.size), status: :see_other
+    elsif result.error == :invalid_date
+      redirect_to root_path, alert: t("flash.plan.invalid_date"), status: :see_other
     else
       redirect_to root_path(date: to), alert: t("flash.plan.copy_failed"), status: :see_other
     end
