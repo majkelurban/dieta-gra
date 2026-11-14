@@ -54,6 +54,7 @@ pl:
     expires_hint: "Dotknij pola i wybierz datę z kalendarza. Możesz zostawić puste."
     batches: "partie: %{count}"
     no_date: "bez daty"
+    back_picker: "Wybierz inny produkt"
     no_open_list: "Najpierw zrób listę zakupów."
     shopped: "Dopisano %{name} do listy %{list}."
     shop_failed: "Nie udało się dopisać do listy."

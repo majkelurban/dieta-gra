@@ -117,3 +117,15 @@ RSpec.describe "Pantry filters", type: :request do
     expect(response.body).to include("expires_hint")
   end
 end
+
+RSpec.describe "Pantry add, back link", type: :request do
+  it "goes back to the product picker from the amount step, keeping the search" do
+    user = create_user
+    sign_in(user)
+    milk = create_product(owner: user, name: "Milk")
+    get new_pantry_item_path(product_id: milk.id, q: "mil")
+    expect(Nokogiri::HTML(response.body).at_css("a[data-back-link]")["href"]).to eq(new_pantry_item_path(q: "mil"))
+    get new_pantry_item_path
+    expect(Nokogiri::HTML(response.body).at_css("a[data-back-link]")["href"]).to eq(pantry_items_path)
+  end
+end
