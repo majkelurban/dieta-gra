@@ -35,7 +35,7 @@ module MealPlans
         next Support.failure(found, :base, :already_eaten) if found.eaten?
 
         recipe = Recipe.includes(ingredients: :product).find_by(id: found.recipe_id)
-        variants = recipe ? Recipes::KcalVariants.call(recipe:).variants : []
+        variants = recipe ? Recipes::KcalVariants.call(recipe:, exclude: found.excluded_ingredient_ids).variants : []
         next Support.failure(found, :base, :cannot_calculate) if variants.empty?
 
         variant = variants.find { _1.target_kcal == target } if valid_input?

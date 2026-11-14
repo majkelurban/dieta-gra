@@ -42,6 +42,19 @@ class PlanEntriesController < ApplicationController
     end
   end
 
+  # Leaves an ingredient out of this meal (or puts it back with restore=1). The recipe is untouched.
+  def ingredient
+    entry = Current.user.meal_plan_entries.find(params[:id])
+    result = MealPlans::ExcludeIngredient.call(user: Current.user, entry:, ingredient_id: params[:ingredient_id].to_s,
+                                               restore: params[:restore].to_s == "1")
+    if result.success?
+      redirect_to plan_entry_path(entry), status: :see_other
+    else
+      key = result.entry.errors.of_kind?(:base, :last_ingredient) ? "flash.plan.ingredient_last" : "flash.plan.ingredient_failed"
+      redirect_to plan_entry_path(entry), alert: t(key), status: :see_other
+    end
+  end
+
   def eat
     entry = Current.user.meal_plan_entries.find(params[:id])
     result = MealPlans::MarkEaten.call(user: Current.user, entry:)

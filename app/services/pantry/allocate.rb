@@ -56,7 +56,7 @@ module Pantry
       # Entries are locked after the pantry rows, so marking eaten, replacing or removing a meal
       # cannot slip in between the read and the insert.
       locked_ids = MealPlanEntry.uneaten.where(user_id: @user.id, planned_on: from..to).order(:id).lock.pluck(:id)
-      entries = MealPlanEntry.where(id: locked_ids).ordered.includes(recipe: { ingredients: :product }).to_a
+      entries = MealPlanEntry.where(id: locked_ids).ordered.includes(:exclusions, recipe: { ingredients: :product }).to_a
       PantryAllocation.where(meal_plan_entry_id: entries.map(&:id)).delete_all
 
       held = PantryAllocation.where(pantry_item_id: items.values.map(&:id)).joins(:meal_plan_entry)

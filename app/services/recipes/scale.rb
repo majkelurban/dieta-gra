@@ -14,6 +14,10 @@ module Recipes
   # rounded to 4 places for display only, do not recompute grams from it. Per-line macros are
   # rounded to 1 decimal before summing, so totals can differ by ~0.1 per line from exact values.
   #
+  # `exclude` is a list of ingredient ids that are left out BEFORE anything is computed: the rest is
+  # not rescaled to make up for them (the target is the target of what remains). Leaving out every
+  # ingredient is :no_ingredients.
+  #
   # Fails (`error` symbol) when: the target is not a finite number in 1..100_000
   # (:invalid_target), the recipe has no saved ingredients (:no_ingredients), there is no linear
   # energy to scale (:nothing_to_scale), the fixed part alone reaches the target (:target_too_low)
@@ -33,9 +37,10 @@ module Recipes
 
     MAX_TARGET_KCAL = 100_000
 
-    def initialize(recipe:, target_kcal:)
+    def initialize(recipe:, target_kcal:, exclude: [])
       @recipe = recipe
       @target = target_kcal
+      @exclude = Array(exclude)
     end
 
     def call
@@ -43,6 +48,7 @@ module Recipes
 
       # Uses ingredients (and products) the caller already preloaded, to avoid N+1 on lists.
       ingredients = @recipe.ingredients.loaded? ? @recipe.ingredients.to_a : @recipe.ingredients.includes(:product).to_a
+      ingredients = ingredients.reject { @exclude.include?(_1.id) }
       return failure(:no_ingredients) if ingredients.empty?
 
       return failure(:piece_weight_missing) if ingredients.any? { piece_rounded_without_weight?(_1) }

@@ -59,7 +59,8 @@ module MealPlans
                                  eaten_on: found.planned_on, meal_type: found.meal_type)
       else
         FoodLog::LogRecipe.call(user: @user, recipe: found.recipe, target_kcal: found.target_kcal,
-                                eaten_on: found.planned_on, meal_type: found.meal_type)
+                                eaten_on: found.planned_on, meal_type: found.meal_type,
+                                exclude: found.excluded_ingredient_ids)
       end
     end
   end

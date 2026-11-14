@@ -9,6 +9,7 @@ class MealPlanEntry < ApplicationRecord
   belongs_to :product, optional: true
   belongs_to :food_log_entry, optional: true
   has_many :pantry_allocations, inverse_of: :meal_plan_entry
+  has_many :exclusions, class_name: "MealPlanEntryExclusion", dependent: :destroy, inverse_of: :meal_plan_entry
 
   validates :planned_on, presence: true
   validates :meal_type, inclusion: { in: Recipe::MEAL_TYPES }
@@ -28,6 +29,9 @@ class MealPlanEntry < ApplicationRecord
 
   def eaten? = food_log_entry_id.present?
   def product? = product_id.present?
+
+  # Ids of the recipe ingredients this entry leaves out (empty for a product entry).
+  def excluded_ingredient_ids = exclusions.map(&:recipe_ingredient_id)
 
   # Recipe or product name, for labels.
   def display_name = product? ? product.name : recipe.name

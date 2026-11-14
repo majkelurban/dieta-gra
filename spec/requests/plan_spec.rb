@@ -319,3 +319,44 @@ RSpec.describe "Same as previous day, details", type: :request do
     expect(response).to have_http_status(:found).or have_http_status(:see_other)
   end
 end
+
+RSpec.describe "Leaving an ingredient out", type: :request do
+  let(:user) { create_user }
+  let(:rice) { create_product(owner: user, name: "Rice", kcal_100g: 100) }
+  let(:onion) { create_product(owner: user, name: "Onion", kcal_100g: 40) }
+  let(:recipe) do
+    create_recipe(author: user, name: "Salad", meal_type: "lunch").tap do |r|
+      add_ingredient(recipe: r, product: rice, grams: 200)
+      add_ingredient(recipe: r, product: onion, grams: 50)
+    end
+  end
+  let!(:entry) { create_plan_entry(user:, recipe:, planned_on: Date.current + 1, meal_type: "lunch") }
+
+  before { sign_in(user) }
+
+  it "shows named buttons, removes an ingredient and offers to put it back" do
+    get plan_entry_path(entry)
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css("[data-ingredient-edit] button").size).to eq(2)
+    onion_id = recipe.ingredients.find { _1.product_id == onion.id }.id
+    patch ingredient_plan_entry_path(entry), params: { ingredient_id: onion_id }
+    expect(response).to have_http_status(:see_other)
+    get plan_entry_path(entry)
+    expect(response.body).to include("line-through")
+    patch ingredient_plan_entry_path(entry), params: { ingredient_id: onion_id, restore: "1" }
+    get plan_entry_path(entry)
+    expect(response.body).not_to include("line-through")
+  end
+
+  it "refuses the last ingredient with a message and another user's entry" do
+    ids = recipe.ingredients.map(&:id)
+    patch ingredient_plan_entry_path(entry), params: { ingredient_id: ids.first }
+    patch ingredient_plan_entry_path(entry), params: { ingredient_id: ids.last }
+    expect(flash[:alert]).to eq(I18n.t("flash.plan.ingredient_last"))
+    patch ingredient_plan_entry_path(entry), params: { ingredient_id: [ "x" ] }
+    expect(flash[:alert]).to eq(I18n.t("flash.plan.ingredient_failed"))
+    sign_in(create_user(email_address: "o@example.com"))
+    patch ingredient_plan_entry_path(entry), params: { ingredient_id: ids.first }
+    expect(response).to have_http_status(:not_found)
+  end
+end

@@ -35,12 +35,12 @@ module MealPlans
 
     # [lines, totals] or nil when the recipe cannot be calculated.
     def scaled(recipe)
-      result = Recipes::Scale.call(recipe:, target_kcal: @entry.target_kcal)
+      result = Recipes::Scale.call(recipe:, target_kcal: @entry.target_kcal, exclude: @entry.excluded_ingredient_ids)
       result.success? ? [ result.lines, result.totals ] : nil
     end
 
     def base(recipe)
-      variant = Recipes::KcalVariants.call(recipe:).variants.find(&:base?)
+      variant = Recipes::KcalVariants.call(recipe:, exclude: @entry.excluded_ingredient_ids).variants.find(&:base?)
       variant ? [ variant.lines, variant.totals ] : nil
     end
 

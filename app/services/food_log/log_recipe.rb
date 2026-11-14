@@ -8,17 +8,20 @@ module FoodLog
   # `eaten_on` defaults to today in the user's time zone (Date or ISO 8601 string; no future,
   # any day in the past, never the future). `meal_type` defaults to the recipe's.
   #
+  # `exclude` (ingredient ids) are left out of what is logged (from a plan entry with "no onion").
+  #
   # Returns a FoodLog::Result. Failures: missing user or recipe, invisible or deleted recipe,
   # recipe that cannot be calculated, bad date or target, validation errors.
   class LogRecipe
     def self.call(...) = new(...).call
 
-    def initialize(user:, recipe:, target_kcal: nil, eaten_on: nil, meal_type: nil)
+    def initialize(user:, recipe:, target_kcal: nil, eaten_on: nil, meal_type: nil, exclude: [])
       @user = user
       @recipe = recipe
       @target_kcal = target_kcal
       @eaten_on = eaten_on
       @meal_type = meal_type
+      @exclude = Array(exclude)
     end
 
     def call
@@ -45,7 +48,7 @@ module FoodLog
     private
 
     def stored_snapshot(recipe)
-      ingredients = recipe.ingredients.includes(:product).to_a
+      ingredients = recipe.ingredients.includes(:product).to_a.reject { @exclude.include?(_1.id) }
       return nil if ingredients.empty?
 
       sum = ->(attr) { ingredients.sum { |i| (i.product.public_send(attr) || 0) * i.grams / 100 }.round(1) }
@@ -54,7 +57,7 @@ module FoodLog
     end
 
     def scaled_snapshot(recipe, entry)
-      scaled = Recipes::Scale.call(recipe:, target_kcal: @target_kcal)
+      scaled = Recipes::Scale.call(recipe:, target_kcal: @target_kcal, exclude: @exclude)
       return Entries.failure(entry, :base, :invalid_target) if scaled.error == :invalid_target
       return nil unless scaled.success?
 

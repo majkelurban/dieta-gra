@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_040000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_080000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -98,6 +98,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_040000) do
     t.check_constraint "product_id IS NULL OR target_kcal IS NULL", name: "meal_plan_entries_product_target_check"
     t.check_constraint "source::text = ANY (ARRAY['manual'::character varying, 'creator_plan'::character varying, 'auto'::character varying]::text[])", name: "meal_plan_entries_source_check"
     t.check_constraint "target_kcal IS NULL OR target_kcal > 0::numeric AND target_kcal <= 100000::numeric", name: "meal_plan_entries_target_kcal_check"
+  end
+
+  create_table "meal_plan_entry_exclusions", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "meal_plan_entry_id", null: false
+    t.uuid "recipe_ingredient_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["meal_plan_entry_id", "recipe_ingredient_id"], name: "index_entry_exclusions_on_entry_and_ingredient", unique: true
+    t.index ["recipe_ingredient_id"], name: "index_meal_plan_entry_exclusions_on_recipe_ingredient_id"
   end
 
   create_table "pantry_allocations", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -345,6 +354,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_040000) do
     t.check_constraint "role::text = ANY (ARRAY['user'::character varying, 'creator'::character varying, 'admin'::character varying]::text[])", name: "users_role_check"
   end
 
+  add_foreign_key "meal_plan_entry_exclusions", "meal_plan_entries", on_delete: :cascade
+  add_foreign_key "meal_plan_entry_exclusions", "recipe_ingredients", on_delete: :cascade
   add_foreign_key "recipe_ratings", "recipes", on_delete: :cascade
   add_foreign_key "recipe_ratings", "users", on_delete: :cascade
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
