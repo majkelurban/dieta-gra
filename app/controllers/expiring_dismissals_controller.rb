@@ -4,6 +4,6 @@ class ExpiringDismissalsController < ApplicationController
 
   def create
     cookies[COOKIE] = { value: Date.current.iso8601, expires: Time.current.end_of_day, httponly: true, same_site: :lax }
-    redirect_back_or_to root_path, status: :see_other
+    redirect_back_or_to plan_path, status: :see_other
   end
 end

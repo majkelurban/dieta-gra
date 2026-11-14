@@ -27,18 +27,18 @@ RSpec.describe "Steps", type: :request do
       post steps_path, params: { steps: "1000", date: (Date.current - 2).iso8601 }
       post steps_path, params: { steps: "oops" }
       expect(flash[:alert]).to be_present
-      get root_path
+      get plan_path
       doc = Nokogiri::HTML(response.body)
       expect(doc.at_css("[data-steps-ring]")["data-steps-ring"]).to eq((3500 * 100 / goal).to_s)
       expect(doc.at_css("[data-steps-count]").text).to include("3 500")
-      get root_path(date: (Date.current + 1).iso8601)
+      get plan_path(date: (Date.current + 1).iso8601)
       expect(Nokogiri::HTML(response.body).css("[data-steps]")).to be_empty
     end
 
     it "keeps each user's steps private" do
       other = create_user(email_address: "q@example.com")
       Steps::Record.call(user: other, steps: "77777")
-      get root_path
+      get plan_path
       expect(response.body).not_to include("77 777")
     end
   end

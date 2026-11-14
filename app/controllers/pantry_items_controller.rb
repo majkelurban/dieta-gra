@@ -74,10 +74,10 @@ class PantryItemsController < ApplicationController
     item = Current.user.pantry_items.includes(:product).find(params[:id])
     lists = Current.user.shopping_lists.where(status: "open")
     list = params[:list_id].present? ? lists.find(params[:list_id].to_s) : lists.order(created_at: :desc).first
-    return redirect_back_or_to(root_path, alert: t("pantry.no_open_list"), status: :see_other) if list.nil?
+    return redirect_back_or_to(plan_path, alert: t("pantry.no_open_list"), status: :see_other) if list.nil?
 
     result = Shopping::AddItem.call(user: Current.user, list:, name: item.product.name, unit: item.unit)
-    redirect_back_or_to(root_path, status: :see_other,
+    redirect_back_or_to(plan_path, status: :see_other,
                         **(result.success? ? { notice: t("pantry.shopped", name: item.product.name, list: list.name) } : { alert: t("pantry.shop_failed") }))
   end
 

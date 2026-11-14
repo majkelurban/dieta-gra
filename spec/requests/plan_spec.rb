@@ -10,35 +10,35 @@ RSpec.describe "Plan screen", type: :request do
 
   it "shows the day with its entries and a button to mark them eaten" do
     entry = create_plan_entry(user:, recipe:, target_kcal: 400)
-    get root_path
+    get plan_path
     doc = Nokogiri::HTML(response.body)
     expect(doc.css("[data-entry-id='#{entry.id}']").text).to include("Bowl")
     expect(doc.css("form[action='#{eat_plan_entry_path(entry)}']").size).to eq(1)
   end
 
   it "navigates to another day and offers a way back to today" do
-    get root_path(date: (today - 1).iso8601)
-    expect(response.body).to include(root_path(date: today - 2))
-    back = Nokogiri::HTML(response.body).css("a[href='#{root_path}']").find { _1.text.include?(I18n.t("plan.today")) }
+    get plan_path(date: (today - 1).iso8601)
+    expect(response.body).to include(plan_path(date: today - 2))
+    back = Nokogiri::HTML(response.body).css("a[href='#{plan_path}']").find { _1.text.include?(I18n.t("plan.today")) }
     expect(back.at_css("svg[aria-hidden=true]")).not_to be_nil
   end
 
   it "does not offer eating for a future day" do
     entry = create_plan_entry(user:, recipe:, planned_on: today + 1)
-    get root_path(date: (today + 1).iso8601)
+    get plan_path(date: (today + 1).iso8601)
     expect(Nokogiri::HTML(response.body).css("form[action='#{eat_plan_entry_path(entry)}']")).to be_empty
   end
 
   it "redirects an invalid date to today with a message" do
-    get root_path(date: "garbage")
-    expect(response).to redirect_to(root_path)
+    get plan_path(date: "garbage")
+    expect(response).to redirect_to(plan_path)
     expect(flash[:alert]).to eq(I18n.t("flash.plan.invalid_date"))
   end
 
   it "marks an entry eaten and returns to its day" do
     entry = create_plan_entry(user:, recipe:, target_kcal: 400)
     expect { post eat_plan_entry_path(entry) }.to change(FoodLogEntry, :count).by(1)
-    expect(response).to redirect_to(root_path(date: entry.planned_on))
+    expect(response).to redirect_to(plan_path(date: entry.planned_on))
     expect(entry.reload).to be_eaten
     expect(flash[:notice]).to eq(I18n.t("flash.plan.eaten"))
   end
@@ -73,10 +73,10 @@ RSpec.describe "Plan screen", type: :request do
   it "undoes an eaten entry from the screen" do
     entry = create_plan_entry(user:, recipe:, target_kcal: 400)
     post eat_plan_entry_path(entry)
-    get root_path
+    get plan_path
     expect(Nokogiri::HTML(response.body).css("form[action='#{uneat_plan_entry_path(entry)}']").size).to eq(1)
     expect { post uneat_plan_entry_path(entry) }.to change(FoodLogEntry, :count).by(-1)
-    expect(response).to redirect_to(root_path(date: entry.planned_on))
+    expect(response).to redirect_to(plan_path(date: entry.planned_on))
     expect(flash[:notice]).to eq(I18n.t("flash.plan.uneaten"))
     expect(entry.reload).not_to be_eaten
   end
@@ -89,14 +89,14 @@ RSpec.describe "Plan screen", type: :request do
 
   it "shows kcal and all macros of an entry as separate numbers" do
     create_plan_entry(user:, recipe:, target_kcal: 400)
-    get root_path
+    get plan_path
     row = Nokogiri::HTML(response.body).at_css("[data-entry-id] dl")
     expect(row.css("dd").size).to eq(4)
     expect(row.css("dt").map { _1.text.strip }).to eq([ I18n.t("plan.kcal"), *%w[protein fat carbs].map { I18n.t("plan.#{_1}_short") } ])
   end
 
   it "shows kcal once in the summary (above the bar), not in its macro row" do
-    get root_path
+    get plan_path
     summary = Nokogiri::HTML(response.body).at_css("section[aria-label='#{I18n.t("plan.summary")}']")
     expect(summary.css("dl dd").size).to eq(3)
   end
@@ -104,7 +104,7 @@ RSpec.describe "Plan screen", type: :request do
   it "does not offer eating for an entry that cannot be calculated" do
     empty = create_recipe(author: user, name: "Empty")
     entry = create_plan_entry(user:, recipe: empty)
-    get root_path
+    get plan_path
     doc = Nokogiri::HTML(response.body)
     expect(doc.css("form[action='#{eat_plan_entry_path(entry)}']")).to be_empty
     expect(response.body).to include(I18n.t("plan.cannot_calculate"))
@@ -125,18 +125,18 @@ RSpec.describe "Plan screen", type: :request do
 
   it "rejects dates outside the viewable range and array params" do
     [ "99999-01-01", "1999-12-31", (today + 400).iso8601 ].each do |bad|
-      get root_path(date: bad)
-      expect(response).to redirect_to(root_path)
+      get plan_path(date: bad)
+      expect(response).to redirect_to(plan_path)
     end
-    get root_path, params: { date: [ "x" ] }
-    expect(response).to redirect_to(root_path)
+    get plan_path, params: { date: [ "x" ] }
+    expect(response).to redirect_to(plan_path)
   end
 
   describe "overdue meals" do
     let!(:old) { create_plan_entry(user:, recipe:, planned_on: today - 2, target_kcal: 400) }
 
     it "shows a banner with the overdue entry on any day" do
-      [ root_path, root_path(date: (today + 1).iso8601) ].each do |path|
+      [ plan_path, plan_path(date: (today + 1).iso8601) ].each do |path|
         get path
         doc = Nokogiri::HTML(response.body)
         expect(doc.css("[data-overdue-id='#{old.id}']").size).to eq(1)
@@ -144,7 +144,7 @@ RSpec.describe "Plan screen", type: :request do
     end
 
     it "shows a bar on top that opens the overdue list in a modal" do
-      get root_path
+      get plan_path
       doc = Nokogiri::HTML(response.body)
       expect(doc.at_css("[data-overdue-open]").text).to include(I18n.t("plan.overdue.bar", count: 1))
       dialog = doc.at_css("dialog[aria-labelledby=overdue-title]")
@@ -154,20 +154,20 @@ RSpec.describe "Plan screen", type: :request do
 
     it "shows no banner when nothing is overdue" do
       old.destroy
-      get root_path
+      get plan_path
       expect(response.body).not_to include("data-overdue")
     end
 
     it "eats an overdue entry on its own day and returns to the day being viewed" do
       expect { post eat_plan_entry_path(old, back: today.iso8601) }.to change(FoodLogEntry, :count).by(1)
       expect(FoodLogEntry.last.eaten_on).to eq(today - 2)
-      expect(response).to redirect_to(root_path(date: today))
+      expect(response).to redirect_to(plan_path(date: today))
       expect(old.reload).to be_eaten
     end
 
     it "removes an overdue entry" do
       expect { delete remove_plan_entry_path(old, back: today.iso8601) }.to change(MealPlanEntry, :count).by(-1)
-      expect(response).to redirect_to(root_path(date: today))
+      expect(response).to redirect_to(plan_path(date: today))
       expect(response).to have_http_status(:see_other)
       expect(flash[:notice]).to eq(I18n.t("flash.plan.removed"))
     end
@@ -188,16 +188,16 @@ RSpec.describe "Plan screen", type: :request do
 
     it "ignores a garbage back param" do
       post eat_plan_entry_path(old, back: "nope")
-      expect(response).to redirect_to(root_path(date: old.planned_on))
+      expect(response).to redirect_to(plan_path(date: old.planned_on))
     end
 
     it "hides the banner on past days, where the entries are in the day's own list" do
-      get root_path(date: (today - 2).iso8601)
+      get plan_path(date: (today - 2).iso8601)
       expect(response.body).not_to include("data-overdue")
     end
 
     it "labels the buttons themselves and asks before removing" do
-      get root_path
+      get plan_path
       doc = Nokogiri::HTML(response.body)
       remove = doc.at_css("[data-overdue-id='#{old.id}'] form[action^='#{remove_plan_entry_path(old)}']")
       expect(remove.at_css("button")["aria-label"]).to include("Bowl")
@@ -218,16 +218,16 @@ RSpec.describe "Plan screen", type: :request do
     it "never redirects anywhere but a date on the plan, whatever `back` says" do
       [ "//evil.com", "https://evil.com", "2026-13-45" ].each do |bad|
         post uneat_plan_entry_path(old, back: bad)
-        expect(response).to redirect_to(root_path(date: old.planned_on))
+        expect(response).to redirect_to(plan_path(date: old.planned_on))
       end
       post uneat_plan_entry_path(old, back: [ "x" ])
-      expect(response).to redirect_to(root_path(date: old.planned_on))
+      expect(response).to redirect_to(plan_path(date: old.planned_on))
     end
 
     it "honours `back` when undoing" do
       post eat_plan_entry_path(old)
       post uneat_plan_entry_path(old, back: today.iso8601)
-      expect(response).to redirect_to(root_path(date: today))
+      expect(response).to redirect_to(plan_path(date: today))
     end
 
     it "requires signing in to remove" do
@@ -244,7 +244,7 @@ RSpec.describe "Week bar on the plan", type: :request do
   before { sign_in(user) }
 
   it "shows 7 day links, the viewed day marked as current" do
-    get root_path(date: "2026-11-11")
+    get plan_path(date: "2026-11-11")
     nav = Nokogiri::HTML(response.body).css("[role=group][aria-label=#{I18n.t('plan.week.label')}] a")
     expect(nav.size).to eq(7)
     expect(nav.map { _1["href"] }.first).to include("2026-11-09")
@@ -317,7 +317,7 @@ RSpec.describe "Copy another day", type: :request do
     MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: "2026-11-05", meal_type: "snack")
     MealPlans::AddProductEntry.call(user:, product:, grams: 200, planned_on: "2026-11-10", meal_type: "lunch")
     MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: "2026-10-01", meal_type: "lunch")
-    get root_path(date: "2026-11-13")
+    get plan_path(date: "2026-11-13")
     doc = Nokogiri::HTML(response.body)
     expect(doc.css("[data-copy-open]").size).to eq(1)
     tiles = doc.css("[data-copy-date]")
@@ -329,7 +329,7 @@ RSpec.describe "Copy another day", type: :request do
   end
 
   it "shows the empty note, wraps meals in a collapsible Food section, and refuses a bad source date" do
-    get root_path(date: "2026-11-13")
+    get plan_path(date: "2026-11-13")
     doc = Nokogiri::HTML(response.body)
     expect(doc.css("[data-copy-empty]")).not_to be_empty
     expect(doc.css("details[data-food-section] section").size).to eq(4)
@@ -347,12 +347,12 @@ RSpec.describe "Staying on the same plan URL", type: :request do
   it "redirects back to the exact plan URL it came from (so Turbo can morph), and ignores foreign referers" do
     day = Date.current - 1
     entry = MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: day, meal_type: "snack").entry
-    post eat_plan_entry_path(entry), headers: { "Referer" => "http://www.example.com/" }
-    expect(response).to redirect_to("/")
-    post uneat_plan_entry_path(entry), headers: { "Referer" => "http://www.example.com/?date=#{day.iso8601}" }
-    expect(response).to redirect_to("/?date=#{day.iso8601}")
+    post eat_plan_entry_path(entry), headers: { "Referer" => "http://www.example.com/plan" }
+    expect(response).to redirect_to("/plan")
+    post uneat_plan_entry_path(entry), headers: { "Referer" => "http://www.example.com/plan?date=#{day.iso8601}" }
+    expect(response).to redirect_to("/plan?date=#{day.iso8601}")
     post eat_plan_entry_path(entry), headers: { "Referer" => "http://evil.test/" }
-    expect(response).to redirect_to(root_path(date: day))
+    expect(response).to redirect_to(plan_path(date: day))
   end
 end
 
@@ -361,10 +361,10 @@ RSpec.describe "Expiring bar hiding and food summary", type: :request do
     user = create_user
     sign_in(user)
     Pantry::AddItem.call(user:, product: create_product(owner: user, name: "Milk"), grams: 500, expires_on: Date.current + 1)
-    get root_path
+    get plan_path
     expect(Nokogiri::HTML(response.body).css("[data-expiring-open]")).not_to be_empty
     post expiring_dismissal_path
-    get root_path
+    get plan_path
     expect(Nokogiri::HTML(response.body).css("[data-expiring-open]")).to be_empty
     pantry_link = get(pantry_items_path)
     expect(response.body).to include("Milk")
@@ -377,7 +377,7 @@ RSpec.describe "Expiring bar hiding and food summary", type: :request do
     recipe = create_recipe(author: user, name: "Soup", meal_type: "lunch")
     add_ingredient(recipe:, product: create_product(owner: user, name: "Pea"), grams: 100)
     create_plan_entry(user:, recipe:, planned_on: Date.current, meal_type: "lunch")
-    get root_path
+    get plan_path
     expect(Nokogiri::HTML(response.body).at_css("[data-food-progress]").text).to include("zjedzone 0 z 1")
   end
 end

@@ -1,5 +1,5 @@
 <% content_for :title, t("product_logs.title") %>
-<% back = @product ? new_product_log_path(date: @date.iso8601, meal_type: @meal_type) : root_path(date: @date) %>
+<% back = @product ? new_product_log_path(date: @date.iso8601, meal_type: @meal_type) : plan_path(date: @date) %>
 <a href="<%= back %>" class="text-sm text-muted"><%= @product ? t("additions.back_to_list") : t("additions.back") %></a>
 <h1 class="mt-2 text-2xl"><%= t("product_logs.heading", meal: t("plan.meals.#{@meal_type}")) %></h1>
 <p class="text-sm text-muted"><%= t("date.day_names")[@date.wday] %>, <%= l(@date, format: :short_date) %></p>

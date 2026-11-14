@@ -16,7 +16,7 @@ class FitToGoalsController < ApplicationController
       flash.now[:alert] = error_message(@result)
       render :new, status: :unprocessable_content
     elsif apply
-      redirect_to root_path(date: @date), notice: t("flash.fit.saved", count: @result.rows.size, kcal: @result.day_total.round), status: :see_other
+      redirect_to plan_path(date: @date), notice: t("flash.fit.saved", count: @result.rows.size, kcal: @result.day_total.round), status: :see_other
     else
       render :preview
     end

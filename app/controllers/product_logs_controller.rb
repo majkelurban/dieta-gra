@@ -23,7 +23,7 @@ class ProductLogsController < ApplicationController
     result = MealPlans::RecordProduct.call(user: Current.user, product: @product, grams:, date: @date, meal_type: @meal_type)
     notice = t("flash.product_logs.planned", name: @product.name)
     if result.success?
-      redirect_to root_path(date: @date), notice:, status: :see_other
+      redirect_to plan_path(date: @date), notice:, status: :see_other
     else
       render_error(:log_failed)
     end
@@ -32,7 +32,7 @@ class ProductLogsController < ApplicationController
   def destroy
     entry = Current.user.food_log_entries.find(params[:id])
     result = FoodLog::RemoveEntry.call(user: Current.user, entry:)
-    back = root_path(date: FoodLog::Entries.parse_date(params[:date].to_s) || entry.eaten_on)
+    back = plan_path(date: FoodLog::Entries.parse_date(params[:date].to_s) || entry.eaten_on)
     if result.success?
       redirect_to back, notice: t("flash.product_logs.removed"), status: :see_other
     else

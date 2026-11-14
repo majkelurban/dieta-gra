@@ -35,7 +35,7 @@ class MealAdditionsController < ApplicationController
       @conflicts = result.conflicts
       render :confirm
     elsif result.success?
-      redirect_to root_path(date: @date), notice: added_notice(result), status: :see_other
+      redirect_to plan_path(date: @date), notice: added_notice(result), status: :see_other
     else
       render_error(result.error)
     end

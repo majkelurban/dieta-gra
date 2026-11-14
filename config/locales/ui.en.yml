@@ -2,6 +2,7 @@ en:
   app:
     name: "Dieta Gra"
   nav:
+    today: "Today"
     label: "Main menu"
     plan: "Plan"
     recipes: "Recipes"
@@ -114,6 +115,17 @@ en:
       bad_date: "Bad date."
       nothing_given: "Enter at least one value."
       invalid: "Bad value. Weight 20-400 kg, body fat 2-70%, circumferences 10-300 cm."
+  today:
+    title: "Today"
+    rings: "The day in numbers"
+    kcal: "kcal"
+    protein: "Protein"
+    meals: "Still to eat"
+    meals_progress: "%{done}/%{total} eaten"
+    no_meals: "Nothing planned for today."
+    all_eaten: "All eaten. 🎉"
+    open_plan: "Open the plan"
+    no_weight: "No measurement"
   steps:
     title: "Steps"
     enter: "Step count"
