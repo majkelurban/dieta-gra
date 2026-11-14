@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -41,6 +41,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_210000) do
     t.uuid "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "activity_logs", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.date "performed_on", null: false
+    t.string "sport", null: false
+    t.integer "minutes", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "performed_on"], name: "index_activity_logs_on_user_id_and_performed_on"
+    t.check_constraint "minutes >= 1 AND minutes <= 1440", name: "activity_logs_minutes_check"
   end
 
   create_table "body_measurements", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -511,6 +522,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_210000) do
     t.check_constraint "role::text = ANY (ARRAY['user'::character varying, 'creator'::character varying, 'admin'::character varying]::text[])", name: "users_role_check"
   end
 
+  add_foreign_key "activity_logs", "users", on_delete: :cascade
   add_foreign_key "body_measurements", "users", on_delete: :cascade
   add_foreign_key "exercises", "users", column: "owner_user_id", on_delete: :cascade
   add_foreign_key "meal_plan_entry_exclusions", "meal_plan_entries", on_delete: :cascade

@@ -5,6 +5,8 @@ class ExercisesController < ApplicationController
   def index
     @group = Exercise::MUSCLE_GROUPS.include?(params[:group].to_s) ? params[:group].to_s : nil
     @query = params[:q].to_s.squish.first(100)
+    @today = FoodLog::Entries.today_for(Current.user)
+    @burn = Energy::DailyBurn.call(user: Current.user, date: @today)
     @exercises = Exercises::Search.call(user: Current.user, query: @query, muscle_group: @group)
   end
 

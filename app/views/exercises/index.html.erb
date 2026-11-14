@@ -1,8 +1,42 @@
 <% content_for :title, t("exercises.title") %>
-<header class="flex items-center justify-between gap-2">
-  <h1 class="text-2xl"><%= t("exercises.title") %></h1>
-  <%= link_to t("exercises.add"), new_exercise_path, class: "btn-primary", data: { add_exercise: true } %>
-</header>
+<h1 class="text-2xl"><%= t("nav.activity") %></h1>
+
+<% if @burn.success? && @burn.workouts.any? %>
+  <section class="card mt-4" data-today-activity>
+    <div class="flex items-baseline justify-between">
+      <h2 class="text-base"><%= t("activity.title") %></h2>
+      <span class="text-sm font-semibold text-protein">~<%= @burn.workouts.sum { _1[:kcal] }.round %> kcal</span>
+    </div>
+    <ul class="mt-2 divide-y divide-line">
+      <% @burn.workouts.each do |w| %>
+        <li class="flex items-center justify-between gap-2 py-1.5 text-sm" data-activity-log="<%= w[:sport] %>">
+          <span><%= t("activity.sports.#{w[:sport]}") %> · <%= w[:minutes] %> min · ~<%= w[:kcal].round %> kcal</span>
+          <%= button_to t("activity.remove"), activity_log_path(w[:id]), method: :delete, class: "text-xs text-muted underline" %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<section class="card mt-4" data-add-activity>
+  <h2 class="text-base"><%= t("activity.add_title") %></h2>
+  <%= form_with url: activity_logs_path, class: "mt-2 space-y-2", data: { turbo: false } do %>
+    <%= label_tag :sport, t("activity.sport"), class: "sr-only" %>
+    <%= select_tag :sport, options_for_select(Energy::Sports::MET.keys.map { [ t("activity.sports.#{_1}"), _1 ] }), class: "field" %>
+    <div class="flex flex-wrap gap-2">
+      <% [ 15, 30, 45, 60 ].each do |m| %>
+        <button type="submit" name="quick" value="<%= m %>" class="rounded-full bg-surface-2 px-3 py-1.5 text-sm"><%= m %> min</button>
+      <% end %>
+    </div>
+    <div class="flex gap-2">
+      <%= label_tag :minutes, t("activity.minutes_other"), class: "sr-only" %>
+      <%= text_field_tag :minutes, nil, inputmode: "numeric", placeholder: t("activity.minutes_other"), autocomplete: "off", class: "field" %>
+      <%= submit_tag t("activity.add"), class: "btn-primary" %>
+    </div>
+  <% end %>
+</section>
+
+<h2 class="mt-6 text-lg"><%= t("activity.catalog") %></h2>
 
 <%= form_with url: exercises_path, method: :get, class: "mt-4" do %>
   <%= hidden_field_tag :group, @group if @group %>
@@ -17,18 +51,13 @@
   <% end %>
 </div>
 
-<% if @exercises.empty? %>
-  <p class="card mt-4 text-muted"><%= t("exercises.empty") %></p>
-<% else %>
-  <ul class="mt-4 space-y-2">
-    <% @exercises.each do |e| %>
-      <li class="card flex items-center justify-between gap-3" data-exercise="<%= e.slug || e.id %>">
-        <span>
-          <span class="font-medium"><%= e.display_name %></span>
-          <% unless e.global? %><span class="ml-1 rounded-full bg-surface-2 px-2 py-0.5 text-xs text-muted"><%= t("exercises.own") %></span><% end %>
-          <span class="block text-xs text-muted"><%= t("exercises.groups.#{e.muscle_group}") %> · <%= t("exercises.kinds.#{e.kind}") %><%= " · #{e.equipment}" if e.equipment %></span>
-        </span>
-      </li>
-    <% end %>
-  </ul>
-<% end %>
+<ul class="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">
+  <li><%= link_to t("activity.add_custom"), new_exercise_path, class: "flex min-h-11 items-center px-4 py-2 font-semibold text-accent", data: { add_exercise: true } %></li>
+  <% @exercises.each do |e| %>
+    <li class="flex min-h-11 items-center justify-between gap-3 px-4 py-2" data-exercise="<%= e.slug || e.id %>">
+      <span class="font-medium"><%= e.display_name %><% unless e.global? %> <span class="ml-1 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-normal text-muted"><%= t("exercises.own") %></span><% end %></span>
+      <span class="shrink-0 text-xs text-muted"><%= t("exercises.groups.#{e.muscle_group}") %><%= " · #{e.equipment}" if e.equipment %></span>
+    </li>
+  <% end %>
+  <% if @exercises.empty? %><li class="px-4 py-3 text-muted"><%= t("exercises.empty") %></li><% end %>
+</ul>
