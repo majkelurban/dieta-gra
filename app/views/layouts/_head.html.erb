@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="application-name" content="<%= t("app.name") %>">
 <meta name="mobile-web-app-capable" content="yes">
+<%# A redirect to the page you are on is applied as a morph, scroll position kept (no jump to the top). %>
+<meta name="turbo-refresh-method" content="morph">
+<meta name="turbo-refresh-scroll" content="preserve">
 <%= csrf_meta_tags %>
 <%= csp_meta_tag %>
 
