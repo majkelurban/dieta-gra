@@ -119,9 +119,9 @@
 <% steps = @steps.to_i %>
 <% ring_pct = ->(v, g) { g.to_f.positive? ? [ (v.to_f * 100 / g).round, 100 ].min : 0 } %>
 <section class="card mt-4 flex gap-2" data-rings aria-label="<%= t("today.rings") %>">
-  <%= render "ring", key: "kcal", value: eaten_kcal.to_f, goal: kcal_goal, percent: ring_pct.(eaten_kcal, kcal_goal), label: t("today.kcal"), unit: "" %>
-  <%= render "ring", key: "burned", value: @burn.total.to_f, goal: @burn.goal_total&.round, percent: ring_pct.(@burn.total, @burn.goal_total), label: t("energy.burned"), unit: "", approx: true %>
-  <%= render "ring", key: "steps", value: steps, goal: @steps_goal, percent: ring_pct.(steps, @steps_goal), label: t("steps.title"), unit: "" %>
+  <%= render "ring", key: "kcal", color: "eaten", value: eaten_kcal.to_f, goal: kcal_goal, percent: ring_pct.(eaten_kcal, kcal_goal), label: t("today.kcal"), unit: "" %>
+  <%= render "ring", key: "burned", color: "burned", value: @burn.total.to_f, goal: @burn.goal_total&.round, percent: ring_pct.(@burn.total, @burn.goal_total), label: t("energy.burned"), unit: "", approx: true %>
+  <%= render "ring", key: "steps", color: "steps", value: steps, goal: @steps_goal, percent: ring_pct.(steps, @steps_goal), label: t("steps.title"), unit: "" %>
 </section>
 <% if date <= day.today %>
   <%= form_with url: steps_path, method: :post, class: "mt-2 flex flex-wrap items-center gap-2", data: { steps: true } do %>
@@ -135,15 +135,15 @@
 <section class="card mt-4" data-energy aria-label="<%= t("energy.title") %>">
   <% if @burn.total %>
     <p class="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
-      <span><%= t("energy.eaten") %> <b><%= @burn.eaten.round %></b></span>
-      <span><%= t("energy.burned") %> <b>~<%= @burn.total.round %></b></span>
-      <% if @burn.balance %><span data-energy-balance><%= t("energy.balance") %> <b><%= number_with_delimiter(@burn.balance.round, delimiter: " ").sub("-", "−") %></b></span><% end %>
+      <span><span class="text-eaten">●</span> <%= t("energy.eaten") %> <b class="text-eaten"><%= @burn.eaten.round %></b></span>
+      <span><span class="text-burned">●</span> <%= t("energy.burned") %> <b class="text-burned">~<%= @burn.total.round %></b></span>
+      <% if @burn.balance %><span data-energy-balance class="rounded-full bg-surface-2 px-2 py-0.5"><%= t("energy.balance") %> <b><%= number_with_delimiter(@burn.balance.round, delimiter: " ").sub("-", "−") %></b></span><% end %>
     </p>
     <% parts = [ [ "life", @burn.bmr.to_f ], [ "steps", @burn.steps ] ].select { _2.positive? } %>
     <div class="mt-2 flex h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-      <% parts.each_with_index do |(key, v), i| %><div class="<%= i.zero? ? "bg-accent" : "bg-accent/50" %>" style="width: <%= (v * 100 / @burn.total).round(1) %>%" data-energy-part="<%= key %>"></div><% end %>
+      <% parts.each do |key, v| %><div class="<%= key == "life" ? "bg-burned" : "bg-steps" %>" style="width: <%= (v * 100 / @burn.total).round(1) %>%" data-energy-part="<%= key %>"></div><% end %>
     </div>
-    <p class="mt-1 text-xs text-muted"><%= parts.map { |k, v| "#{t("energy.parts.#{k}")} ~#{v.round}" }.join(" · ") %></p>
+    <p class="mt-1 text-xs text-muted"><% parts.each do |k, v| %><span class="mr-3"><span class="<%= k == "life" ? "text-burned" : "text-steps" %>">■</span> <%= t("energy.parts.#{k}") %> ~<%= v.round %></span><% end %></p>
   <% end %>
   <% if @burn.missing.any? { _1 != :weight } || @burn.missing.include?(:weight) %>
     <p class="mt-1 text-xs text-muted" data-energy-missing><%= t("energy.missing") %> <%= link_to t("energy.fill_profile"), profile_path, class: "underline" %></p>

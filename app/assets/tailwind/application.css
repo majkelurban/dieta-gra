@@ -15,6 +15,12 @@
   --color-on-accent: #1a1500;
   --color-ok: #4ade80;
   --color-danger: #f87171;
+  --color-eaten: #facc15;
+  --color-burned: #fb923c;
+  --color-steps: #2dd4bf;
+  --color-protein: #60a5fa;
+  --color-fat: #f472b6;
+  --color-carbs: #a78bfa;
 }
 
 @layer base {
