@@ -35,7 +35,6 @@ Rails.application.routes.draw do
   end
   resources :shopping_lists, only: %i[index show create destroy] do
     post :regenerate, on: :member
-    post :finish, on: :member
     resources :items, controller: "shopping_list_items", only: %i[create update] do
       patch :purchased, on: :member
     end

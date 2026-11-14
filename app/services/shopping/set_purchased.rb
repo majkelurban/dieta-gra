@@ -22,7 +22,10 @@ module Shopping
 
         item.bought_quantity = @quantity
         item.expires_on = @expires_on
-        item.save ? AddItem::Result.new(item:, error: nil) : AddItem::Result.new(item:, error: :invalid)
+        return AddItem::Result.new(item:, error: :invalid) unless item.valid?
+
+        ok = ActiveRecord::Base.transaction { (item.save && SyncPantry.call(user: @user, item:)) || raise(ActiveRecord::Rollback) }
+        ok ? AddItem::Result.new(item:, error: nil) : AddItem::Result.new(item: item.reload, error: :pantry_failed)
       end
     end
   end
