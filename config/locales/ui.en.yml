@@ -7,6 +7,7 @@ en:
     recipes: "Recipes"
     profile: "Profile"
   plan:
+    copy_prev: "Same as yesterday"
     week:
       label: "Week"
       day_status: "%{day}: %{status}"
@@ -98,6 +99,7 @@ en:
     add_product: "Add product"
     add_product_named: "Add product to: %{meal}"
     search: "Search products"
+    frequent: "Most used"
     recent: "Recently used"
     all: "Products"
     results: "Results"
@@ -180,6 +182,8 @@ en:
       variant_base_saved: "Saved: the meal is as in the recipe."
       variant_failed: "Could not change the amount."
       variant_invalid: "This kcal option is not available."
+      copied: "Copied from the previous day: %{count}."
+      copy_failed: "Nothing to copy."
       rated: "Thanks, saved."
       rate_failed: "Could not save the rating."
       removed: "Removed from the plan."

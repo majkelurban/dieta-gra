@@ -251,3 +251,46 @@ RSpec.describe "Week bar on the plan", type: :request do
     expect(nav.select { _1["aria-current"] == "date" }.size).to eq(1)
   end
 end
+
+RSpec.describe "Same as yesterday", type: :request do
+  let(:user) { create_user }
+  let(:product) { create_product(owner: user) }
+
+  before { sign_in(user) }
+
+  it "offers the button in an empty slot when the previous day has entries there, and copies" do
+    day = Date.new(2026, 11, 12)
+    MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: day, meal_type: "snack")
+    get root_path(date: (day + 1).iso8601)
+    forms = Nokogiri::HTML(response.body).css("form[action*=day_copies]")
+    expect(forms.size).to eq(1)
+    post day_copies_path, params: { date: (day + 1).iso8601, meal_type: "snack" }
+    expect(response).to have_http_status(:see_other)
+    expect(MealPlanEntry.where(user:, planned_on: day + 1).count).to eq(1)
+    get root_path(date: (day + 1).iso8601)
+    expect(Nokogiri::HTML(response.body).css("form[action*=day_copies]")).to be_empty
+  end
+
+  it "refuses a bad date and a bad meal type" do
+    post day_copies_path, params: { date: "nope" }
+    expect(flash[:alert]).to be_present
+    post day_copies_path, params: { date: "2026-11-13", meal_type: "brunch" }
+    expect(flash[:alert]).to be_present
+    post day_copies_path, params: { date: [ "2026-11-13" ] }
+    expect(response).to have_http_status(:see_other)
+  end
+end
+
+RSpec.describe "Most used products", type: :request do
+  let(:user) { create_user }
+
+  it "shows the section only when a product was used twice" do
+    sign_in(user)
+    product = create_product(owner: user, name: "Skyr")
+    get new_product_log_path(date: Date.current.iso8601, meal_type: "snack")
+    expect(Nokogiri::HTML(response.body).css("[data-frequent]")).to be_empty
+    2.times { FoodLog::LogProduct.call(user:, product:, grams: 100, meal_type: "snack") }
+    get new_product_log_path(date: Date.current.iso8601, meal_type: "snack")
+    expect(Nokogiri::HTML(response.body).css("[data-frequent]").text).to include("Skyr")
+  end
+end

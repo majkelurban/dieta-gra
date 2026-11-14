@@ -59,6 +59,13 @@
     <%= search_field_tag :q, @query, placeholder: t("product_logs.search"), "aria-label": t("product_logs.search"), class: "field" %>
   <% end %>
 
+  <% if @frequent.any? %>
+    <h2 class="mt-5 mb-2 text-sm uppercase tracking-wide text-muted"><%= t("product_logs.frequent") %></h2>
+    <ul class="space-y-2" data-frequent>
+      <%= render partial: "product_logs/product", collection: @frequent, as: :product %>
+    </ul>
+  <% end %>
+
   <% if @recent.any? %>
     <h2 class="mt-5 mb-2 text-sm uppercase tracking-wide text-muted"><%= t("product_logs.recent") %></h2>
     <ul class="space-y-2" data-recent>

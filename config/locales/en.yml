@@ -105,6 +105,8 @@ en:
               not_visible: "This item is not available to you"
               not_found: "This plan entry does not exist"
               already_eaten: "This meal is already marked as eaten"
+              same_day: "Pick two different days"
+              copy_failed: "Could not copy the plan"
               invalid_score: "Rating must be -1, 0 or 1"
               conflict: "Could not save, try again"
               note_invalid: "The note must be text"

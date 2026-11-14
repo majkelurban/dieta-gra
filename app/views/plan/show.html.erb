@@ -110,6 +110,9 @@
     <% extras = day.extras.fetch(meal, []) %>
     <% if items.empty? && extras.empty? %>
       <p class="card text-sm text-muted"><%= t("plan.slot_empty") %></p>
+      <% if items.empty? && extras.empty? && @copyable.include?(meal) %>
+        <%= button_to t("plan.copy_prev"), day_copies_path(date: date.iso8601, meal_type: meal), method: :post, class: "btn-ghost mt-2 w-full" %>
+      <% end %>
     <% else %>
       <ul class="space-y-2">
         <% items.each do |item| %>
