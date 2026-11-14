@@ -6,6 +6,34 @@ pl:
     plan: "Plan"
     recipes: "Przepisy"
     profile: "Profil"
+  pantry:
+    title: "Spiżarnia"
+    back: "Wróć do profilu"
+    back_list: "Wróć do spiżarni"
+    add: "Dodaj"
+    empty: "Spiżarnia jest pusta. Dodaj, co masz w domu."
+    remove: "Usuń"
+    remove_named: "Usuń ze spiżarni: %{name}"
+    remove_confirm: "Usunąć %{name} ze spiżarni?"
+    less_named: "Mniej: %{name}"
+    more_named: "Więcej: %{name}"
+    reserved: "Zarezerwowane przez plan"
+    search: "Szukaj produktu"
+    amount: "Ilość (%{unit})"
+    expires_on: "Ważne do (opcjonalnie)"
+    save: "Dodaj do spiżarni"
+    units:
+      g: "g"
+      piece: "szt."
+    status:
+      expired: "po terminie"
+      soon: "kończy się"
+      ok: "ważne do"
+      none: ""
+    errors:
+      invalid_amount: "Podaj ilość większą od zera."
+      invalid_expiry: "Nieprawidłowa data ważności."
+      add_failed: "Nie udało się dodać do spiżarni."
   plan:
     food: "Jedzenie"
     copy_other: "Skopiuj inny dzień"
@@ -179,6 +207,11 @@ pl:
       changed: "Dzień się zmienił od podglądu. Zaznacz posiłki i przelicz jeszcze raz."
       cannot_scale: "Nie da się dopasować do celu: %{name}. Odznacz go albo zmień cel."
   flash:
+    pantry:
+      added: "Dodano do spiżarni: %{name}."
+      removed: "Usunięto ze spiżarni."
+      remove_failed: "Nie udało się usunąć."
+      update_failed: "Nie udało się zmienić ilości."
     product_logs:
       logged: "Zapisano jako zjedzone: %{name}."
       planned: "Dodano do planu: %{name}."

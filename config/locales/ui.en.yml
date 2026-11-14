@@ -6,6 +6,34 @@ en:
     plan: "Plan"
     recipes: "Recipes"
     profile: "Profile"
+  pantry:
+    title: "Pantry"
+    back: "Back to profile"
+    back_list: "Back to the pantry"
+    add: "Add"
+    empty: "The pantry is empty. Add what you have at home."
+    remove: "Remove"
+    remove_named: "Remove from the pantry: %{name}"
+    remove_confirm: "Remove %{name} from the pantry?"
+    less_named: "Less: %{name}"
+    more_named: "More: %{name}"
+    reserved: "Reserved by the plan"
+    search: "Search a product"
+    amount: "Amount (%{unit})"
+    expires_on: "Best before (optional)"
+    save: "Add to the pantry"
+    units:
+      g: "g"
+      piece: "pcs"
+    status:
+      expired: "expired"
+      soon: "expires"
+      ok: "best before"
+      none: ""
+    errors:
+      invalid_amount: "Enter an amount above zero."
+      invalid_expiry: "Invalid date."
+      add_failed: "Could not add to the pantry."
   plan:
     food: "Food"
     copy_other: "Copy another day"
@@ -179,6 +207,11 @@ en:
       changed: "The day changed since the preview. Tick the meals and recalculate."
       cannot_scale: "Cannot fit to the goal: %{name}. Untick it or change the goal."
   flash:
+    pantry:
+      added: "Added to the pantry: %{name}."
+      removed: "Removed from the pantry."
+      remove_failed: "Could not remove it."
+      update_failed: "Could not change the amount."
     product_logs:
       logged: "Saved as eaten: %{name}."
       planned: "Added to the plan: %{name}."
