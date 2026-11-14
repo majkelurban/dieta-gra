@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -522,6 +522,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_220000) do
     t.check_constraint "role::text = ANY (ARRAY['user'::character varying, 'creator'::character varying, 'admin'::character varying]::text[])", name: "users_role_check"
   end
 
+  create_table "workouts", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "activity_log_id"
+    t.date "performed_on", null: false
+    t.datetime "started_at", null: false
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "performed_on"], name: "index_workouts_on_user_id_and_performed_on"
+    t.index ["user_id"], name: "index_workouts_one_open_per_user", unique: true, where: "(finished_at IS NULL)"
+  end
+
+  create_table "workout_sets", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "workout_id", null: false
+    t.uuid "exercise_id", null: false
+    t.integer "position", null: false
+    t.integer "set_number", null: false
+    t.decimal "weight_kg", precision: 6, scale: 2
+    t.integer "reps"
+    t.integer "seconds"
+    t.integer "distance_m"
+    t.boolean "completed", default: false, null: false
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["exercise_id"], name: "index_workout_sets_on_exercise_id"
+    t.index ["workout_id", "position", "set_number"], name: "index_workout_sets_on_workout_id_and_position_and_set_number"
+    t.check_constraint "distance_m IS NULL OR distance_m >= 0 AND distance_m <= 1000000", name: "workout_sets_distance_check"
+    t.check_constraint "reps IS NULL OR reps >= 0 AND reps <= 1000", name: "workout_sets_reps_check"
+    t.check_constraint "seconds IS NULL OR seconds >= 0 AND seconds <= 86400", name: "workout_sets_seconds_check"
+    t.check_constraint "weight_kg IS NULL OR weight_kg >= 0::numeric AND weight_kg <= 1000::numeric", name: "workout_sets_weight_check"
+  end
+
   add_foreign_key "activity_logs", "users", on_delete: :cascade
   add_foreign_key "body_measurements", "users", on_delete: :cascade
   add_foreign_key "exercises", "users", column: "owner_user_id", on_delete: :cascade
@@ -565,4 +598,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_220000) do
   add_foreign_key "supplements", "users", on_delete: :cascade
   add_foreign_key "user_goals", "users", on_delete: :cascade
   add_foreign_key "user_modules", "users", on_delete: :cascade
+  add_foreign_key "workout_sets", "exercises", on_delete: :cascade
+  add_foreign_key "workout_sets", "workouts", on_delete: :cascade
+  add_foreign_key "workouts", "activity_logs", on_delete: :nullify
+  add_foreign_key "workouts", "users", on_delete: :cascade
 end

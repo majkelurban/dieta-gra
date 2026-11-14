@@ -48,7 +48,11 @@ Rails.application.routes.draw do
   resources :product_logs, only: %i[new create destroy]
   resources :products, only: %i[new create]
   resource :fit_to_goal, only: %i[new create]
-  resources :exercises, only: %i[index new create]
+  resources :exercises, only: %i[index new create show]
+  resources :workouts, only: %i[show] do
+    post :finish, on: :member
+  end
+  resources :workout_sets, only: %i[create update destroy]
   resources :activity_logs, only: %i[create destroy]
   resources :recipes, only: :index
   resource :profile, only: :show
