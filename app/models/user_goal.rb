@@ -9,4 +9,5 @@ class UserGoal < ApplicationRecord
   validates :carbs_goal_g, numericality: { only_integer: true, in: 0..2000 }, allow_nil: true
   validates :steps_goal, numericality: { only_integer: true, in: 0..200_000 }
   validates :weight_goal_kg, numericality: { greater_than: 0, less_than: 1000 }, allow_nil: true
+  validates :waist_goal_cm, :belly_goal_cm, numericality: { greater_than_or_equal_to: 10, less_than_or_equal_to: 300 }, allow_nil: true
 end

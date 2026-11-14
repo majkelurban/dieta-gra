@@ -1,0 +1,91 @@
+<% content_for :title, t("measurements.title") %>
+<header class="flex items-center justify-between gap-2">
+  <%= link_to profile_path, class: "btn-ghost w-11", "aria-label": t("measurements.back") do %><span aria-hidden="true">‹</span><% end %>
+  <h1 class="min-w-0 truncate text-xl"><%= t("measurements.title") %></h1>
+  <span class="w-11"></span>
+</header>
+
+<%= form_with url: measurements_path, method: :post, class: "card mt-4", data: { quick_weight: true } do %>
+  <h2 class="font-semibold"><%= t("measurements.quick") %></h2>
+  <div class="mt-2 flex items-center gap-2">
+    <%= label_tag "m_weight_kg", t("measurements.fields.weight_kg"), class: "sr-only" %>
+    <%= text_field_tag "m[weight_kg]", measurement_input(@form_day&.weight_kg), id: "m_weight_kg", inputmode: "decimal", placeholder: measurement_input(@latest&.weight_kg), class: "w-28" %>
+    <span class="text-sm text-muted">kg</span>
+    <%= submit_tag t("measurements.save"), class: "btn-primary ml-auto" %>
+  </div>
+<% end %>
+
+<% if @since_start.any? %>
+  <section class="card mt-3" data-since-start>
+    <h2 class="font-semibold"><%= t("measurements.since_start") %></h2>
+    <ul class="mt-2 space-y-1 text-sm">
+      <% BodyMeasurement::SUMMARY.each do |f| %>
+        <% c = @since_start[f] %>
+        <% next unless c %>
+        <li class="flex justify-between"><span><%= t("measurements.fields.#{f}") %></span><span><%= signed(c[:delta]) %> <%= measurement_unit(f) %> <span class="text-muted">(<%= measurement_value(c[:from], "") %>→<%= measurement_value(c[:to], measurement_unit(f)) %>)</span></span></li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<section class="card mt-3">
+  <div class="flex flex-wrap gap-2">
+    <% MeasurementsController::RANGES.each do |d| %>
+      <%= link_to t("measurements.days", count: d), measurements_path(field: @field, days: d), class: "btn-ghost #{'font-bold' if d == @days}" %>
+    <% end %>
+  </div>
+  <div class="mt-2 flex flex-wrap gap-1 text-xs">
+    <% MeasurementsController::CHART_FIELDS.each do |f| %>
+      <%= link_to t("measurements.fields.#{f}"), measurements_path(field: f, days: @days), class: "rounded-full border border-line px-2 py-1 #{'font-bold' if f == @field}" %>
+    <% end %>
+  </div>
+  <% goal = { weight_kg: @goal&.weight_goal_kg, waist_cm: @goal&.waist_goal_cm, belly_cm: @goal&.belly_goal_cm }[@field] %>
+  <div class="mt-3">
+    <%= measurement_chart(@points, goal:) || tag.p(t("measurements.not_enough"), class: "text-sm text-muted") %>
+  </div>
+  <% if @field == :weight_kg %><p class="mt-1 text-xs text-muted"><%= t("measurements.weight_smoothed") %></p><% end %>
+</section>
+
+<details class="card mt-3 group" data-full-form>
+  <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold"><%= t("measurements.full") %><span aria-hidden="true" class="transition group-open:rotate-90">›</span></summary>
+  <%= form_with url: measurements_path, method: :post, class: "mt-2 space-y-3" do %>
+    <p class="text-xs text-muted"><%= t("measurements.full_hint") %></p>
+    <% (%i[body_fat_pct] + BodyMeasurement::CIRCUMFERENCES).each do |f| %>
+      <div>
+        <%= label_tag "m_#{f}", t("measurements.fields.#{f}"), class: "text-sm" %>
+        <div class="flex items-center gap-2">
+          <%= text_field_tag "m[#{f}]", measurement_input(@form_day&.public_send(f)), id: "m_#{f}", inputmode: "decimal", placeholder: measurement_input(@latest&.public_send(f)), class: "w-28" %>
+          <span class="text-sm text-muted"><%= measurement_unit(f) %></span>
+        </div>
+        <p class="text-xs text-muted"><%= t("measurements.how.#{f}") %></p>
+      </div>
+    <% end %>
+    <%= submit_tag t("measurements.save"), class: "btn-primary w-full" %>
+  <% end %>
+</details>
+
+<details class="card mt-3 group">
+  <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold"><%= t("measurements.goals") %><span aria-hidden="true" class="transition group-open:rotate-90">›</span></summary>
+  <%= form_with url: goals_measurements_path, method: :patch, class: "mt-2 space-y-2" do %>
+    <% { weight_goal_kg: "kg", waist_goal_cm: "cm", belly_goal_cm: "cm" }.each do |f, unit| %>
+      <div class="flex items-center gap-2">
+        <%= label_tag "goal_#{f}", t("measurements.goal_fields.#{f}"), class: "min-w-0 flex-1 text-sm" %>
+        <%= text_field_tag "goal[#{f}]", measurement_input(@goal&.public_send(f)), id: "goal_#{f}", inputmode: "decimal", class: "w-24" %>
+        <span class="text-sm text-muted"><%= unit %></span>
+      </div>
+    <% end %>
+    <%= submit_tag t("measurements.save"), class: "btn-ghost w-full" %>
+  <% end %>
+</details>
+
+<section class="mt-4" data-history>
+  <h2 class="text-xs uppercase tracking-wide text-muted"><%= t("measurements.history") %></h2>
+  <ul class="mt-1 space-y-2">
+    <% @recent.each do |m| %>
+      <li class="card text-sm">
+        <p class="font-medium"><%= l(m.measured_on, format: :long) %></p>
+        <p class="text-muted"><%= BodyMeasurement::FIELDS.filter_map { |f| m[f] && "#{t("measurements.fields.#{f}")} #{measurement_value(m[f], measurement_unit(f))}" }.join(" · ") %></p>
+      </li>
+    <% end %>
+  </ul>
+</section>
