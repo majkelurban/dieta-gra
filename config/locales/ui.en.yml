@@ -56,6 +56,9 @@ en:
   measurements:
     title: "Weight & measurements"
     back: "Back to profile"
+    tip_default: "Tap a field and its measuring line lights up on the silhouette."
+    date: "Date of measurement"
+    copy_right: "Copy to right"
     quick: "Weight today"
     save: "Save"
     saved: "Measurement saved."

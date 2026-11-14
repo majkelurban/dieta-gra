@@ -56,6 +56,9 @@ pl:
   measurements:
     title: "Waga i obwody"
     back: "Wróć do profilu"
+    tip_default: "Dotknij pola, a na sylwetce zaświeci się linia pomiaru."
+    date: "Data pomiaru"
+    copy_right: "Kopiuj w prawo"
     quick: "Waga dziś"
     save: "Zapisz"
     saved: "Zapisano pomiar."
