@@ -22,6 +22,7 @@ Rails.application.routes.draw do
     delete :remove, on: :member
   end
   resources :day_copies, only: :create
+  resource :expiring_dismissal, only: :create
   resources :pantry_items, only: %i[index new create update destroy] do
     post :shop, on: :member
   end

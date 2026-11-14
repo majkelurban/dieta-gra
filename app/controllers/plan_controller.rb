@@ -9,6 +9,7 @@ class PlanController < ApplicationController
     @overdue = MealPlans::Overdue.call(user: Current.user)
     @expiring = Pantry::Expiring.call(user: Current.user)
     @expiring_items = @expiring.expired + @expiring.expiring_soon
+    @expiring_hidden = cookies[ExpiringDismissalsController::COOKIE] == Date.current.iso8601
     @open_lists = Current.user.shopping_lists.where(status: "open").order(created_at: :desc).limit(3).to_a
     if Current.user.module_enabled?(:supplements) && @day.date <= Date.current && @day.date >= Date.current - Supplements::Toggle::WINDOW
       @supplements = Supplements::DayStatus.call(user: Current.user, date: @day.date)

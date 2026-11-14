@@ -355,3 +355,29 @@ RSpec.describe "Staying on the same plan URL", type: :request do
     expect(response).to redirect_to(root_path(date: day))
   end
 end
+
+RSpec.describe "Expiring bar hiding and food summary", type: :request do
+  it "hides the expiring bar for the day and shows eaten counts on the food header" do
+    user = create_user
+    sign_in(user)
+    Pantry::AddItem.call(user:, product: create_product(owner: user, name: "Milk"), grams: 500, expires_on: Date.current + 1)
+    get root_path
+    expect(Nokogiri::HTML(response.body).css("[data-expiring-open]")).not_to be_empty
+    post expiring_dismissal_path
+    get root_path
+    expect(Nokogiri::HTML(response.body).css("[data-expiring-open]")).to be_empty
+    pantry_link = get(pantry_items_path)
+    expect(response.body).to include("Milk")
+    expect(pantry_link).to eq(200)
+  end
+
+  it "shows the eaten summary in the collapsed food header" do
+    user = create_user
+    sign_in(user)
+    recipe = create_recipe(author: user, name: "Soup", meal_type: "lunch")
+    add_ingredient(recipe:, product: create_product(owner: user, name: "Pea"), grams: 100)
+    create_plan_entry(user:, recipe:, planned_on: Date.current, meal_type: "lunch")
+    get root_path
+    expect(Nokogiri::HTML(response.body).at_css("[data-food-progress]").text).to include("zjedzone 0 z 1")
+  end
+end
