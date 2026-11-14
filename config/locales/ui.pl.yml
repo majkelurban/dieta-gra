@@ -13,6 +13,7 @@ pl:
       short_days: ["Nd","Pn","Wt","Śr","Cz","Pt","So"]
       status:
         empty: "brak wpisów"
+        no_goal: "bez celu"
         partial: "poniżej celu"
         on_target: "w celu"
         over: "powyżej celu"

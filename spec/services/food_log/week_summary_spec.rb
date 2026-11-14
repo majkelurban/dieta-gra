@@ -46,7 +46,15 @@ RSpec.describe FoodLog::WeekSummary do
   it "marks days with entries as partial when there is no goal" do
     UserGoal.where(user_id: user.id).delete_all
     eat(monday, 1500)
-    expect(described_class.call(user:, date: monday).days.first.status).to eq(:partial)
+    expect(described_class.call(user:, date: monday).days.first.status).to eq(:no_goal)
+  end
+
+  it "treats 1900 as on target, 1899 as below, and a Sunday belongs to the week before it" do
+    eat(monday, 1899)
+    eat(monday + 1, 1900)
+    r = described_class.call(user:, date: monday + 6)
+    expect(r.week_start).to eq(monday)
+    expect(r.days.first(2).map(&:status)).to eq(%i[partial on_target])
   end
 
   it "refuses no user and bad dates" do

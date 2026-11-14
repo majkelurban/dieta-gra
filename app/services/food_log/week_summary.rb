@@ -4,7 +4,7 @@ module FoodLog
   #
   # Each day has `date`, `kcal`, `protein` and a `status`: :empty (nothing eaten), :partial (below
   # the goal by more than 5%), :on_target (within +-5% of the kcal goal) or :over (above +5%).
-  # Without a kcal goal a day with entries is :partial.
+  # Without a kcal goal a day with entries is :no_goal.
   # `average_kcal` is over days with entries only (nil when there are none), `days_on_target` counts
   # :on_target days. Failures: missing user (:user_required), bad date (:invalid_date).
   class WeekSummary
@@ -46,7 +46,7 @@ module FoodLog
 
     def status(any, kcal, goals)
       return :empty unless any
-      return :partial if goals.nil? || goals.calorie_goal.to_d <= 0
+      return :no_goal if goals.nil? || goals.calorie_goal.to_d <= 0
 
       goal = goals.calorie_goal.to_d
       return :on_target if (kcal - goal).abs <= goal * TOLERANCE

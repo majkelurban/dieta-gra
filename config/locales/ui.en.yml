@@ -13,6 +13,7 @@ en:
       short_days: ["Su","Mo","Tu","We","Th","Fr","Sa"]
       status:
         empty: "nothing eaten"
+        no_goal: "no goal set"
         partial: "below the goal"
         on_target: "on target"
         over: "above the goal"
