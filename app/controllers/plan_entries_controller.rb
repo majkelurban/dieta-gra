@@ -7,7 +7,21 @@ class PlanEntriesController < ApplicationController
     raise ActiveRecord::RecordNotFound if %i[not_found product_entry].include?(@detail.error)
 
     @today = FoodLog::Entries.today_for(Current.user)
+    @rating = entry.recipe && Current.user.recipe_ratings.find_by(recipe_id: entry.recipe_id) if entry.eaten?
     @variants = entry.eaten? ? [] : Recipes::KcalVariants.call(recipe: @detail.recipe).variants if @detail.success?
+  end
+
+  # Rates the recipe of an eaten meal (-1 / 0 / 1); a repeated tap changes the rating.
+  def rate
+    entry = Current.user.meal_plan_entries.find(params[:id])
+    score = /\A-?[01]\z/.match?(params[:score].to_s) ? params[:score].to_s.to_i : nil
+    if entry.recipe.nil? || !entry.eaten? || score.nil?
+      return redirect_to plan_entry_path(entry), alert: t("flash.plan.rate_failed"), status: :see_other
+    end
+
+    result = Recipes::Rate.call(user: Current.user, recipe: entry.recipe, score:)
+    flash_type = result.success? ? { notice: t("flash.plan.rated") } : { alert: t("flash.plan.rate_failed") }
+    redirect_to plan_entry_path(entry), **flash_type, status: :see_other
   end
 
   # Picks another ready-made kcal variant of a not yet eaten meal; only the offered targets are accepted.

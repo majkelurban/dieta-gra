@@ -17,6 +17,7 @@ Rails.application.routes.draw do
     post :eat, on: :member
     post :uneat, on: :member
     patch :variant, on: :member
+    post :rate, on: :member
     delete :remove, on: :member
   end
   resources :meal_additions, only: %i[new create]

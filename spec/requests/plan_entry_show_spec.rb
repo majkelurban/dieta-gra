@@ -206,3 +206,52 @@ RSpec.describe "Changing the kcal variant from the meal view", type: :request do
     expect(entry.reload.target_kcal).to be_nil
   end
 end
+
+RSpec.describe "Rating an eaten meal", type: :request do
+  let(:user) { create_user }
+  let(:product) { create_product(owner: user, kcal_100g: 100) }
+  let(:recipe) { create_recipe(author: user, name: "Bowl", meal_type: "lunch").tap { add_ingredient(recipe: _1, product:, grams: 200) } }
+  let!(:entry) { create_plan_entry(user:, recipe:) }
+
+  before { sign_in(user) }
+
+  it "shows the three buttons only for an eaten meal, the current one pressed" do
+    get plan_entry_path(entry)
+    expect(Nokogiri::HTML(response.body).css("[aria-pressed]")).to be_empty
+    MealPlans::MarkEaten.call(user:, entry:)
+    Recipes::Rate.call(user:, recipe:, score: 1)
+    get plan_entry_path(entry)
+    buttons = Nokogiri::HTML(response.body).css("button[aria-pressed]")
+    expect(buttons.size).to eq(3)
+    expect(buttons.select { _1["aria-pressed"] == "true" }.size).to eq(1)
+  end
+
+  it "saves the rating of an eaten meal and changes it on a second tap" do
+    MealPlans::MarkEaten.call(user:, entry:)
+    post rate_plan_entry_path(entry), params: { score: "1" }
+    expect(response).to have_http_status(:see_other)
+    expect(RecipeRating.find_by(user:, recipe:).score).to eq(1)
+    post rate_plan_entry_path(entry), params: { score: "-1" }
+    expect(RecipeRating.where(user:, recipe:).pluck(:score)).to eq([ -1 ])
+  end
+
+  it "refuses a meal not eaten yet, a bad score and a product entry" do
+    post rate_plan_entry_path(entry), params: { score: "1" }
+    expect(flash[:alert]).to be_present
+    MealPlans::MarkEaten.call(user:, entry:)
+    [ "2", "abc", "", "1\n", [ "1" ] ].each do |bad|
+      post rate_plan_entry_path(entry), params: { score: bad }
+      expect(flash[:alert]).to be_present
+    end
+    expect(RecipeRating.count).to eq(0)
+    p_entry = MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: Date.current, meal_type: "snack").entry
+    post rate_plan_entry_path(p_entry), params: { score: "1" }
+    expect(RecipeRating.count).to eq(0)
+  end
+
+  it "404s on somebody else's entry" do
+    other = create_plan_entry(user: create_user(email_address: "o@example.com"), recipe:)
+    post rate_plan_entry_path(other), params: { score: "1" }
+    expect(response).to have_http_status(:not_found)
+  end
+end
