@@ -262,13 +262,13 @@ RSpec.describe "Same as yesterday", type: :request do
     day = Date.new(2026, 11, 12)
     MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: day, meal_type: "snack")
     get root_path(date: (day + 1).iso8601)
-    forms = Nokogiri::HTML(response.body).css("form[action*=day_copies]")
+    forms = Nokogiri::HTML(response.body).css("form:not([data-copy-day])[action*=day_copies]")
     expect(forms.size).to eq(1)
     post day_copies_path, params: { date: (day + 1).iso8601, meal_type: "snack" }
     expect(response).to have_http_status(:see_other)
     expect(MealPlanEntry.where(user:, planned_on: day + 1).count).to eq(1)
     get root_path(date: (day + 1).iso8601)
-    expect(Nokogiri::HTML(response.body).css("form[action*=day_copies]")).to be_empty
+    expect(Nokogiri::HTML(response.body).css("form:not([data-copy-day])[action*=day_copies]")).to be_empty
   end
 
   it "refuses a bad date and a bad meal type" do
@@ -361,21 +361,24 @@ RSpec.describe "Leaving an ingredient out", type: :request do
   end
 end
 
-RSpec.describe "Copy the whole previous day", type: :request do
+RSpec.describe "Copy any day", type: :request do
   let(:user) { create_user }
   let(:product) { create_product(owner: user) }
 
   before { sign_in(user) }
 
-  it "shows the button only when two or more empty slots can be filled, and copies them all" do
-    day = Date.new(2026, 11, 12)
-    MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: day, meal_type: "snack")
-    get root_path(date: (day + 1).iso8601)
-    expect(Nokogiri::HTML(response.body).css("[data-copy-day]")).to be_empty
-    MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: day, meal_type: "lunch")
-    get root_path(date: (day + 1).iso8601)
-    expect(Nokogiri::HTML(response.body).css("form[action*=day_copies] [data-copy-day], [data-copy-day]")).not_to be_empty
-    post day_copies_path, params: { date: (day + 1).iso8601 }
-    expect(MealPlanEntry.where(user:, planned_on: day + 1).count).to eq(2)
+  it "shows a day picker and copies the picked day, not only the previous one" do
+    src = Date.new(2026, 11, 5)
+    MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: src, meal_type: "snack")
+    MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: src, meal_type: "lunch")
+    get root_path(date: "2026-11-13")
+    expect(Nokogiri::HTML(response.body).css("form[data-copy-day] input[name=from]")).not_to be_empty
+    post day_copies_path, params: { date: "2026-11-13", from: src.iso8601 }
+    expect(MealPlanEntry.where(user:, planned_on: Date.new(2026, 11, 13)).count).to eq(2)
+  end
+
+  it "refuses a bad source date" do
+    post day_copies_path, params: { date: "2026-11-13", from: "nope" }
+    expect(flash[:alert]).to eq(I18n.t("flash.plan.invalid_date"))
   end
 end

@@ -23,9 +23,13 @@
   <%= link_to root_path(date: date + 1), class: "btn-ghost w-11", "aria-label": t("plan.next_day") do %><span aria-hidden="true">›</span><% end %>
 </header>
 
-<% fillable = @copyable.select { day.slots[_1].blank? } %>
-<% if fillable.size > 1 %>
-  <%= button_to t("plan.copy_day"), day_copies_path(date: date.iso8601), method: :post, class: "btn-ghost mt-3 w-full", data: { copy_day: true } %>
+<%= form_with url: day_copies_path, method: :post, class: "card mt-3 flex flex-wrap items-end gap-2", data: { copy_day: true } do |f| %>
+  <%= hidden_field_tag :date, date.iso8601 %>
+  <div class="grow">
+    <%= label_tag :from, t("plan.copy_from"), class: "block text-xs uppercase tracking-wide text-muted" %>
+    <%= date_field_tag :from, (date - 1).iso8601, max: (day.today + 366).iso8601, min: "2000-01-01", required: true, class: "mt-1 w-full" %>
+  </div>
+  <%= f.submit t("plan.copy_day"), class: "btn-ghost" %>
 <% end %>
 
 <% if @week.success? %>

@@ -7,7 +7,8 @@ en:
     recipes: "Recipes"
     profile: "Profile"
   plan:
-    copy_day: "Copy the whole previous day"
+    copy_day: "Copy day"
+    copy_from: "Copy from day"
     copy_prev: "Same as previous day"
     copy_prev_named: "Copy from the previous day: %{meal}"
     week:
@@ -191,7 +192,7 @@ en:
       variant_base_saved: "Saved: the meal is as in the recipe."
       variant_failed: "Could not change the amount."
       variant_invalid: "This kcal option is not available."
-      copied: "Copied from the previous day: %{count}."
+      copied: "Copied from %{date}: %{count}."
       copy_failed: "Nothing to copy."
       ingredient_last: "The last ingredient cannot be removed."
       ingredient_failed: "Could not change the ingredients."
