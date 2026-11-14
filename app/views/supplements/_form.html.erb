@@ -25,5 +25,5 @@
     <%= f.label :reorder_days, t("supplements.reorder_days"), class: "block text-xs uppercase tracking-wide text-muted" %>
     <%= f.number_field :reorder_days, min: 0, max: 365, class: "mt-1 w-full" %>
   </div>
-  <%= f.submit t("pantry.save"), class: "btn-primary w-full" %>
+  <%= f.submit t(supplement.persisted? ? "supplements.save_changes" : "supplements.create"), class: "btn-primary w-full" %>
 <% end %>

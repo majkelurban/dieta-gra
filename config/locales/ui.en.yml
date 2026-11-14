@@ -51,6 +51,8 @@ en:
     add: "Add"
     disclaimer: "A checklist, not medical advice."
     saved: "Saved."
+    save_changes: "Save changes"
+    create: "Add supplement"
     archived: "Supplement hidden."
     toggle_failed: "Could not change the tick."
     restocked: "Stock added: %{name}."

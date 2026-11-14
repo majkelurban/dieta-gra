@@ -97,3 +97,15 @@ RSpec.describe "Supplements screen", type: :request do
     expect(response.body).not_to include("data-supplements-link")
   end
 end
+
+RSpec.describe "Supplement form labels", type: :request do
+  it "says save changes when editing and add supplement when new" do
+    user = create_user
+    sign_in(user)
+    s = Supplements::Save.call(user:, name: "Zinc").supplement
+    get edit_supplement_path(s)
+    expect(response.body).to include("Zapisz zmiany").and(not_include("spiżarni"))
+    get new_supplement_path
+    expect(response.body).to include("Dodaj suplement")
+  end
+end

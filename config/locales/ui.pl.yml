@@ -51,6 +51,8 @@ pl:
     add: "Dodaj"
     disclaimer: "To checklista, nie porada medyczna."
     saved: "Zapisane."
+    save_changes: "Zapisz zmiany"
+    create: "Dodaj suplement"
     archived: "Suplement schowany."
     toggle_failed: "Nie udało się zmienić odhaczenia."
     restocked: "Dodano zapas: %{name}."
