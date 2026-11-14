@@ -7,7 +7,8 @@ pl:
     recipes: "Przepisy"
     profile: "Profil"
   plan:
-    copy_day: "Skopiuj cały poprzedni dzień"
+    copy_day: "Skopiuj dzień"
+    copy_from: "Skopiuj z dnia"
     copy_prev: "Jak poprzedniego dnia"
     copy_prev_named: "Kopiuj z poprzedniego dnia: %{meal}"
     week:
@@ -191,7 +192,7 @@ pl:
       variant_base_saved: "Zapisano: posiłek jak w przepisie."
       variant_failed: "Nie udało się zmienić porcji."
       variant_invalid: "Tej opcji kcal nie ma na liście."
-      copied: "Skopiowano z poprzedniego dnia: %{count}."
+      copied: "Skopiowano z dnia %{date}: %{count}."
       copy_failed: "Nie było czego skopiować."
       ingredient_last: "Nie można usunąć ostatniego składnika."
       ingredient_failed: "Nie udało się zmienić składników."
