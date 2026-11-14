@@ -7,10 +7,13 @@ pl:
     recipes: "Przepisy"
     profile: "Profil"
   plan:
-    copy_day: "Skopiuj dzień"
-    copy_from: "Skopiuj z dnia"
-    copy_prev: "Jak poprzedniego dnia"
-    copy_prev_named: "Kopiuj z poprzedniego dnia: %{meal}"
+    food: "Jedzenie"
+    copy_other: "Skopiuj inny dzień"
+    copy_title: "Skopiuj inny dzień"
+    copy_hint: "Ostatnie 2 tygodnie. Sloty, które już coś mają, zostają bez zmian."
+    copy_none: "Brak zaplanowanych dni z ostatnich 2 tygodni."
+    copy_pick: "Skopiuj ten dzień"
+    copy_pick_named: "Skopiuj dzień %{date}"
     week:
       label: "Tydzień"
       day_status: "%{day}: %{status}"

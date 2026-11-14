@@ -147,7 +147,7 @@ RSpec.describe "Plan screen", type: :request do
       get root_path
       doc = Nokogiri::HTML(response.body)
       expect(doc.at_css("[data-overdue-open]").text).to include(I18n.t("plan.overdue.bar", count: 1))
-      dialog = doc.at_css("dialog[data-modal-target=dialog]")
+      dialog = doc.at_css("dialog[aria-labelledby=overdue-title]")
       expect(dialog.css("[data-overdue-id='#{old.id}']").size).to eq(1)
       expect(dialog.at_css("button[data-action='modal#close']")["aria-label"]).to eq(I18n.t("plan.overdue.close"))
     end
@@ -252,35 +252,6 @@ RSpec.describe "Week bar on the plan", type: :request do
   end
 end
 
-RSpec.describe "Same as yesterday", type: :request do
-  let(:user) { create_user }
-  let(:product) { create_product(owner: user) }
-
-  before { sign_in(user) }
-
-  it "offers the button in an empty slot when the previous day has entries there, and copies" do
-    day = Date.new(2026, 11, 12)
-    MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: day, meal_type: "snack")
-    get root_path(date: (day + 1).iso8601)
-    forms = Nokogiri::HTML(response.body).css("form:not([data-copy-day])[action*=day_copies]")
-    expect(forms.size).to eq(1)
-    post day_copies_path, params: { date: (day + 1).iso8601, meal_type: "snack" }
-    expect(response).to have_http_status(:see_other)
-    expect(MealPlanEntry.where(user:, planned_on: day + 1).count).to eq(1)
-    get root_path(date: (day + 1).iso8601)
-    expect(Nokogiri::HTML(response.body).css("form:not([data-copy-day])[action*=day_copies]")).to be_empty
-  end
-
-  it "refuses a bad date and a bad meal type" do
-    post day_copies_path, params: { date: "nope" }
-    expect(flash[:alert]).to be_present
-    post day_copies_path, params: { date: "2026-11-13", meal_type: "brunch" }
-    expect(flash[:alert]).to be_present
-    post day_copies_path, params: { date: [ "2026-11-13" ] }
-    expect(response).to have_http_status(:see_other)
-  end
-end
-
 RSpec.describe "Most used products", type: :request do
   let(:user) { create_user }
 
@@ -292,31 +263,6 @@ RSpec.describe "Most used products", type: :request do
     2.times { FoodLog::LogProduct.call(user:, product:, grams: 100, meal_type: "snack") }
     get new_product_log_path(date: Date.current.iso8601, meal_type: "snack")
     expect(Nokogiri::HTML(response.body).css("[data-frequent]").text).to include("Skyr")
-  end
-end
-
-RSpec.describe "Same as previous day, details", type: :request do
-  let(:user) { create_user }
-
-  before { sign_in(user) }
-
-  it "names the button per slot and reports a bad date as such" do
-    product = create_product(owner: user)
-    MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: "2026-11-12", meal_type: "snack")
-    get root_path(date: "2026-11-13")
-    label = Nokogiri::HTML(response.body).at_css("form[action*=day_copies] button")["aria-label"]
-    expect(label).to include(I18n.t("plan.meals.snack"))
-    post day_copies_path, params: { date: "1999-01-01" }
-    expect(flash[:alert]).to eq(I18n.t("flash.plan.invalid_date"))
-    post day_copies_path
-    expect(response).to have_http_status(:see_other)
-  end
-
-  it "requires a signed in user" do
-    delete session_path rescue nil
-    reset!
-    post day_copies_path, params: { date: "2026-11-13" }
-    expect(response).to have_http_status(:found).or have_http_status(:see_other)
   end
 end
 
@@ -361,23 +307,32 @@ RSpec.describe "Leaving an ingredient out", type: :request do
   end
 end
 
-RSpec.describe "Copy any day", type: :request do
+RSpec.describe "Copy another day", type: :request do
   let(:user) { create_user }
-  let(:product) { create_product(owner: user) }
+  let(:product) { create_product(owner: user, name: "Skyr", kcal_100g: 60) }
 
   before { sign_in(user) }
 
-  it "shows a day picker and copies the picked day, not only the previous one" do
-    src = Date.new(2026, 11, 5)
-    MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: src, meal_type: "snack")
-    MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: src, meal_type: "lunch")
+  it "lists tiles of the last 2 weeks with meals and macros, newest first, and copies the picked one" do
+    MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: "2026-11-05", meal_type: "snack")
+    MealPlans::AddProductEntry.call(user:, product:, grams: 200, planned_on: "2026-11-10", meal_type: "lunch")
+    MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: "2026-10-01", meal_type: "lunch")
     get root_path(date: "2026-11-13")
-    expect(Nokogiri::HTML(response.body).css("form[data-copy-day] input[name=from]")).not_to be_empty
-    post day_copies_path, params: { date: "2026-11-13", from: src.iso8601 }
-    expect(MealPlanEntry.where(user:, planned_on: Date.new(2026, 11, 13)).count).to eq(2)
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css("[data-copy-open]").size).to eq(1)
+    tiles = doc.css("[data-copy-date]")
+    expect(tiles.map { _1["data-copy-date"] }).to eq(%w[2026-11-10 2026-11-05])
+    expect(tiles.first.text).to include("Skyr")
+    expect(doc.css("form[action*=day_copies]").size).to eq(2)
+    post day_copies_path, params: { date: "2026-11-13", from: "2026-11-10" }
+    expect(MealPlanEntry.where(user:, planned_on: Date.new(2026, 11, 13)).count).to eq(1)
   end
 
-  it "refuses a bad source date" do
+  it "shows the empty note, wraps meals in a collapsible Food section, and refuses a bad source date" do
+    get root_path(date: "2026-11-13")
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css("[data-copy-empty]")).not_to be_empty
+    expect(doc.css("details[data-food-section] section").size).to eq(4)
     post day_copies_path, params: { date: "2026-11-13", from: "nope" }
     expect(flash[:alert]).to eq(I18n.t("flash.plan.invalid_date"))
   end

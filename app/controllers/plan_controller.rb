@@ -5,7 +5,7 @@ class PlanController < ApplicationController
     return redirect_to root_path, alert: t("flash.plan.invalid_date") unless @day.success?
 
     @week = FoodLog::WeekSummary.call(user: Current.user, date: @day.date)
-    @copyable = MealPlanEntry.where(user_id: Current.user.id, planned_on: @day.date - 1).distinct.pluck(:meal_type)
+    @copy_days = MealPlans::CopyCandidates.call(user: Current.user, date: @day.date).days
     @overdue = MealPlans::Overdue.call(user: Current.user)
   end
 end
