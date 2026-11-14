@@ -1,6 +1,7 @@
 module Energy
   # The one place with the burn formulas and constants. All values are estimates (shown with ~).
   module Met
+    DEFAULT_WEIGHT_KG = 80.0  # assumed until the user records a weight
     WALK_MET = 3.5            # walking at an easy pace
     STEPS_PER_MINUTE = 100.0  # assumed cadence
     SEX_OFFSET = { "male" => 5, "female" => -161, "unspecified" => -78 }.freeze # unspecified = the average of the two
