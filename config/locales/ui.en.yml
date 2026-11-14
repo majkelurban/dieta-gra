@@ -56,6 +56,8 @@ en:
       title: "Expiring soon: %{count}"
       ideas: "Use in"
       shop: "Add to shopping list"
+      new_list: "New list"
+      shop_to: "Add %{name} to %{list}"
       shop_named: "Add to shopping list: %{name}"
     title: "Pantry"
     back: "Back to profile"

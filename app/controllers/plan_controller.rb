@@ -9,6 +9,7 @@ class PlanController < ApplicationController
     @overdue = MealPlans::Overdue.call(user: Current.user)
     @expiring = Pantry::Expiring.call(user: Current.user)
     @expiring_items = @expiring.expired + @expiring.expiring_soon
+    @open_lists = Current.user.shopping_lists.where(status: "open").order(created_at: :desc).limit(3).to_a
     @use_up = Pantry::UseUpIdeas.call(user: Current.user, items: @expiring_items)
   end
 end

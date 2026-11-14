@@ -54,10 +54,11 @@ class PantryItemsController < ApplicationController
                 **(result.success? ? { notice: t("flash.pantry.removed") } : { alert: t("flash.pantry.remove_failed") })
   end
 
-  # "Dopisz do zakupów": puts the product on the newest open shopping list.
+  # "Dopisz do zakupów": puts the product on the chosen open shopping list (param list_id), else the newest.
   def shop
     item = Current.user.pantry_items.includes(:product).find(params[:id])
-    list = Current.user.shopping_lists.where(status: "open").order(created_at: :desc).first
+    lists = Current.user.shopping_lists.where(status: "open")
+    list = params[:list_id].present? ? lists.find(params[:list_id].to_s) : lists.order(created_at: :desc).first
     return redirect_back_or_to(root_path, alert: t("pantry.no_open_list"), status: :see_other) if list.nil?
 
     result = Shopping::AddItem.call(user: Current.user, list:, name: item.product.name, unit: item.unit)
