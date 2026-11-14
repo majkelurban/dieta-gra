@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_240000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_250000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -577,6 +577,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_240000) do
     t.check_constraint "char_length(name::text) >= 1 AND char_length(name::text) <= 60", name: "workout_templates_name_check"
   end
 
+  create_table "exercise_records", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "exercise_id", null: false
+    t.uuid "workout_set_id"
+    t.string "kind", null: false
+    t.decimal "value", precision: 10, scale: 2, null: false
+    t.decimal "previous_value", precision: 10, scale: 2
+    t.date "achieved_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["exercise_id"], name: "index_exercise_records_on_exercise_id"
+    t.index ["user_id", "exercise_id", "kind"], name: "index_exercise_records_on_user_id_and_exercise_id_and_kind", unique: true
+    t.index ["workout_set_id"], name: "index_exercise_records_on_workout_set_id"
+    t.check_constraint "kind::text = ANY (ARRAY['max_weight'::character varying, 'max_reps'::character varying, 'max_volume'::character varying, 'best_time'::character varying, 'best_distance'::character varying]::text[])", name: "exercise_records_kind_check"
+  end
+
   add_foreign_key "activity_logs", "users", on_delete: :cascade
   add_foreign_key "body_measurements", "users", on_delete: :cascade
   add_foreign_key "exercises", "users", column: "owner_user_id", on_delete: :cascade
@@ -628,4 +644,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_240000) do
   add_foreign_key "workout_template_exercises", "workout_templates", on_delete: :cascade
   add_foreign_key "workout_templates", "users", on_delete: :cascade
   add_foreign_key "workouts", "workout_templates", on_delete: :nullify
+  add_foreign_key "exercise_records", "exercises", on_delete: :cascade
+  add_foreign_key "exercise_records", "users", on_delete: :cascade
+  add_foreign_key "exercise_records", "workout_sets", on_delete: :nullify
 end
