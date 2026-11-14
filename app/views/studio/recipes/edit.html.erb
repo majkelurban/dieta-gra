@@ -1,0 +1,77 @@
+<% content_for :title, @recipe.name %>
+<%= link_to t("studio.recipes.back"), studio_recipes_path, class: "text-sm text-muted" %>
+<div class="mt-1 flex flex-wrap items-baseline justify-between gap-2">
+  <h1 class="text-2xl"><%= @recipe.name %></h1>
+  <span class="rounded-full bg-surface-2 px-3 py-1 text-sm" data-visibility="<%= @recipe.visibility %>"><%= t("studio.recipes.vis.#{@recipe.visibility}") %></span>
+</div>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-2">
+  <div class="space-y-4">
+    <%= form_with model: @recipe, url: studio_recipe_path(@recipe), method: :patch, multipart: true, class: "card space-y-3", data: { turbo: false } do |f| %>
+      <%= render "basic", f:, recipe: @recipe %>
+      <div class="text-sm">
+        <% if @recipe.photo.attached? %><%= image_tag @recipe.photo.variant(resize_to_limit: [ 240, 240 ]), class: "mb-2 rounded-xl", alt: @recipe.name %><label class="block"><%= check_box_tag :remove_photo %> <%= t("studio.recipes.remove_photo") %></label><% end %>
+        <label class="block"><%= t("studio.recipes.photo") %> <%= f.file_field :photo, accept: "image/jpeg,image/png,image/webp", class: "mt-1 block" %></label>
+      </div>
+      <%= f.submit t("studio.recipes.save"), class: "btn-primary px-4" %>
+    <% end %>
+
+    <section class="card" data-ingredients>
+      <h2 class="text-base"><%= t("studio.recipes.ingredients") %></h2>
+      <ul class="mt-2 divide-y divide-line text-sm">
+        <% @recipe.ingredients.each do |i| %>
+          <li class="flex items-center justify-between py-1.5" data-ingredient="<%= i.product.name %>">
+            <span><%= i.product.name %> · <%= number_with_precision(i.grams, precision: 1, strip_insignificant_zeros: true) %> g<% unless i.product.global? %> <b class="text-red-300"><%= t("studio.recipes.private_product") %></b><% end %></span>
+            <%= button_to "✕", remove_ingredient_studio_recipe_path(@recipe, ingredient_id: i.id), method: :delete, class: "text-muted", "aria-label": t("studio.recipes.remove") %>
+          </li>
+        <% end %>
+      </ul>
+      <%= form_with url: edit_studio_recipe_path(@recipe), method: :get, class: "mt-3 flex gap-2", data: { turbo: false } do %>
+        <%= search_field_tag :q, @query, placeholder: t("studio.recipes.find_product"), "aria-label": t("studio.recipes.find_product"), class: "field" %>
+        <%= submit_tag t("studio.recipes.search"), name: nil, class: "btn-ghost px-3" %>
+      <% end %>
+      <% @products.each do |p| %>
+        <%= form_with url: add_ingredient_studio_recipe_path(@recipe), class: "mt-2 flex items-center gap-2 text-sm", data: { turbo: false, product_result: p.name } do %>
+          <%= hidden_field_tag :product_id, p.id %><span class="grow"><%= p.name %></span>
+          <%= text_field_tag :grams, nil, inputmode: "decimal", placeholder: "g", "aria-label": "g", class: "field w-20" %>
+          <%= submit_tag t("studio.recipes.add"), class: "btn-ghost px-3" %>
+        <% end %>
+      <% end %>
+    </section>
+
+    <section class="card">
+      <h2 class="text-base"><%= t("studio.recipes.steps") %></h2>
+      <%= form_with url: replace_steps_studio_recipe_path(@recipe), method: :put, class: "mt-2 space-y-2", data: { turbo: false } do %>
+        <%= text_area_tag :steps, @recipe.steps.map(&:body).join("\n"), rows: 6, class: "field", "aria-label": t("studio.recipes.steps"), placeholder: t("studio.recipes.steps_hint") %>
+        <%= submit_tag t("studio.recipes.save"), class: "btn-ghost px-3" %>
+      <% end %>
+      <h2 class="mt-4 text-base"><%= t("studio.recipes.tags") %></h2>
+      <%= form_with url: replace_tags_studio_recipe_path(@recipe), method: :put, class: "mt-2 flex gap-2", data: { turbo: false } do %>
+        <%= text_field_tag :tags, @recipe.tags.map(&:tag).join(", "), class: "field", "aria-label": t("studio.recipes.tags"), placeholder: t("studio.recipes.tags_hint") %>
+        <%= submit_tag t("studio.recipes.save"), class: "btn-ghost px-3" %>
+      <% end %>
+    </section>
+  </div>
+
+  <div class="space-y-4">
+    <section class="card" data-preview>
+      <h2 class="text-base"><%= t("studio.recipes.preview") %></h2>
+      <p class="text-xs text-muted"><%= t("studio.recipes.preview_hint") %></p>
+      <h3 class="mt-2 text-lg"><%= @recipe.name %></h3>
+      <p class="text-sm text-muted"><%= t("studio.recipes.meals.#{@recipe.meal_type}") %> · <%= @recipe.batch_servings %> <%= t("studio.recipes.servings_short") %><%= " · #{@recipe.prep_minutes} min" if @recipe.prep_minutes %></p>
+      <% if @recipe.tags.any? %><p class="mt-1 flex flex-wrap gap-1"><% @recipe.tags.each do |t| %><span class="rounded-full bg-surface-2 px-2 py-0.5 text-xs"><%= t.tag %></span><% end %></p><% end %>
+      <ul class="mt-2 list-disc pl-5 text-sm"><% @recipe.ingredients.each do |i| %><li><%= i.product.name %> <%= number_with_precision(i.grams, precision: 0) %> g</li><% end %></ul>
+      <ol class="mt-2 list-decimal pl-5 text-sm"><% @recipe.steps.each do |s| %><li><%= s.body %></li><% end %></ol>
+    </section>
+
+    <section class="card">
+      <% if @recipe.visibility == "public" %>
+        <%= button_to t("studio.recipes.unpublish"), unpublish_studio_recipe_path(@recipe), method: :post, class: "btn-ghost w-full" %>
+      <% elsif Current.user.can_publish_recipes? %>
+        <%= button_to t("studio.recipes.publish"), publish_studio_recipe_path(@recipe), method: :post, class: "btn-primary w-full" %>
+        <p class="mt-1 text-xs text-muted"><%= t("studio.recipes.publish_hint") %></p>
+      <% end %>
+      <%= button_to t("studio.recipes.delete"), studio_recipe_path(@recipe), method: :delete, class: "mt-3 w-full text-sm text-muted underline", form: { data: { turbo_confirm: t("studio.recipes.confirm_delete") } } %>
+    </section>
+  </div>
+</div>

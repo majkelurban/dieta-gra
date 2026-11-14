@@ -1,0 +1,17 @@
+<% content_for :title, t("studio.nav.recipes") %>
+<div class="flex items-baseline justify-between"><h1 class="text-2xl"><%= t("studio.nav.recipes") %></h1>
+  <%= link_to t("studio.recipes.new"), new_studio_recipe_path, class: "btn-primary px-4" %></div>
+<table class="mt-4 w-full text-left text-sm">
+  <thead class="text-muted"><tr><th class="py-1"><%= t("studio.recipes.name") %></th><th><%= t("studio.recipes.meal_type") %></th><th><%= t("studio.recipes.visibility") %></th><th></th></tr></thead>
+  <tbody>
+    <% @recipes.each do |r| %>
+      <tr class="border-t border-line" data-recipe="<%= r.name %>">
+        <td class="py-1.5"><%= link_to r.name, edit_studio_recipe_path(r), class: "font-medium" %></td>
+        <td><%= t("studio.recipes.meals.#{r.meal_type}") %></td>
+        <td><%= t("studio.recipes.vis.#{r.visibility}") %></td>
+        <td class="text-right text-muted"><%= r.author.display_name if Current.user.admin? %></td>
+      </tr>
+    <% end %>
+    <% if @recipes.empty? %><tr><td colspan="4" class="py-3 text-muted"><%= t("studio.recipes.empty") %></td></tr><% end %>
+  </tbody>
+</table>

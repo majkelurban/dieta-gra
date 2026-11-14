@@ -16,6 +16,16 @@ Rails.application.routes.draw do
   namespace :studio do
     root "dashboard#show"
     resources :users, only: %i[index update]
+    resources :recipes, except: :show do
+      member do
+        post :publish
+        post :unpublish
+        post :add_ingredient
+        delete :remove_ingredient
+        put :replace_steps
+        put :replace_tags
+      end
+    end
   end
   resources :plan_entries, only: :show do
     post :eat, on: :member

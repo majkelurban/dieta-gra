@@ -1,0 +1,6 @@
+<% content_for :title, t("studio.recipes.new") %>
+<h1 class="text-2xl"><%= t("studio.recipes.new") %></h1>
+<%= form_with model: @recipe, url: studio_recipes_path, class: "card mt-4 space-y-3", data: { turbo: false } do |f| %>
+  <%= render "basic", f:, recipe: @recipe %>
+  <%= f.submit t("studio.recipes.create"), class: "btn-primary px-4" %>
+<% end %>

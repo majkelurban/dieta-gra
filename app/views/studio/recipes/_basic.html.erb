@@ -1,0 +1,9 @@
+<% recipe.errors.full_messages.each do |m| %><p class="text-sm text-red-300" role="alert"><%= m %></p><% end %>
+<div class="grid gap-3 sm:grid-cols-2">
+  <label class="block text-sm"><%= t("studio.recipes.name") %><%= f.text_field :name, maxlength: 255, class: "field mt-1" %></label>
+  <label class="block text-sm"><%= t("studio.recipes.meal_type") %><%= f.select :meal_type, Recipe::MEAL_TYPES.map { [ t("studio.recipes.meals.#{_1}"), _1 ] }, {}, class: "field mt-1" %></label>
+  <label class="block text-sm"><%= t("studio.recipes.servings") %><%= f.number_field :batch_servings, min: 1, max: 100, class: "field mt-1" %></label>
+  <label class="block text-sm"><%= t("studio.recipes.prep") %><%= f.number_field :prep_minutes, min: 0, max: 10000, class: "field mt-1" %></label>
+  <label class="block text-sm sm:col-span-2"><%= t("studio.recipes.source") %><%= f.text_field :source, maxlength: 255, class: "field mt-1" %></label>
+  <label class="block text-sm sm:col-span-2"><%= t("studio.recipes.notes") %><%= f.text_area :notes, rows: 3, class: "field mt-1" %></label>
+</div>
