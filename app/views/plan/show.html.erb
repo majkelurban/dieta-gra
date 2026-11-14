@@ -133,6 +133,27 @@
   <% end %>
 </section>
 
+<% if date <= day.today %>
+  <% steps = @steps.to_i %>
+  <% goal_steps = @steps_goal.to_i.positive? ? @steps_goal.to_i : nil %>
+  <% ring = goal_steps ? [ steps * 100 / goal_steps, 100 ].min : 0 %>
+  <section class="card mt-3 flex items-center gap-4" data-steps>
+    <svg viewBox="0 0 44 44" class="size-16 shrink-0 -rotate-90" role="img" aria-label="<%= t("steps.ring", steps:, goal: goal_steps || 0) %>">
+      <circle cx="22" cy="22" r="18" fill="none" stroke="var(--color-surface-2)" stroke-width="5" />
+      <circle cx="22" cy="22" r="18" fill="none" stroke="var(--color-accent)" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="<%= ring %> 100" data-steps-ring="<%= ring %>" />
+    </svg>
+    <div class="min-w-0 flex-1">
+      <p class="font-semibold"><%= t("steps.title") %> <span class="text-sm font-normal text-muted" data-steps-count><%= number_with_delimiter(steps, delimiter: " ") %><% if goal_steps %> / <%= number_with_delimiter(goal_steps, delimiter: " ") %><% end %></span></p>
+      <%= form_with url: steps_path, method: :post, class: "mt-1 flex items-center gap-2" do %>
+        <%= hidden_field_tag :date, date.iso8601 %>
+        <%= label_tag :steps, t("steps.enter"), class: "sr-only" %>
+        <%= text_field_tag :steps, @steps, id: "steps", inputmode: "numeric", placeholder: t("steps.placeholder"), class: "field w-28" %>
+        <%= submit_tag t("steps.save"), class: "btn-ghost" %>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
 <% if kcal_goal && date >= day.today && day.slots.values.flatten.any? { !_1.eaten? && _1.macros } %>
   <%= link_to new_fit_to_goal_path(date: date.iso8601), class: "btn-ghost mt-3 w-full" do %>
     <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M10 4v12"/><circle cx="10" cy="10" r="7"/></svg>

@@ -114,6 +114,17 @@ pl:
       bad_date: "Zła data."
       nothing_given: "Wpisz przynajmniej jedną wartość."
       invalid: "Zła wartość. Waga 20–400 kg, tłuszcz 2–70%, obwody 10–300 cm."
+  steps:
+    title: "Kroki"
+    enter: "Liczba kroków"
+    placeholder: "np. 8500"
+    save: "Zapisz"
+    saved: "Zapisano kroki."
+    ring: "Kroki: %{steps} z %{goal}"
+    errors:
+      user_required: "Zaloguj się ponownie."
+      bad_date: "Zła data."
+      invalid: "Podaj liczbę kroków (0–200 000)."
   supplements:
     title: "Suplementy"
     add: "Dodaj"

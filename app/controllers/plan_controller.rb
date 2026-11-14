@@ -14,6 +14,8 @@ class PlanController < ApplicationController
     if Current.user.module_enabled?(:supplements) && @day.date <= Date.current && @day.date >= Date.current - Supplements::Toggle::WINDOW
       @supplements = Supplements::DayStatus.call(user: Current.user, date: @day.date)
     end
+    @steps = Current.user.step_logs.find_by(logged_on: @day.date)&.steps
+    @steps_goal = Current.user.user_goal&.steps_goal
     @use_up = Pantry::UseUpIdeas.call(user: Current.user, items: @expiring_items)
   end
 end
