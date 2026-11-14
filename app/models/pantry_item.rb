@@ -1,4 +1,4 @@
-# What a user has at home. One row per user and product; `quantity` is in `unit` (set from the product when the row is created and never changed):
+# What a user has at home. One row (batch) per user, product and expiry date (no date is its own batch); `quantity` is in `unit` (set from the product when the row is created and never changed):
 # grams, or pieces for products counted in pieces (eggs). Business rules live in Pantry:: services.
 class PantryItem < ApplicationRecord
   UNITS = %w[g piece].freeze
@@ -13,7 +13,7 @@ class PantryItem < ApplicationRecord
   validates :unit, inclusion: { in: UNITS }
   validates :quantity, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: MAX_QUANTITY }
   validates :note, length: { maximum: 500 }, allow_nil: true
-  validates :product_id, uniqueness: { scope: :user_id }
+  validates :product_id, uniqueness: { scope: %i[user_id expires_on] }
   # Only on create: the row's own unit stays authoritative if the product's flag changes later.
   validate :unit_matches_product, on: :create
 

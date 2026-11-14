@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -130,7 +130,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_130000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["product_id"], name: "index_pantry_items_on_product_id"
-    t.index ["user_id", "product_id"], name: "index_pantry_items_on_user_id_and_product_id", unique: true
+    t.index ["user_id", "product_id"], name: "index_pantry_items_on_user_id_and_product_id"
+    t.index ["user_id", "product_id", "expires_on"], name: "index_pantry_items_on_user_product_expiry", unique: true, nulls_not_distinct: true
     t.check_constraint "note IS NULL OR char_length(note::text) <= 500", name: "pantry_items_note_check"
     t.check_constraint "quantity >= 0::numeric AND quantity <= 1000000::numeric", name: "pantry_items_quantity_check"
     t.check_constraint "unit::text = ANY (ARRAY['g'::character varying, 'piece'::character varying]::text[])", name: "pantry_items_unit_check"

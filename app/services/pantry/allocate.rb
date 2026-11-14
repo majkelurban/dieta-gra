@@ -52,16 +52,16 @@ module Pantry
     private
 
     def run(from, to)
-      items = Support.lock_items(@user).includes(:product).index_by(&:product_id)
+      items = Support.lock_items(@user).includes(:product).to_a.group_by(&:product_id).transform_values { |b| b.sort_by { [ _1.expires_on ? 0 : 1, _1.expires_on || Date.current, _1.id ] } }
       # Entries are locked after the pantry rows, so marking eaten, replacing or removing a meal
       # cannot slip in between the read and the insert.
       locked_ids = MealPlanEntry.uneaten.where(user_id: @user.id, planned_on: from..to).order(:id).lock.pluck(:id)
       entries = MealPlanEntry.where(id: locked_ids).ordered.includes(:exclusions, recipe: { ingredients: :product }).to_a
       PantryAllocation.where(meal_plan_entry_id: entries.map(&:id)).delete_all
 
-      held = PantryAllocation.where(pantry_item_id: items.values.map(&:id)).joins(:meal_plan_entry)
+      held = PantryAllocation.where(pantry_item_id: items.values.flatten.map(&:id)).joins(:meal_plan_entry)
                              .merge(MealPlanEntry.uneaten).group(:pantry_item_id).sum(:quantity)
-      @free = items.values.to_h { |item| [ item.id, [ item.quantity - held.fetch(item.id, 0), 0 ].max ] }
+      @free = items.values.flatten.to_h { |item| [ item.id, [ item.quantity - held.fetch(item.id, 0), 0 ].max ] }
       @rows = []
       @shortages = []
       @skipped = []
@@ -76,19 +76,26 @@ module Pantry
       return @skipped << Skipped.new(entry:, reason: error) if error
 
       needs.each do |product, grams|
-        item = items[product.id]
-        next @shortages << Shortage.new(entry:, product:, missing: grams.ceil(2), unit: "g", reason: :not_in_pantry) if item.nil?
+        batches = items[product.id]
+        next @shortages << Shortage.new(entry:, product:, missing: grams.ceil(2), unit: "g", reason: :not_in_pantry) if batches.nil?
 
-        amount = Needs.in_unit(item, grams)
+        amount = Needs.in_unit(batches.first, grams)
         next @shortages << Shortage.new(entry:, product:, missing: grams.ceil(2), unit: "g", reason: :piece_weight_missing) if amount.nil?
 
-        if item.expires_on && item.expires_on < entry.planned_on
-          next @shortages << Shortage.new(entry:, product:, missing: amount, unit: item.unit, reason: :expired)
-        end
+        # Batches are sorted soonest-expiry first; one that expires before the meal's day cannot be used.
+        usable = batches.reject { _1.expires_on && _1.expires_on < entry.planned_on }
+        next @shortages << Shortage.new(entry:, product:, missing: amount, unit: batches.first.unit, reason: :expired) if usable.empty?
 
-        take = [ amount, @free[item.id] ].min
-        reserve(entry, item, take) if take.positive?
-        @shortages << Shortage.new(entry:, product:, missing: amount - take, unit: item.unit, reason: :short) if take < amount
+        remaining = amount
+        usable.each do |item|
+          take = [ remaining, @free[item.id] ].min
+          next unless take.positive?
+
+          reserve(entry, item, take)
+          remaining -= take
+          break if remaining <= 0
+        end
+        @shortages << Shortage.new(entry:, product:, missing: remaining, unit: batches.first.unit, reason: :short) if remaining.positive?
       end
     end
 

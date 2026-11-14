@@ -12,6 +12,7 @@ class PantryItemsController < ApplicationController
       product = row.item.product
       (@category.nil? || product.category_id == @category.id) && (@query.empty? || product.name.downcase.include?(@query.downcase))
     end
+    @groups = @rows.group_by { _1.item.product_id }.values
   end
 
   def new

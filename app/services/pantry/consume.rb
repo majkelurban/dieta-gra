@@ -32,19 +32,24 @@ module Pantry
       return Result.new(items: [], shortfalls: [], error: nil) if error
 
       ActiveRecord::Base.transaction(requires_new: true) do
-        items = Support.lock_items(@user).includes(:product).where(product_id: needs.map { |product, _| product.id }).index_by(&:product_id)
+        items = Support.lock_items(@user).includes(:product).where(product_id: needs.map { |product, _| product.id }).to_a.group_by(&:product_id)
         changed = []
         shortfalls = []
         needs.each do |product, grams|
-          item = items[product.id] or next
-          amount = Needs.in_unit(item, grams) or next
-          take = [ amount, item.quantity ].min
-          if take.positive?
+          batches = items[product.id]&.sort_by { [ _1.expires_on ? 0 : 1, _1.expires_on || Date.current, _1.id ] } or next
+          amount = Needs.in_unit(batches.first, grams) or next
+          remaining = amount
+          batches.each do |item|
+            take = [ remaining, item.quantity ].min
+            next unless take.positive?
+
             # update_columns is safe: take <= quantity, so the DB check (>= 0) cannot be violated.
             item.update_columns(quantity: item.quantity - take, updated_at: Time.current)
             changed << item
+            remaining -= take
+            break if remaining <= 0
           end
-          shortfalls << Shortfall.new(product:, missing: amount - take, unit: item.unit) if take < amount
+          shortfalls << Shortfall.new(product:, missing: remaining, unit: batches.first.unit) if remaining.positive?
         end
         Result.new(items: changed, shortfalls:, error: nil)
       end

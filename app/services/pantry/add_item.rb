@@ -1,8 +1,8 @@
 module Pantry
   # Adds a product to the user's pantry. Pass `grams:` for normal products or `pieces:` for products
   # counted in pieces (eggs), never both, as numbers. A new row takes its unit from the product; an
-  # existing row keeps its own unit. If the product is already in the pantry the amount is added to
-  # the existing row (no duplicates). The product is re-read through `Product.visible_to(user)`.
+  # existing row keeps its own unit. If the product is already in the pantry with the SAME expiry date
+  # (or both have none) the amount is added to that batch; a different date makes a new batch. The product is re-read through `Product.visible_to(user)`.
   #
   # Returns a Pantry::Result with `item`. Failures: missing user or product, invisible or deleted
   # product, wrong unit, bad amount (finite number above zero), a total above 1,000,000, bad expiry.
@@ -46,15 +46,18 @@ module Pantry
 
     def add(product, expires_on)
       ActiveRecord::Base.transaction(requires_new: true) do
-        item = PantryItem.lock.find_by(user_id: @user.id, product_id: product.id)
-        item ||= PantryItem.new(user_id: @user.id, product:, unit: product.counted_in_pieces ? "piece" : "g", quantity: 0)
+        # The batch is the row with the same expiry date (no date = the undated batch); other batches keep their own dates.
+        siblings = PantryItem.lock.where(user_id: @user.id, product_id: product.id).order(:id).to_a
+        item = siblings.find { _1.expires_on == expires_on }
+        unit = siblings.first&.unit || (product.counted_in_pieces ? "piece" : "g")
+        item ||= PantryItem.new(user_id: @user.id, product:, unit:, quantity: 0)
 
         quantity, error = Support.quantity_for(item.unit, grams: @grams, pieces: @pieces)
         next Support.failure(item, :base, error) if error
         next Support.failure(item, :base, :too_much) if item.quantity + quantity > PantryItem::MAX_QUANTITY
 
         item.quantity += quantity
-        item.expires_on = expires_on if expires_on
+        item.expires_on = expires_on
         item.note = @note unless @note.nil?
         Result.new(item:, success: item.save)
       end

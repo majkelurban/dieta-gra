@@ -90,7 +90,7 @@ module MealPlans
     def generate(from, to)
       @to_date = to
       @pool = load_pool
-      @pantry = PantryItem.where(user_id: @user.id).where.not(quantity: 0).includes(:product).index_by(&:product_id)
+      @pantry = PantryItem.where(user_id: @user.id).where.not(quantity: 0).includes(:product).group_by(&:product_id)
       @used = Hash.new { |h, k| h[k] = Set.new }
       @counts = Hash.new(0)
       @total = 0
@@ -175,11 +175,11 @@ module MealPlans
     def pantry_score(recipe, day)
       covered = expiring = 0
       recipe.ingredients.each do |ing|
-        item = @pantry[ing.product_id]
-        next unless item && (item.expires_on.nil? || item.expires_on >= day)
+        usable = (@pantry[ing.product_id] || []).select { _1.expires_on.nil? || _1.expires_on >= day }
+        next if usable.empty?
 
         covered += 1
-        expiring += 1 if item.expires_on && item.expires_on <= @to_date
+        expiring += 1 if usable.any? { _1.expires_on && _1.expires_on <= @to_date }
       end
       # Lexicographic: coverage first (recipes always have ingredients), then expiring stock.
       [ (covered.to_f / recipe.ingredients.size).round(4), expiring ]

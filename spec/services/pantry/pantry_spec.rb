@@ -27,11 +27,15 @@ RSpec.describe "Pantry" do
       expect(r.item.quantity).to eq(750.5)
     end
 
-    it "keeps expiry and note, and only overwrites them when given" do
-      call(expires_on: "2026-12-01", note: "freezer")
-      r = call
-      expect(r.item).to have_attributes(expires_on: Date.new(2026, 12, 1), note: "freezer")
-      expect(call(expires_on: Date.new(2026, 12, 5)).item.expires_on).to eq(Date.new(2026, 12, 5))
+    it "sums batches with the same expiry and keeps different dates as separate batches" do
+      call(grams: 100, expires_on: "2026-12-01", note: "freezer")
+      same = call(grams: 50, expires_on: Date.new(2026, 12, 1))
+      expect(same.item).to have_attributes(quantity: 150, note: "freezer")
+      later = call(grams: 70, expires_on: Date.new(2026, 12, 28))
+      undated = call(grams: 5)
+      expect(PantryItem.count).to eq(3)
+      expect([ later.item.quantity, undated.item.expires_on ]).to eq([ 70, nil ])
+      expect(call(grams: 5).item.quantity).to eq(10)
     end
 
     it "refuses the wrong unit, both units, none, and bad amounts" do

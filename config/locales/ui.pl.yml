@@ -52,6 +52,8 @@ pl:
     all_categories: "Wszystko"
     no_match: "Nic nie pasuje do filtra."
     expires_hint: "Dotknij pola i wybierz datę z kalendarza. Możesz zostawić puste."
+    batches: "partie: %{count}"
+    no_date: "bez daty"
     no_open_list: "Najpierw zrób listę zakupów."
     shopped: "Dopisano %{name} do listy %{list}."
     shop_failed: "Nie udało się dopisać do listy."
