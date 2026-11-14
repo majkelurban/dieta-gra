@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_080000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -316,6 +316,47 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_080000) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "shopping_list_item_sources", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "shopping_list_item_id", null: false
+    t.uuid "meal_plan_entry_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["meal_plan_entry_id"], name: "index_shopping_list_item_sources_on_meal_plan_entry_id"
+    t.index ["shopping_list_item_id", "meal_plan_entry_id"], name: "index_shopping_sources_on_item_and_entry", unique: true
+  end
+
+  create_table "shopping_list_items", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "shopping_list_id", null: false
+    t.uuid "product_id"
+    t.string "name", null: false
+    t.decimal "quantity", precision: 10, scale: 2
+    t.string "unit", default: "g", null: false
+    t.boolean "bought", default: false, null: false
+    t.boolean "manual", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["product_id"], name: "index_shopping_list_items_on_product_id"
+    t.index ["shopping_list_id"], name: "index_shopping_list_items_on_shopping_list_id"
+    t.check_constraint "btrim(name::text) <> ''::text AND char_length(name::text) <= 255", name: "shopping_list_items_name_check"
+    t.check_constraint "quantity IS NULL OR quantity > 0::numeric AND quantity <= 1000000::numeric", name: "shopping_list_items_quantity_check"
+    t.check_constraint "unit::text = ANY (ARRAY['g'::character varying, 'piece'::character varying]::text[])", name: "shopping_list_items_unit_check"
+  end
+
+  create_table "shopping_lists", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "name", null: false
+    t.date "from_date", null: false
+    t.date "to_date", null: false
+    t.string "status", default: "open", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_shopping_lists_on_user_id"
+    t.check_constraint "btrim(name::text) <> ''::text AND char_length(name::text) <= 255", name: "shopping_lists_name_check"
+    t.check_constraint "status::text = ANY (ARRAY['open'::character varying, 'done'::character varying]::text[])", name: "shopping_lists_status_check"
+    t.check_constraint "to_date >= from_date", name: "shopping_lists_range_check"
+  end
+
   create_table "user_goals", primary_key: "user_id", id: :uuid, default: nil, force: :cascade do |t|
     t.integer "calorie_goal", default: 2000, null: false
     t.integer "protein_goal_g", default: 130, null: false
@@ -383,6 +424,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_080000) do
   add_foreign_key "recipe_tags", "recipes", on_delete: :cascade
   add_foreign_key "recipes", "users", column: "author_id", on_delete: :cascade
   add_foreign_key "sessions", "users"
+  add_foreign_key "shopping_list_item_sources", "meal_plan_entries", on_delete: :cascade
+  add_foreign_key "shopping_list_item_sources", "shopping_list_items", on_delete: :cascade
+  add_foreign_key "shopping_list_items", "products", on_delete: :nullify
+  add_foreign_key "shopping_list_items", "shopping_lists", on_delete: :cascade
+  add_foreign_key "shopping_lists", "users", on_delete: :cascade
   add_foreign_key "user_goals", "users", on_delete: :cascade
   add_foreign_key "user_modules", "users", on_delete: :cascade
 end

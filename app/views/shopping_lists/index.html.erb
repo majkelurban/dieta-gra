@@ -1,0 +1,33 @@
+<% content_for :title, t("shopping.title") %>
+<header class="flex items-center gap-2">
+  <%= link_to profile_path, class: "btn-ghost w-11", "aria-label": t("pantry.back") do %><span aria-hidden="true">‹</span><% end %>
+  <h1 class="text-xl"><%= t("shopping.title") %></h1>
+</header>
+
+<details class="card mt-4" data-new-list <%= "open" if flash[:alert] %>>
+  <summary class="btn-primary cursor-pointer text-center"><%= t("shopping.new") %></summary>
+  <%= form_with url: shopping_lists_path, method: :post, class: "mt-3 space-y-3" do |f| %>
+    <div class="grid grid-cols-2 gap-3">
+      <div><%= label_tag :from, t("shopping.from"), class: "block text-xs uppercase tracking-wide text-muted" %><%= date_field_tag :from, @from.iso8601, class: "mt-1 w-full" %></div>
+      <div><%= label_tag :to, t("shopping.to"), class: "block text-xs uppercase tracking-wide text-muted" %><%= date_field_tag :to, @to.iso8601, class: "mt-1 w-full" %></div>
+    </div>
+    <%= f.submit t("shopping.generate"), class: "btn-primary w-full" %>
+  <% end %>
+</details>
+
+<ul class="mt-4 space-y-2" data-shopping-lists>
+  <% @lists.each do |list| %>
+    <% total = list.items.size %>
+    <li class="card flex items-center gap-2 !p-0">
+      <%= link_to shopping_list_path(list), class: "flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 px-4" do %>
+        <span class="min-w-0"><span class="block truncate font-medium"><%= list.name %></span>
+          <span class="block text-xs text-muted"><%= t("shopping.status.#{list.status}") %></span></span>
+        <span class="text-sm text-muted"><%= list.items.count(&:bought) %>/<%= list.items.size %></span>
+      <% end %>
+      <%= button_to t("pantry.remove"), shopping_list_path(list), method: :delete,
+                    class: "inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-red-300",
+                    form: { class: "shrink-0", data: { turbo_confirm: t("shopping.delete_confirm", name: list.name) } },
+                    aria: { label: t("shopping.delete_named", name: list.name) } %>
+    </li>
+  <% end %>
+</ul>
