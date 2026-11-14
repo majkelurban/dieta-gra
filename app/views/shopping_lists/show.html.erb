@@ -1,0 +1,45 @@
+<% content_for :title, @list.name %>
+<% bought = @items.count(&:bought) %>
+<header class="flex items-center justify-between gap-2">
+  <%= link_to shopping_lists_path, class: "btn-ghost w-11", "aria-label": t("shopping.back") do %><span aria-hidden="true">‹</span><% end %>
+  <h1 class="min-w-0 truncate text-xl"><%= @list.name %></h1>
+  <p class="text-sm text-muted" data-shopping-counter><%= bought %>/<%= @items.size %></p>
+</header>
+
+<% if @list.open? %>
+  <%= form_with url: shopping_list_items_path(@list), method: :post, class: "card mt-4 flex gap-2" do %>
+    <%= label_tag :name, t("shopping.item_name"), class: "sr-only" %>
+    <%= text_field_tag :name, nil, placeholder: t("shopping.item_name"), required: true, maxlength: 255, class: "min-w-0 flex-1" %>
+    <%= label_tag :quantity, t("shopping.item_quantity"), class: "sr-only" %>
+    <%= text_field_tag :quantity, nil, inputmode: "decimal", placeholder: "g", class: "w-20" %>
+    <%= submit_tag t("shopping.add"), class: "btn-primary" %>
+  <% end %>
+<% end %>
+
+<% @groups.each do |category, items| %>
+  <section class="mt-4" data-shopping-group="<%= category %>">
+    <h2 class="text-xs uppercase tracking-wide text-muted"><%= category %></h2>
+    <ul class="mt-1 space-y-2">
+      <% items.each do |item| %>
+        <li data-shopping-item="<%= item.id %>" data-bought="<%= item.bought %>">
+          <%= button_to shopping_list_item_path(@list, item), method: :patch, disabled: !@list.open?,
+                        class: "card flex min-h-14 w-full items-center gap-3 text-left #{"opacity-50" if item.bought}",
+                        aria: { pressed: item.bought, label: t("shopping.toggle", name: item.name) } do %>
+            <span aria-hidden="true" class="text-xl"><%= item.bought ? "☑" : "☐" %></span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate font-medium <%= "line-through" if item.bought %>"><%= item.name %></span>
+              <% if item.sources.any? %>
+                <span class="block truncate text-xs text-muted"><%= t("shopping.for") %>: <%= item.sources.map { _1.meal_plan_entry.display_name }.uniq.first(3).join(", ") %></span>
+              <% end %>
+            </span>
+            <% if item.quantity %><span class="text-sm"><%= number_with_precision(item.quantity, precision: 2, strip_insignificant_zeros: true) %> <%= t("pantry.units.#{item.unit}") %></span><% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<% if @list.open? %>
+  <%= button_to t("shopping.regenerate"), regenerate_shopping_list_path(@list), method: :post, class: "btn-ghost mt-6 w-full" %>
+<% end %>
