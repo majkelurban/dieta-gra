@@ -5,6 +5,8 @@ module Recipes
   # variant it cannot calculate, or that lands more than 10% away from its target after rounding
   # the ingredients, is left out, as is a duplicate target. Read-only.
   #
+  # `exclude` (ingredient ids) leaves ingredients out of every variant, the base one included.
+  #
   # Pass a recipe with its ingredients (and their products) preloaded to avoid extra queries.
   #
   # Result: `variants` (ordered by size, each with `target_kcal`, `totals`, `factor`), `error`
@@ -24,14 +26,16 @@ module Recipes
 
     def self.call(...) = new(...).call
 
-    def initialize(recipe:)
+    def initialize(recipe:, exclude: [])
       @recipe = recipe
+      @exclude = Array(exclude)
     end
 
     def call
       return Result.new(variants: [], error: :recipe_required) if @recipe.nil?
 
       ingredients = @recipe.ingredients.loaded? ? @recipe.ingredients.to_a : @recipe.ingredients.includes(:product).to_a
+      ingredients = ingredients.reject { @exclude.include?(_1.id) }
       return Result.new(variants: [], error: :no_ingredients) if ingredients.empty?
 
       base = stored_totals(ingredients)
@@ -45,7 +49,7 @@ module Recipes
       target = ((base_kcal * factor) / 10).round * 10
       return nil if target < 10
 
-      result = Scale.call(recipe: @recipe, target_kcal: target)
+      result = Scale.call(recipe: @recipe, target_kcal: target, exclude: @exclude)
       return nil unless result.success? && result.deviation_kcal.abs <= target * MAX_DEVIATION
 
       Variant.new(target, result.totals, factor, result.lines)

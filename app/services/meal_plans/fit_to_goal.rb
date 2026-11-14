@@ -94,7 +94,7 @@ module MealPlans
       goal = UserGoal.find_by(user_id: @user.id)&.calorie_goal
       return failure(:no_goal) if goal.nil?
 
-      entries = @user.meal_plan_entries.uneaten.for_day(date).ordered.includes(:product, recipe: { ingredients: :product }).to_a
+      entries = @user.meal_plan_entries.uneaten.for_day(date).ordered.includes(:product, :exclusions, recipe: { ingredients: :product }).to_a
       chosen = entries.select { @entry_ids.include?(_1.id.to_s) }
       # A product amount is fixed, so it cannot be chosen; it counts as a fixed part of the day.
       return failure(:not_found) if chosen.size != @entry_ids.size || chosen.any?(&:product?)
@@ -120,7 +120,7 @@ module MealPlans
       rows = []
       current.each do |entry, kcal|
         target = [ ((budget * kcal / total) / STEP).round * STEP, STEP ].max
-        scaled = Recipes::Scale.call(recipe: entry.recipe, target_kcal: target)
+        scaled = Recipes::Scale.call(recipe: entry.recipe, target_kcal: target, exclude: entry.excluded_ingredient_ids)
         return failure(:cannot_scale, goal:, eaten:, fixed:, budget:, failed_entry: entry) unless scaled.success?
 
         rows << Row.new(entry:, from_kcal: kcal.round, to_kcal: target, actual_kcal: scaled.totals.kcal)
@@ -136,10 +136,10 @@ module MealPlans
       if entry.product?
         (entry.product.kcal_100g * entry.grams / 100)
       elsif entry.target_kcal
-        result = Recipes::Scale.call(recipe: entry.recipe, target_kcal: entry.target_kcal)
+        result = Recipes::Scale.call(recipe: entry.recipe, target_kcal: entry.target_kcal, exclude: entry.excluded_ingredient_ids)
         result.success? ? result.totals.kcal : nil
       else
-        Recipes::KcalVariants.call(recipe: entry.recipe).variants.find(&:base?)&.totals&.kcal
+        Recipes::KcalVariants.call(recipe: entry.recipe, exclude: entry.excluded_ingredient_ids).variants.find(&:base?)&.totals&.kcal
       end
     end
 

@@ -24,7 +24,10 @@ module MealPlans
 
         saved = found.update(recipe:)
         # The old reservations were for the old recipe; "Generate" in the pantry makes new ones.
-        PantryAllocation.where(meal_plan_entry_id: found.id).delete_all if saved && found.saved_change_to_recipe_id?
+        if saved && found.saved_change_to_recipe_id?
+          PantryAllocation.where(meal_plan_entry_id: found.id).delete_all
+          found.exclusions.delete_all
+        end
         Result.new(entry: found, success: saved)
       end
     rescue ActiveRecord::InvalidForeignKey

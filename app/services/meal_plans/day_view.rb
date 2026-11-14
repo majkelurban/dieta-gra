@@ -38,7 +38,7 @@ module MealPlans
       return failure(:invalid_date) if date.nil? || !Support.plannable?(date, today)
 
       entries = @user.meal_plan_entries.for_day(date).ordered
-                     .includes(:food_log_entry, :product, recipe: { ingredients: :product }).to_a
+                     .includes(:food_log_entry, :exclusions, :product, recipe: { ingredients: :product }).to_a
       items = entries.map { |e| Item.new(entry: e, macros: macros_for(e)) }
       slots = Recipe::MEAL_TYPES.index_with { |meal| items.select { _1.entry.meal_type == meal } }
       eaten = FoodLog::DailySummary.call(user: @user, date:)
@@ -59,7 +59,7 @@ module MealPlans
       return from_log(entry.food_log_entry) if entry.eaten?
       return of_product(entry.product, entry.grams) if entry.product?
 
-      entry.target_kcal ? scaled(entry) : stored(entry.recipe)
+      entry.target_kcal ? scaled(entry) : stored(entry.recipe, entry.excluded_ingredient_ids)
     end
 
     # A product amount: per-100 g values times grams.
@@ -71,7 +71,7 @@ module MealPlans
     def from_log(log) = Macros.new(kcal: log.kcal, protein: log.protein, fat: log.fat, carbs: log.carbs)
 
     def scaled(entry)
-      result = Recipes::Scale.call(recipe: entry.recipe, target_kcal: entry.target_kcal)
+      result = Recipes::Scale.call(recipe: entry.recipe, target_kcal: entry.target_kcal, exclude: entry.excluded_ingredient_ids)
       return nil unless result.success?
 
       t = result.totals
@@ -79,8 +79,8 @@ module MealPlans
     end
 
     # The recipe with its own grams (no target): per-100 g values of the products.
-    def stored(recipe)
-      lines = recipe.ingredients.to_a
+    def stored(recipe, excluded = [])
+      lines = recipe.ingredients.to_a.reject { excluded.include?(_1.id) }
       return nil if lines.empty?
 
       total = ->(column) { lines.sum(BigDecimal("0")) { |l| l.grams * l.product.public_send(column) / 100 }.round(1) }

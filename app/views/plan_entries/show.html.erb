@@ -65,6 +65,28 @@
   <section class="card mt-4">
     <h2 class="text-sm font-semibold"><%= t(entry.eaten? ? "meal.ingredients_plan" : "additions.ingredients") %></h2>
     <%= render "meal_additions/lines", lines: d.lines %>
+    <% unless entry.eaten? || entry.product? %>
+      <% if recipe.ingredients.size > 1 %>
+        <h3 class="mt-3 text-xs uppercase tracking-wide text-muted"><%= t("meal.ingredient_edit") %></h3>
+        <ul class="mt-1 divide-y divide-line" data-ingredient-edit>
+          <% excluded = entry.excluded_ingredient_ids %>
+          <% recipe.ingredients.sort_by { _1.product.name }.each do |ing| %>
+            <% out = excluded.include?(ing.id) %>
+            <% last = !out && recipe.ingredients.size - excluded.size <= 1 %>
+            <li class="flex items-center justify-between gap-3 py-2 text-sm">
+              <span class="<%= "line-through text-muted" if out %>"><%= ing.product.name %><% if out %><span class="sr-only"> (<%= t("meal.ingredient_removed") %>)</span><% end %></span>
+              <% unless last %>
+              <%= button_to (out ? t("meal.ingredient_restore") : t("meal.ingredient_drop")), ingredient_plan_entry_path(entry),
+                            method: :patch, params: { ingredient_id: ing.id, restore: (out ? "1" : nil) }.compact,
+                            class: "btn-ghost", form_class: "shrink-0",
+                            aria: { label: t(out ? "meal.ingredient_restore_named" : "meal.ingredient_drop_named", name: ing.product.name) } %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <p class="mt-2 text-xs text-muted"><%= t("meal.ingredient_hint") %></p>
+      <% end %>
+    <% end %>
   </section>
 
   <% if recipe.steps.any? %>

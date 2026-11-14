@@ -18,6 +18,7 @@ Rails.application.routes.draw do
     post :uneat, on: :member
     patch :variant, on: :member
     post :rate, on: :member
+    patch :ingredient, on: :member
     delete :remove, on: :member
   end
   resources :day_copies, only: :create

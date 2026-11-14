@@ -11,12 +11,12 @@ module Pantry
 
       recipe = entry.recipe
       if entry.target_kcal
-        scaled = Recipes::Scale.call(recipe:, target_kcal: entry.target_kcal)
+        scaled = Recipes::Scale.call(recipe:, target_kcal: entry.target_kcal, exclude: entry.excluded_ingredient_ids)
         return [ nil, scaled.error ] unless scaled.success?
 
         [ merge(scaled.lines.map { |line| [ line.ingredient.product, line.grams ] }), nil ]
       else
-        ingredients = recipe.ingredients.to_a
+        ingredients = recipe.ingredients.to_a.reject { entry.excluded_ingredient_ids.include?(_1.id) }
         return [ nil, :no_ingredients ] if ingredients.empty?
 
         [ merge(ingredients.map { |ing| [ ing.product, ing.grams ] }), nil ]

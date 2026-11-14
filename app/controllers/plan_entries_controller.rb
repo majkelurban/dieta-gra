@@ -8,7 +8,7 @@ class PlanEntriesController < ApplicationController
 
     @today = FoodLog::Entries.today_for(Current.user)
     @rating = entry.recipe && Current.user.recipe_ratings.find_by(recipe_id: entry.recipe_id) if entry.eaten?
-    @variants = entry.eaten? ? [] : Recipes::KcalVariants.call(recipe: @detail.recipe).variants if @detail.success?
+    @variants = entry.eaten? ? [] : Recipes::KcalVariants.call(recipe: @detail.recipe, exclude: entry.excluded_ingredient_ids).variants if @detail.success?
   end
 
   # Rates the recipe of an eaten meal (-1 / 0 / 1); a repeated tap changes the rating.
@@ -39,6 +39,19 @@ class PlanEntriesController < ApplicationController
     else
       alert = result.entry.errors.of_kind?(:base, :invalid_target) ? "flash.plan.variant_invalid" : "flash.plan.variant_failed"
       redirect_to plan_entry_path(entry), alert: t(alert), status: :see_other
+    end
+  end
+
+  # Leaves an ingredient out of this meal (or puts it back with restore=1). The recipe is untouched.
+  def ingredient
+    entry = Current.user.meal_plan_entries.find(params[:id])
+    result = MealPlans::ExcludeIngredient.call(user: Current.user, entry:, ingredient_id: params[:ingredient_id].to_s,
+                                               restore: params[:restore].to_s == "1")
+    if result.success?
+      redirect_to plan_entry_path(entry), status: :see_other
+    else
+      key = result.entry.errors.of_kind?(:base, :last_ingredient) ? "flash.plan.ingredient_last" : "flash.plan.ingredient_failed"
+      redirect_to plan_entry_path(entry), alert: t(key), status: :see_other
     end
   end
 
