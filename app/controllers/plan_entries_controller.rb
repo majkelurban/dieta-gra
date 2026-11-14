@@ -8,7 +8,7 @@ class PlanEntriesController < ApplicationController
 
     @today = FoodLog::Entries.today_for(Current.user)
     @rating = entry.recipe && Current.user.recipe_ratings.find_by(recipe_id: entry.recipe_id) if entry.eaten?
-    @variants = entry.eaten? ? [] : Recipes::KcalVariants.call(recipe: @detail.recipe).variants if @detail.success?
+    @variants = entry.eaten? ? [] : Recipes::KcalVariants.call(recipe: @detail.recipe, exclude: entry.excluded_ingredient_ids).variants if @detail.success?
   end
 
   # Rates the recipe of an eaten meal (-1 / 0 / 1); a repeated tap changes the rating.

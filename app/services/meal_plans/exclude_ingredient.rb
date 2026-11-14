@@ -1,7 +1,7 @@
 module MealPlans
   # Leaves ONE ingredient out of ONE not yet eaten recipe entry ("no onion"), or puts it back
-  # (`restore: true`). The recipe in the catalogue is untouched. The rest of the meal is NOT
-  # rescaled to make up for the energy: the meal and the day total simply get smaller. The entry's
+  # (`restore: true`). The recipe in the catalogue is untouched. The entry goes back to "as in the recipe" (target_kcal nil), because the kcal variants change with the
+  # ingredients, and the rest of the meal is NOT increased to make up: the meal and the day total get smaller. The entry's
   # pantry reservations are dropped and made again for its day (today and later), because the meal
   # now needs other amounts.
   #
@@ -46,22 +46,15 @@ module MealPlans
         wanted = @restore ? excluded - [ ingredient.id ] : (excluded | [ ingredient.id ])
         next Result.new(entry: found, success: true) if wanted.sort == excluded.sort
         next Support.failure(found, :base, :last_ingredient) if (recipe.ingredients.map(&:id) - wanted).empty?
-        next Support.failure(found, :base, :cannot_calculate) unless calculable?(recipe, found, wanted)
+        next Support.failure(found, :base, :cannot_calculate) unless Recipes::KcalVariants.call(recipe:, exclude: wanted).variants.any?(&:base?)
 
         apply(found, ingredient, wanted)
       end
     end
 
-    def calculable?(recipe, found, wanted)
-      if found.target_kcal
-        Recipes::Scale.call(recipe:, target_kcal: found.target_kcal, exclude: wanted).success?
-      else
-        Recipes::KcalVariants.call(recipe:, exclude: wanted).variants.any?(&:base?)
-      end
-    end
-
     def apply(found, ingredient, wanted)
       PantryAllocation.where(meal_plan_entry_id: found.id).delete_all
+      found.update!(target_kcal: nil) # the kcal variants change with the ingredients: back to "as in the recipe"
       if @restore
         found.exclusions.where(recipe_ingredient_id: ingredient.id).delete_all
       else

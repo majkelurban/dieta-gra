@@ -79,6 +79,7 @@ pl:
     email: "E-mail"
     password: "Hasło"
   meal:
+    ingredient_removed: "usunięty"
     ingredient_edit: "Zmień składniki"
     ingredient_drop: "Usuń"
     ingredient_restore: "Przywróć"

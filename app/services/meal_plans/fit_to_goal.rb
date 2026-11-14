@@ -94,7 +94,7 @@ module MealPlans
       goal = UserGoal.find_by(user_id: @user.id)&.calorie_goal
       return failure(:no_goal) if goal.nil?
 
-      entries = @user.meal_plan_entries.uneaten.for_day(date).ordered.includes(:product, recipe: { ingredients: :product }).to_a
+      entries = @user.meal_plan_entries.uneaten.for_day(date).ordered.includes(:product, :exclusions, recipe: { ingredients: :product }).to_a
       chosen = entries.select { @entry_ids.include?(_1.id.to_s) }
       # A product amount is fixed, so it cannot be chosen; it counts as a fixed part of the day.
       return failure(:not_found) if chosen.size != @entry_ids.size || chosen.any?(&:product?)

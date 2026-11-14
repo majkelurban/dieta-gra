@@ -72,12 +72,15 @@
           <% excluded = entry.excluded_ingredient_ids %>
           <% recipe.ingredients.sort_by { _1.product.name }.each do |ing| %>
             <% out = excluded.include?(ing.id) %>
+            <% last = !out && recipe.ingredients.size - excluded.size <= 1 %>
             <li class="flex items-center justify-between gap-3 py-2 text-sm">
-              <span class="<%= "line-through text-muted" if out %>"><%= ing.product.name %></span>
+              <span class="<%= "line-through text-muted" if out %>"><%= ing.product.name %><% if out %><span class="sr-only"> (<%= t("meal.ingredient_removed") %>)</span><% end %></span>
+              <% unless last %>
               <%= button_to (out ? t("meal.ingredient_restore") : t("meal.ingredient_drop")), ingredient_plan_entry_path(entry),
                             method: :patch, params: { ingredient_id: ing.id, restore: (out ? "1" : nil) }.compact,
                             class: "btn-ghost", form_class: "shrink-0",
                             aria: { label: t(out ? "meal.ingredient_restore_named" : "meal.ingredient_drop_named", name: ing.product.name) } %>
+              <% end %>
             </li>
           <% end %>
         </ul>

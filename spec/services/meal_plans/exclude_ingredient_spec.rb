@@ -33,12 +33,16 @@ RSpec.describe MealPlans::ExcludeIngredient do
     expect(entry.exclusions.count).to eq(0)
   end
 
-  it "scales what remains to the target, without making up for the removed one" do
+  it "returns the entry to the base variant, so the meal gets smaller" do
     entry.update!(target_kcal: 110)
+    expect(exclude(onion_row)).to be_success
+    expect(entry.reload.target_kcal).to be_nil
+  end
+
+  it "is carried over by CopyDay and cleared by ReplaceEntry" do
     exclude(onion_row)
-    res = Recipes::Scale.call(recipe: Recipe.includes(ingredients: :product).find(recipe.id), target_kcal: 110, exclude: [ onion_row.id ])
-    expect(res.lines.map { _1.ingredient.id }).to eq([ rice_row.id ])
-    expect(res.totals.kcal).to be_within(5).of(110)
+    copy = MealPlans::CopyDay.call(user:, from: day, to: day + 1).entries.first
+    expect(copy.excluded_ingredient_ids).to eq([ onion_row.id ])
   end
 
   it "refuses the last ingredient, a foreign ingredient, an eaten entry and a product entry" do

@@ -50,16 +50,25 @@ module MealPlans
     def copy(from, to, types)
       taken = MealPlanEntry.where(user_id: @user.id, planned_on: to, meal_type: types).distinct.pluck(:meal_type)
       sources = MealPlanEntry.where(user_id: @user.id, planned_on: from, meal_type: types - taken)
-                             .ordered.includes(:recipe, :product).to_a
+                             .ordered.includes(:exclusions, :recipe, :product).to_a
       created = []
       sources.each do |src|
         res = add(src, to)
         next if res.nil?
         return Result.new(entries: [], skipped: taken, error: :copy_failed) unless res.success?
 
+        carry_exclusions(src, res.entry)
         created << res.entry
       end
       Result.new(entries: created, skipped: taken, error: nil)
+    end
+
+    # Keeps "no onion" on the copy (only ingredients the recipe still has).
+    def carry_exclusions(src, copy)
+      return if src.product?
+
+      ids = src.excluded_ingredient_ids & RecipeIngredient.where(recipe_id: src.recipe_id).pluck(:id)
+      ids.each { copy.exclusions.create!(recipe_ingredient_id: _1) }
     end
 
     # nil when the source is no longer visible to the user.
