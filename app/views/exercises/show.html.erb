@@ -1,0 +1,31 @@
+<% content_for :title, @exercise.display_name %>
+<%= link_to t("exercises.back"), exercises_path, class: "text-sm text-muted" %>
+<h1 class="mt-2 text-2xl"><%= @exercise.display_name %></h1>
+<p class="text-sm text-muted"><%= t("exercises.groups.#{@exercise.muscle_group}") %> · <%= t("exercises.kinds.#{@exercise.kind}") %><%= " · #{@exercise.equipment}" if @exercise.equipment %></p>
+
+<%= button_to (@open ? t("workouts.add_to_open") : t("workouts.start_with")), workout_sets_path(exercise_id: @exercise.id), class: "btn-primary mt-4 w-full", data: { add_set: true } %>
+
+<% h = @history %>
+<% if h.sessions.any? %>
+  <section class="card mt-4" data-records>
+    <h2 class="text-base"><%= t("workouts.records") %></h2>
+    <dl class="mt-2 grid grid-cols-3 gap-2 text-center">
+      <div><dt class="text-xs text-muted"><%= t("workouts.max_weight") %></dt><dd class="font-semibold"><%= number_with_precision(h.max_weight, precision: 1, strip_insignificant_zeros: true) %> kg</dd></div>
+      <div><dt class="text-xs text-muted"><%= t("workouts.best_1rm") %></dt><dd class="font-semibold">~<%= number_with_precision(h.best_1rm, precision: 1, strip_insignificant_zeros: true) %> kg</dd></div>
+      <div><dt class="text-xs text-muted"><%= t("workouts.best_volume") %></dt><dd class="font-semibold"><%= h.best_volume.round %> kg</dd></div>
+    </dl>
+  </section>
+  <h2 class="mt-5 text-lg"><%= t("workouts.history") %></h2>
+  <ul class="mt-2 divide-y divide-line rounded-2xl border border-line bg-surface">
+    <% h.sessions.each_with_index do |s, i| %>
+      <% older = h.sessions[i + 1] %>
+      <li class="px-4 py-2" data-session="<%= s.date.iso8601 %>">
+        <div class="flex items-baseline justify-between"><span class="text-sm text-muted"><%= l(s.date, format: :long) %></span>
+          <% if older %><% diff = s.volume - older.volume %><span class="text-xs <%= diff >= 0 ? 'text-ok' : 'text-muted' %>"><%= diff >= 0 ? "+" : "−" %><%= diff.abs.round %> kg</span><% end %></div>
+        <p class="font-medium"><%= s.sets.map { |x| @exercise.kind == "reps" ? "#{number_with_precision(x.weight_kg, precision: 1, strip_insignificant_zeros: true)}×#{x.reps}" : (x.seconds ? "#{x.seconds} s" : "#{x.distance_m} m") }.join(", ") %></p>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="card mt-4 text-muted"><%= t("workouts.no_history") %></p>
+<% end %>
