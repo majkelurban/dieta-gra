@@ -1,0 +1,38 @@
+<% content_for :title, t("pantry.add") %>
+<header class="flex items-center gap-2">
+  <%= link_to pantry_items_path, class: "btn-ghost w-11", "aria-label": t("pantry.back_list") do %><span aria-hidden="true">‹</span><% end %>
+  <h1 class="text-xl"><%= t("pantry.add") %></h1>
+</header>
+
+<% if @product %>
+  <%= form_with url: pantry_items_path, method: :post, class: "card mt-4 space-y-3" do |f| %>
+    <%= hidden_field_tag :product_id, @product.id %>
+    <p class="font-medium"><%= @product.name %></p>
+    <div>
+      <%= label_tag :amount, t("pantry.amount", unit: t("pantry.units.#{@product.counted_in_pieces ? "piece" : "g"}")), class: "block text-xs uppercase tracking-wide text-muted" %>
+      <%= text_field_tag :amount, params[:amount], inputmode: "decimal", required: true, autofocus: true, class: "mt-1 w-full" %>
+    </div>
+    <div>
+      <%= label_tag :expires_on, t("pantry.expires_on"), class: "block text-xs uppercase tracking-wide text-muted" %>
+      <%= date_field_tag :expires_on, params[:expires_on], class: "mt-1 w-full" %>
+    </div>
+    <%= f.submit t("pantry.save"), class: "btn-primary w-full" %>
+  <% end %>
+<% else %>
+  <%= form_with url: new_pantry_item_path, method: :get, class: "mt-4" do %>
+    <%= label_tag :q, t("pantry.search"), class: "sr-only" %>
+    <%= search_field_tag :q, @query, placeholder: t("pantry.search"), class: "w-full", autofocus: true %>
+  <% end %>
+  <ul class="mt-3 space-y-2" data-pantry-products>
+    <% @products.each do |product| %>
+      <li>
+        <%= link_to new_pantry_item_path(product_id: product.id), class: "card flex min-h-14 items-center justify-between gap-3 !px-3 !py-2.5" do %>
+          <span class="min-w-0">
+            <span class="block truncate font-medium"><%= product.name %></span>
+            <span class="block truncate text-xs text-muted"><%= product.category.name %></span>
+          </span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

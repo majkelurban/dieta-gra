@@ -4,3 +4,6 @@
   <p class="text-muted"><%= Current.user.email_address %></p>
   <%= button_to t("profile.sign_out"), session_path, method: :delete, class: "btn-ghost mt-4" %>
 </div>
+<%= link_to pantry_items_path, class: "card mt-3 flex min-h-14 items-center justify-between gap-3", data: { pantry_link: true } do %>
+  <span class="font-medium"><%= t("pantry.title") %></span><span class="text-muted" aria-hidden="true">›</span>
+<% end %>
