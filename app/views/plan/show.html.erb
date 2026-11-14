@@ -151,6 +151,19 @@
   <p class="mt-1 text-xs text-muted"><%= t("energy.approx") %></p>
 </section>
 
+<section class="card mt-4" data-workout-card>
+  <h2 class="text-base"><%= t("workouts.card_title") %></h2>
+  <% if @open_workout %>
+    <%= link_to t("workouts.resume_btn"), workout_path(@open_workout), class: "btn-primary mt-2 w-full" %>
+  <% elsif @next_template %>
+    <p class="text-sm text-muted"><%= t("workouts.next_up", name: @next_template.name) %></p>
+    <%= button_to t("workouts.start"), workouts_path(template_id: @next_template.id), class: "btn-primary mt-2 w-full" %>
+  <% else %>
+    <%= link_to t("workouts.start"), exercises_path, class: "btn-primary mt-2 w-full" %>
+  <% end %>
+  <%= link_to t("workouts.add_simple"), exercises_path, class: "mt-2 block text-center text-sm text-accent underline" %>
+</section>
+
 <section class="card mt-4" aria-label="<%= t("plan.summary") %>">
   <p class="flex items-baseline justify-between">
     <span class="text-2xl font-semibold"><%= number_with_precision(eaten_kcal, precision: 0) %> <span class="text-sm font-normal text-muted"><%= t("plan.kcal") %></span></span>

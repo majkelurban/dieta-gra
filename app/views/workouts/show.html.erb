@@ -5,11 +5,28 @@
 
 <% open = @workout.open? %>
 <% unless open %>
+  <% broken = ExerciseRecord.where(user: Current.user, workout_set_id: @workout.sets.map(&:id)).where.not(previous_value: nil).includes(:exercise) %>
+  <% if broken.any? %>
+    <section class="card mt-3 border-accent" data-new-records>
+      <h2 class="text-base">🏆 <%= t("workouts.new_records") %></h2>
+      <ul class="mt-1 text-sm"><% broken.each do |r| %><li><%= r.exercise.display_name %>: <%= t("workouts.record_kinds.#{r.kind}") %> <%= number_with_precision(r.value, precision: 1, strip_insignificant_zeros: true) %> <span class="text-muted">(<%= number_with_precision(r.previous_value, precision: 1, strip_insignificant_zeros: true) %>)</span></li><% end %></ul>
+    </section>
+  <% end %>
+<% end %>
+<% unless open %>
   <%= form_with url: workout_templates_path, class: "card mt-3 flex gap-2", data: { turbo: false, save_template: true } do %>
     <%= hidden_field_tag :workout_id, @workout.id %>
     <%= text_field_tag :name, nil, placeholder: t("workouts.templates.name_ph"), "aria-label": t("workouts.templates.name_ph"), maxlength: 60, class: "field" %>
     <%= submit_tag t("workouts.templates.from_workout"), class: "btn-primary" %>
   <% end %>
+<% end %>
+<% if open %>
+  <div data-controller="rest-timer" class="contents">
+    <div data-rest-timer-target="bar" hidden class="fixed inset-x-0 bottom-20 z-20 mx-auto flex w-fit items-center gap-3 rounded-full bg-accent px-4 py-2 text-on-accent shadow-lg" data-rest-bar>
+      <span><%= t("workouts.rest") %> <b data-rest-timer-target="label"></b></span>
+      <button type="button" data-action="rest-timer#add" class="text-sm underline">+30 s</button>
+      <button type="button" data-action="rest-timer#skip" class="text-sm underline"><%= t("workouts.skip") %></button>
+    </div>
 <% end %>
 <%= form_with url: workout_path(@workout), method: :patch, data: { turbo: false, controller: ("autosave" if open), action: ("change->autosave#save" if open) } do %>
   <% @groups.each do |exercise, sets| %>
@@ -19,6 +36,8 @@
         <%= link_to exercise.display_name, exercise_path(exercise), class: "font-semibold" %>
         <% if last %><span class="text-xs text-muted"><%= t("workouts.last_time") %> <%= number_with_precision(last.weight_kg, precision: 1, strip_insignificant_zeros: true) %>×<%= last.reps %></span><% end %>
       </div>
+      <% hint = (Workouts::Suggest.call(user: Current.user, exercise: exercise) if open) %>
+      <% if hint %><p class="text-xs text-ok" data-suggestion><%= t("workouts.suggest", kg: number_with_precision(hint, precision: 1, strip_insignificant_zeros: true)) %></p><% end %>
       <% sets.each do |s| %>
         <div class="mt-2 flex items-center gap-2" data-workout-set="<%= s.set_number %>">
           <span class="w-5 text-sm text-muted"><%= s.set_number %></span>
@@ -31,7 +50,7 @@
             <%= text_field_tag "sets[#{s.id}][distance_m]", s.distance_m, id: nil, inputmode: "numeric", placeholder: "m", "aria-label": "m", class: "field w-24", disabled: !open %>
           <% end %>
           <% if open %>
-            <button type="submit" name="toggle" value="<%= s.id %>" class="<%= s.completed ? 'bg-ok text-on-accent' : 'bg-surface-2 text-muted' %> ml-auto size-11 rounded-xl text-lg" aria-label="<%= t("workouts.tick") %>"><%= s.completed ? "✓" : "○" %></button>
+            <button type="submit" name="toggle" value="<%= s.id %>" <%= 'data-action=click->rest-timer#start'.html_safe unless s.completed %> class="<%= s.completed ? 'bg-ok text-on-accent' : 'bg-surface-2 text-muted' %> ml-auto size-11 rounded-xl text-lg" aria-label="<%= t("workouts.tick") %>"><%= s.completed ? "✓" : "○" %></button>
           <% elsif s.completed %>
             <span class="ml-auto text-ok">✓</span>
           <% end %>
@@ -62,3 +81,4 @@
     <button type="submit" name="finish" value="1" class="btn-primary mt-4 w-full" data-finish-workout><%= t("workouts.finish") %></button>
   <% end %>
 <% end %>
+<% if open %></div><% end %>

@@ -625,6 +625,20 @@ pl:
       jump_rope: "Skakanka"
       other: "Inne"
   workouts:
+    history_title: "Historia treningów"
+    no_workouts: "Jeszcze nie ma zakończonych treningów."
+    new_records: "Nowe rekordy"
+    rest: "Odpoczynek"
+    skip: "Pomiń"
+    suggest: "Propozycja: %{kg} kg (ostatnio wszystkie serie na maks. powtórzeń)."
+    next_up: "Następny: %{name}"
+    add_simple: "Zapisz prostą aktywność (spacer, rower)"
+    record_kinds:
+      max_weight: "maks. ciężar"
+      max_reps: "maks. powt."
+      max_volume: "objętość serii"
+      best_time: "najlepszy czas"
+      best_distance: "najlepszy dystans"
     templates:
       title: "Szablony"
       edit: "Edytuj"

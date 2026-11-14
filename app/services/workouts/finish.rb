@@ -22,6 +22,7 @@ module Workouts
         @workout.update!(finished_at: finished)
         log = @workout.user.activity_logs.create!(performed_on: @workout.performed_on, sport: "strength", minutes: @workout.minutes.clamp(1, 1440))
         @workout.update!(activity_log: log)
+        UpdateRecords.call(workout: @workout.reload)
         :finished
       end
     end

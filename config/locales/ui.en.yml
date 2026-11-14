@@ -625,6 +625,20 @@ en:
       jump_rope: "Jump rope"
       other: "Other"
   workouts:
+    history_title: "Workout history"
+    no_workouts: "No finished workouts yet."
+    new_records: "New records"
+    rest: "Rest"
+    skip: "Skip"
+    suggest: "Suggestion: %{kg} kg (all sets hit the top reps last time)."
+    next_up: "Next: %{name}"
+    add_simple: "Log a simple activity (walk, bike)"
+    record_kinds:
+      max_weight: "max weight"
+      max_reps: "max reps"
+      max_volume: "set volume"
+      best_time: "best time"
+      best_distance: "best distance"
     templates:
       title: "Templates"
       edit: "Edit"
