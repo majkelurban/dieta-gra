@@ -62,6 +62,13 @@ class PantryItemsController < ApplicationController
                 **(result.success? ? { notice: t("flash.pantry.removed") } : { alert: t("flash.pantry.remove_failed") })
   end
 
+  # Sets or clears the expiry date of one batch (merges into the batch with the same date if there is one).
+  def expiry
+    item = Current.user.pantry_items.find(params[:id])
+    result = Pantry::SetExpiry.call(user: Current.user, item:, expires_on: params[:expires_on].to_s)
+    redirect_to pantry_items_path, status: :see_other, **(result.success? ? { notice: t("pantry.expiry_saved") } : { alert: t("flash.pantry.update_failed") })
+  end
+
   # "Dopisz do zakupów": puts the product on the chosen open shopping list (param list_id), else the newest.
   def shop
     item = Current.user.pantry_items.includes(:product).find(params[:id])

@@ -69,3 +69,24 @@ RSpec.describe "Pantry screen with batches", type: :request do
     expect(product_row.css("[data-batch-date]").size).to eq(2)
   end
 end
+
+RSpec.describe "Pantry expiry change and purchased date", type: :request do
+  it "sets a date, merges into a batch with the same date, and stocks the date from the shopping list" do
+    user = create_user
+    sign_in(user)
+    rice = create_product(owner: user, name: "Rice")
+    a = Pantry::AddItem.call(user:, product: rice, grams: 100).item
+    b = Pantry::AddItem.call(user:, product: rice, grams: 50, expires_on: Date.current + 9).item
+    patch expiry_pantry_item_path(a, expires_on: (Date.current + 9).iso8601)
+    expect(PantryItem.where(product: rice).pluck(:quantity, :expires_on)).to eq([ [ 150, Date.current + 9 ] ])
+    patch expiry_pantry_item_path(b, expires_on: "")
+    expect(b.reload.expires_on).to be_nil
+    patch expiry_pantry_item_path(b, expires_on: "junk")
+    expect(b.reload.expires_on).to be_nil
+    list = user.shopping_lists.create!(name: "W", from_date: Date.current, to_date: Date.current)
+    item = list.items.create!(name: "Rice", product: rice, quantity: 60, unit: "g", bought: true, position: 0)
+    patch purchased_shopping_list_item_path(list, item, bought_quantity: "120", expires_on: (Date.current + 30).iso8601)
+    post finish_shopping_list_path(list)
+    expect(PantryItem.where(product: rice, expires_on: Date.current + 30).sole.quantity).to eq(120)
+  end
+end

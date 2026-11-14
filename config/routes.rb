@@ -25,6 +25,7 @@ Rails.application.routes.draw do
   resource :expiring_dismissal, only: :create
   resources :pantry_items, only: %i[index new create update destroy] do
     post :shop, on: :member
+    patch :expiry, on: :member
   end
   resources :supplements, only: %i[index new create edit update destroy] do
     post :toggle, on: :member

@@ -4,10 +4,11 @@ module Shopping
   class SetPurchased
     def self.call(...) = new(...).call
 
-    def initialize(user:, item_id:, quantity:)
+    def initialize(user:, item_id:, quantity:, expires_on: nil)
       @user = user
       @item_id = item_id
       @quantity = quantity
+      @expires_on = expires_on
     end
 
     def call
@@ -20,6 +21,7 @@ module Shopping
         return AddItem::Result.new(item:, error: :closed) unless item.shopping_list.open?
 
         item.bought_quantity = @quantity
+        item.expires_on = @expires_on
         item.save ? AddItem::Result.new(item:, error: nil) : AddItem::Result.new(item:, error: :invalid)
       end
     end
