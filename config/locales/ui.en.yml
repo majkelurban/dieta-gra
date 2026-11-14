@@ -126,6 +126,30 @@ en:
     steps_hint: "Steps:"
     open_plan: "Open the plan"
     no_weight: "No measurement"
+  energy:
+    title: "Energy balance"
+    burned: "Burned"
+    eaten: "Eaten"
+    balance: "Balance"
+    parts:
+      life: "life"
+      steps: "steps"
+    missing: "To estimate the burn, fill in your height, birth year and a weight."
+    fill_profile: "Fill in"
+    approx: "An estimate (Mifflin-St Jeor + steps), not a measurement."
+  body_profile:
+    title: "Data for the burn estimate"
+    why: "Height, birth year and sex are only used to estimate resting kcal. They stay with you."
+    height: "Height (cm)"
+    birth_year: "Birth year"
+    sex: "Sex"
+    sexes:
+      unspecified: "Prefer not to say"
+      male: "Male"
+      female: "Female"
+    save: "Save"
+    saved: "Saved."
+    invalid: "Check the data: height 80-250 cm, year 1900-2100."
   steps:
     title: "Steps"
     enter: "Step count"

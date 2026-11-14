@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -456,11 +456,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_190000) do
     t.datetime "updated_at", null: false
     t.decimal "waist_goal_cm", precision: 5, scale: 1
     t.decimal "belly_goal_cm", precision: 5, scale: 1
+    t.integer "height_cm"
+    t.integer "birth_year"
+    t.string "sex", default: "unspecified", null: false
     t.check_constraint "belly_goal_cm IS NULL OR belly_goal_cm >= 10::numeric AND belly_goal_cm <= 300::numeric", name: "user_goals_belly_goal_cm_check"
+    t.check_constraint "birth_year IS NULL OR birth_year >= 1900 AND birth_year <= 2100", name: "user_goals_birth_year_check"
     t.check_constraint "calorie_goal >= 1 AND calorie_goal <= 20000", name: "user_goals_calorie_goal_check"
     t.check_constraint "carbs_goal_g IS NULL OR carbs_goal_g >= 0 AND carbs_goal_g <= 2000", name: "user_goals_carbs_goal_g_check"
     t.check_constraint "fat_goal_g IS NULL OR fat_goal_g >= 0 AND fat_goal_g <= 1000", name: "user_goals_fat_goal_g_check"
+    t.check_constraint "height_cm IS NULL OR height_cm >= 80 AND height_cm <= 250", name: "user_goals_height_cm_check"
     t.check_constraint "protein_goal_g >= 0 AND protein_goal_g <= 1000", name: "user_goals_protein_goal_g_check"
+    t.check_constraint "sex::text = ANY (ARRAY['male'::character varying, 'female'::character varying, 'unspecified'::character varying]::text[])", name: "user_goals_sex_check"
     t.check_constraint "steps_goal >= 0 AND steps_goal <= 200000", name: "user_goals_steps_goal_check"
     t.check_constraint "waist_goal_cm IS NULL OR waist_goal_cm >= 10::numeric AND waist_goal_cm <= 300::numeric", name: "user_goals_waist_goal_cm_check"
     t.check_constraint "weight_goal_kg IS NULL OR weight_goal_kg > 0::numeric AND weight_goal_kg < 1000::numeric", name: "user_goals_weight_goal_kg_check"

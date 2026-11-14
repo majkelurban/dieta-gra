@@ -29,7 +29,7 @@ RSpec.describe "Steps", type: :request do
       post steps_path, params: { steps: "oops" }
       expect(flash[:alert]).to be_present
       get root_path
-      expect(Nokogiri::HTML(response.body).css("[data-ring]").map { _1["data-ring"] }).to eq(%w[kcal protein steps])
+      expect(Nokogiri::HTML(response.body).css("[data-ring]").map { _1["data-ring"] }).to eq(%w[kcal burned steps])
       get root_path(date: yesterday.iso8601)
       doc = Nokogiri::HTML(response.body)
       expect(doc.at_css("[data-ring=steps]")["data-ring-percent"]).to eq((3500 * 100 / goal).to_s)

@@ -34,6 +34,7 @@ Rails.application.routes.draw do
     post :shop, on: :member
   end
   resources :steps, only: :create
+  resource :body_profile, only: :update
   resources :measurements, only: %i[index create] do
     patch :goals, on: :collection
   end

@@ -126,6 +126,30 @@ pl:
     steps_hint: "Kroki:"
     open_plan: "Otwórz plan"
     no_weight: "Brak pomiaru"
+  energy:
+    title: "Bilans energii"
+    burned: "Spalone"
+    eaten: "Zjedzone"
+    balance: "Bilans"
+    parts:
+      life: "życie"
+      steps: "kroki"
+    missing: "Żeby policzyć spalanie, uzupełnij wzrost, rok urodzenia i wagę."
+    fill_profile: "Uzupełnij"
+    approx: "To szacunek (wzór Mifflina-St Jeora + kroki), nie pomiar."
+  body_profile:
+    title: "Dane do liczenia spalania"
+    why: "Wzrost, rok urodzenia i płeć służą tylko do oszacowania, ile kcal spalasz w spoczynku. Zostaje u Ciebie."
+    height: "Wzrost (cm)"
+    birth_year: "Rok urodzenia"
+    sex: "Płeć"
+    sexes:
+      unspecified: "Wolę nie podawać"
+      male: "Mężczyzna"
+      female: "Kobieta"
+    save: "Zapisz"
+    saved: "Zapisano dane."
+    invalid: "Sprawdź dane: wzrost 80–250 cm, rok 1900–2100."
   steps:
     title: "Kroki"
     enter: "Liczba kroków"
