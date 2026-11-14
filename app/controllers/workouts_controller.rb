@@ -1,7 +1,7 @@
 # The workout screen: one form for the whole open workout, so nothing typed is lost.
 class WorkoutsController < ApplicationController
   def create
-    redirect_to workout_path(Workouts::Start.call(user: Current.user)), status: :see_other
+    redirect_to workout_path(Workouts::Start.call(user: Current.user, template: Current.user.workout_templates.find_by(id: params[:template_id]))), status: :see_other
   end
 
   def show

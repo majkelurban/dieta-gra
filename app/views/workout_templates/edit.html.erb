@@ -1,0 +1,26 @@
+<% content_for :title, @template.name %>
+<%= link_to t("workouts.templates.back"), workout_templates_path, class: "text-sm text-muted" %>
+<%= form_with url: workout_template_path(@template), method: :patch, class: "mt-2", data: { turbo: false } do %>
+  <%= text_field_tag :name, @template.name, maxlength: 60, "aria-label": t("workouts.templates.name_ph"), class: "field text-xl font-semibold" %>
+  <% @template.items.includes(:exercise).each_with_index do |item, i| %>
+    <div class="card mt-3 flex items-center gap-2" data-template-item="<%= item.exercise.slug || item.exercise_id %>">
+      <span class="grow font-medium"><%= item.exercise.display_name %></span>
+      <%= text_field_tag "sets[#{item.id}]", item.target_sets, id: nil, inputmode: "numeric", "aria-label": t("workouts.templates.sets"), class: "field w-14 text-center" %>
+      <span class="text-xs text-muted"><%= t("workouts.templates.sets") %></span>
+      <button type="submit" name="up" value="<%= item.id %>" class="size-9 rounded-lg bg-surface-2" aria-label="↑" <%= "disabled" if i.zero? %>>↑</button>
+      <button type="submit" name="down" value="<%= item.id %>" class="size-9 rounded-lg bg-surface-2" aria-label="↓">↓</button>
+      <button type="submit" name="remove" value="<%= item.id %>" class="size-9 rounded-lg bg-surface-2 text-muted" aria-label="<%= t("activity.remove") %>">✕</button>
+    </div>
+  <% end %>
+  <details class="card mt-4" <%= "open" if @template.items.empty? %>>
+    <summary class="cursor-pointer font-semibold text-accent"><%= t("workouts.add_exercise") %></summary>
+    <% @catalog.each do |group, list| %>
+      <h3 class="mt-3 text-xs uppercase text-muted"><%= t("exercises.groups.#{group}") %></h3>
+      <div class="mt-1 flex flex-wrap gap-2">
+        <% list.each do |e| %><button type="submit" name="add" value="<%= e.id %>" class="rounded-full bg-surface-2 px-3 py-1.5 text-sm" data-pick="<%= e.slug || e.id %>"><%= e.display_name %></button><% end %>
+      </div>
+    <% end %>
+  </details>
+  <%= submit_tag t("workouts.templates.save"), class: "btn-primary mt-4 w-full" %>
+<% end %>
+<%= button_to t("workouts.templates.delete"), workout_template_path(@template), method: :delete, class: "mt-3 w-full text-sm text-muted underline", form: { data: { turbo_confirm: t("workouts.templates.confirm") } } %>

@@ -4,6 +4,13 @@
 <p class="text-sm text-muted"><%= l(@workout.performed_on, format: :long) %><% unless @workout.open? %> · <%= @workout.minutes %> min · <%= @workout.volume.round %> kg<% end %></p>
 
 <% open = @workout.open? %>
+<% unless open %>
+  <%= form_with url: workout_templates_path, class: "card mt-3 flex gap-2", data: { turbo: false, save_template: true } do %>
+    <%= hidden_field_tag :workout_id, @workout.id %>
+    <%= text_field_tag :name, nil, placeholder: t("workouts.templates.name_ph"), "aria-label": t("workouts.templates.name_ph"), maxlength: 60, class: "field" %>
+    <%= submit_tag t("workouts.templates.from_workout"), class: "btn-primary" %>
+  <% end %>
+<% end %>
 <%= form_with url: workout_path(@workout), method: :patch, data: { turbo: false, controller: ("autosave" if open), action: ("change->autosave#save" if open) } do %>
   <% @groups.each do |exercise, sets| %>
     <% last = WorkoutSet.joins(:workout).merge(Workout.finished).where(workouts: { user_id: Current.user.id }, exercise_id: exercise.id, completed: true).order("workouts.performed_on DESC").first %>
