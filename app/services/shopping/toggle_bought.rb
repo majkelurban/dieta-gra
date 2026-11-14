@@ -15,10 +15,15 @@ module Shopping
 
       item = ShoppingListItem.joins(:shopping_list).where(shopping_lists: { user_id: @user.id }).find_by(id: @item_id)
       return AddItem::Result.new(item: nil, error: :not_found) if item.nil?
-      return AddItem::Result.new(item:, error: :closed) unless item.shopping_list.open?
+      item.shopping_list.with_lock do
+        return AddItem::Result.new(item:, error: :closed) unless item.shopping_list.open?
 
-      item.update!(bought: @bought.nil? ? !item.bought : @bought)
-      AddItem::Result.new(item:, error: nil)
+        item = ShoppingListItem.find_by(id: item.id)
+        return AddItem::Result.new(item: nil, error: :not_found) if item.nil?
+
+        item.update!(bought: @bought.nil? ? !item.bought : @bought)
+        AddItem::Result.new(item:, error: nil)
+      end
     end
   end
 end

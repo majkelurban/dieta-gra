@@ -23,10 +23,11 @@ module Shopping
         return Generate::Result.new(list:, skipped: [], error: :closed) unless list.open?
 
         needs, skipped = Shopping::Needed.call(user: @user, from: list.from_date, to: list.to_date)
-        bought = list.items.where(bought: true).where.not(product_id: nil).index_by(&:product_id)
+        bought = list.items.where(bought: true).where.not(product_id: nil).where.not(quantity: nil)
+                     .reorder(nil).group(:product_id, :unit).sum(:quantity)
         list.items.where(bought: false, manual: false).destroy_all
         lines = needs.filter_map { Shopping::Line.for(user: @user, need: _1, from: list.from_date, to: list.to_date) }
-        lines = lines.filter_map { subtract_bought(_1, bought[_1.product.id]) }
+        lines = lines.filter_map { subtract_bought(_1, bought[[ _1.product.id, _1.unit ]]) }
         Shopping::Fill.call(list:, lines:, start_at: (list.items.maximum(:position) || -1) + 1)
       end
       Generate::Result.new(list:, skipped:, error: nil)
@@ -34,10 +35,10 @@ module Shopping
 
     private
 
-    def subtract_bought(line, item)
-      return line unless item&.quantity && item.unit == line.unit
+    def subtract_bought(line, bought_quantity)
+      return line unless bought_quantity
 
-      left = line.quantity - item.quantity
+      left = line.quantity - bought_quantity
       left.positive? ? line.with(quantity: left) : nil
     end
   end

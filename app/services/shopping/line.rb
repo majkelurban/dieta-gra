@@ -10,13 +10,13 @@ module Shopping
       product = need.product
       item = PantryItem.find_by(user_id: user.id, product_id: product.id)
       unit = item ? item.unit : (product.counted_in_pieces && product.grams_per_piece ? "piece" : "g")
+      unit = "g" if unit == "piece" && product.grams_per_piece.nil? # cannot convert, so buy by weight
       wanted = unit == "piece" ? piece_need(product, need.grams) : need.grams.ceil(2)
-      return if wanted.nil?
 
       missing = wanted - stock(item, from, to)
       return unless missing.positive?
 
-      Data.new(product:, quantity: round_up(product, unit, missing), unit:, entries: need.entries)
+      Data.new(product:, quantity: [ round_up(product, unit, missing), BigDecimal("1000000") ].min, unit:, entries: need.entries)
     end
 
     def piece_need(product, grams)

@@ -8,7 +8,7 @@ class ShoppingListsController < ApplicationController
 
   def show
     @list = Current.user.shopping_lists.find(params[:id])
-    @items = @list.items.includes(product: :category, sources: :meal_plan_entry).to_a
+    @items = @list.items.includes(product: :category, sources: { meal_plan_entry: %i[product recipe] }).to_a
     @groups = @items.group_by { _1.product&.category&.name || t("shopping.other") }
   end
 

@@ -36,6 +36,7 @@ pl:
       list_not_found: "Nie ma takiej listy."
       closed: "Ta lista jest zamknięta."
       item_invalid: "Podaj nazwę pozycji."
+      item_quantity_invalid: "Podaj ilość większą od zera (np. 250)."
       item_closed: "Ta lista jest zamknięta."
       item_not_found: "Nie ma takiej pozycji."
       item_list_not_found: "Nie ma takiej listy."

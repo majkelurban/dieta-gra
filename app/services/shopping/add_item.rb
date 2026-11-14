@@ -24,9 +24,13 @@ module Shopping
       return Result.new(item: nil, error: :list_not_found) if list.nil?
       return Result.new(item: nil, error: :closed) unless list.open?
 
-      item = list.items.build(name: @name.to_s, quantity: @quantity, unit: @unit.to_s, manual: true,
-                              position: (list.items.maximum(:position) || -1) + 1)
-      item.save ? Result.new(item:, error: nil) : Result.new(item:, error: :invalid)
+      list.with_lock do
+        return Result.new(item: nil, error: :closed) unless list.open?
+
+        item = list.items.build(name: @name.to_s, quantity: @quantity, unit: @unit.to_s, manual: true,
+                                position: (list.items.maximum(:position) || -1) + 1)
+        item.save ? Result.new(item:, error: nil) : Result.new(item:, error: :invalid)
+      end
     end
   end
 end

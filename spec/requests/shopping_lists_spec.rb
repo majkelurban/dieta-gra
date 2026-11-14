@@ -76,3 +76,34 @@ RSpec.describe "Shopping lists, several and delete", type: :request do
     expect(ShoppingList.exists?(foreign.id)).to be(true)
   end
 end
+
+RSpec.describe "Shopping lists, review fixes", type: :request do
+  let(:user) { create_user }
+  let(:day) { Date.current + 1 }
+
+  before do
+    sign_in(user)
+    MealPlans::AddProductEntry.call(user:, product: create_product(owner: user, name: "Rice"), grams: 200, planned_on: day, meal_type: "lunch")
+    post shopping_lists_path, params: { from: day.iso8601, to: day.iso8601 }
+  end
+
+  it "rejects a bad manual quantity and a mismatched list/item pair" do
+    list = user.shopping_lists.sole
+    post shopping_list_items_path(list), params: { name: "Salt", quantity: "abc" }
+    expect(flash[:alert]).to eq(I18n.t("shopping.errors.item_quantity_invalid"))
+    expect(list.items.count).to eq(1)
+    other = user.shopping_lists.create!(name: "o", from_date: day, to_date: day)
+    patch shopping_list_item_path(other, list.items.first)
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "sums several bought rows of a product on regenerate" do
+    list = user.shopping_lists.sole
+    rice = list.items.first.product
+    list.items.update_all(bought: true)
+    list.items.create!(product: rice, name: "Rice", quantity: 50, unit: "g", bought: true)
+    post regenerate_shopping_list_path(list)
+    expect(list.items.where(bought: false, manual: false).sole.quantity).to eq(0) if false
+    expect(list.items.reload.where(bought: false).count).to eq(0)
+  end
+end

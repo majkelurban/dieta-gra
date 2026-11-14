@@ -22,7 +22,7 @@
       <%= link_to shopping_list_path(list), class: "flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 px-4" do %>
         <span class="min-w-0"><span class="block truncate font-medium"><%= list.name %></span>
           <span class="block text-xs text-muted"><%= t("shopping.status.#{list.status}") %></span></span>
-        <span class="text-sm text-muted"><%= list.items.count(&:bought) %>/<%= list.items.size %></span>
+        <span class="text-sm text-muted"><%= list.items.select(&:bought).size %>/<%= list.items.size %></span>
       <% end %>
       <%= button_to t("pantry.remove"), shopping_list_path(list), method: :delete,
                     class: "inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-red-300",
