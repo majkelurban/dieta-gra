@@ -114,6 +114,17 @@ en:
       bad_date: "Bad date."
       nothing_given: "Enter at least one value."
       invalid: "Bad value. Weight 20-400 kg, body fat 2-70%, circumferences 10-300 cm."
+  steps:
+    title: "Steps"
+    enter: "Step count"
+    placeholder: "e.g. 8500"
+    save: "Save"
+    saved: "Steps saved."
+    ring: "Steps: %{steps} of %{goal}"
+    errors:
+      user_required: "Please sign in again."
+      bad_date: "Bad date."
+      invalid: "Enter a step count (0-200,000)."
   supplements:
     title: "Supplements"
     add: "Add"

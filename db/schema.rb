@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -400,6 +400,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_180000) do
     t.check_constraint "to_date >= from_date", name: "shopping_lists_range_check"
   end
 
+  create_table "step_logs", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.date "logged_on", null: false
+    t.integer "steps", null: false
+    t.string "source", default: "manual", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "logged_on"], name: "index_step_logs_on_user_id_and_logged_on", unique: true
+    t.check_constraint "source::text = ANY (ARRAY['manual'::character varying, 'import'::character varying]::text[])", name: "step_logs_source_check"
+    t.check_constraint "steps >= 0 AND steps <= 200000", name: "step_logs_steps_check"
+  end
+
   create_table "supplement_logs", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.uuid "supplement_id", null: false
@@ -510,6 +522,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_180000) do
   add_foreign_key "shopping_list_items", "products", on_delete: :nullify
   add_foreign_key "shopping_list_items", "shopping_lists", on_delete: :cascade
   add_foreign_key "shopping_lists", "users", on_delete: :cascade
+  add_foreign_key "step_logs", "users", on_delete: :cascade
   add_foreign_key "supplement_logs", "supplements", on_delete: :cascade
   add_foreign_key "supplement_logs", "users", on_delete: :cascade
   add_foreign_key "supplements", "users", on_delete: :cascade
