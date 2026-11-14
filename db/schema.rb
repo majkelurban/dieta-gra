@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -339,6 +339,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_160000) do
     t.datetime "updated_at", null: false
     t.decimal "bought_quantity", precision: 10, scale: 2
     t.date "expires_on"
+    t.decimal "stocked_quantity", precision: 10, scale: 2, default: "0.0", null: false
+    t.date "stocked_expires_on"
     t.index ["product_id"], name: "index_shopping_list_items_on_product_id"
     t.index ["shopping_list_id"], name: "index_shopping_list_items_on_shopping_list_id"
     t.check_constraint "bought_quantity IS NULL OR bought_quantity > 0::numeric AND bought_quantity <= 1000000::numeric", name: "shopping_list_items_bought_quantity_check"

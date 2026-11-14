@@ -42,7 +42,5 @@
 <% end %>
 
 <% if @list.open? %>
-  <%= button_to t("shopping.finish"), finish_shopping_list_path(@list), method: :post, class: "btn-primary mt-6 w-full",
-                form: { data: { turbo_confirm: t("shopping.finish_confirm", count: bought) } } %>
   <%= button_to t("shopping.regenerate"), regenerate_shopping_list_path(@list), method: :post, class: "btn-ghost mt-3 w-full" %>
 <% end %>

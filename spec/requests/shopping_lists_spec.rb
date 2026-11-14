@@ -100,29 +100,10 @@ RSpec.describe "Shopping lists, review fixes", type: :request do
   it "sums several bought rows of a product on regenerate" do
     list = user.shopping_lists.sole
     rice = list.items.first.product
-    list.items.update_all(bought: true)
-    list.items.create!(product: rice, name: "Rice", quantity: 50, unit: "g", bought: true)
+    extra = list.items.create!(product: rice, name: "Rice", quantity: 50, unit: "g", position: 9)
+    [ list.items.first, extra ].each { Shopping::ToggleBought.call(user:, item_id: _1.id, bought: true) }
     post regenerate_shopping_list_path(list)
-    expect(list.items.where(bought: false, manual: false).sole.quantity).to eq(0) if false
     expect(list.items.reload.where(bought: false).count).to eq(0)
-  end
-end
-
-RSpec.describe "Shopping lists, finishing", type: :request do
-  it "closes through the button route and refuses a second time" do
-    user = create_user
-    sign_in(user)
-    day = Date.current + 1
-    MealPlans::AddProductEntry.call(user:, product: create_product(owner: user, name: "Rice"), grams: 200, planned_on: day, meal_type: "lunch")
-    list = Shopping::Generate.call(user:, from: day, to: day).list
-    list.items.update_all(bought: true)
-    post finish_shopping_list_path(list)
-    expect(list.reload.status).to eq("done")
-    expect(user.pantry_items.count).to eq(1)
-    post finish_shopping_list_path(list)
-    expect(flash[:alert]).to be_present
-    get shopping_list_path(list)
-    expect(response.body).not_to include(finish_shopping_list_path(list))
   end
 end
 
@@ -160,5 +141,29 @@ RSpec.describe "Purchased items are tucked away", type: :request do
     doc = Nokogiri::HTML(response.body)
     expect(doc.css("details[data-purchased] [data-shopping-item]").size).to eq(1)
     expect(doc.css("[data-shopping-group] [data-shopping-item]").size).to eq(1)
+  end
+end
+
+RSpec.describe "Shopping lists, pantry stays in step", type: :request do
+  it "stocks on purchase, adds only the difference, takes back on untick, never duplicates" do
+    user = create_user
+    sign_in(user)
+    rice = create_product(owner: user, name: "Rice")
+    list = user.shopping_lists.create!(name: "W", from_date: Date.current, to_date: Date.current)
+    item = list.items.create!(name: "Rice", product: rice, quantity: 60, unit: "g", position: 0)
+    patch shopping_list_item_path(list, item)
+    expect(user.pantry_items.sole.quantity).to eq(60)
+    patch purchased_shopping_list_item_path(list, item, bought_quantity: "120")
+    expect(user.pantry_items.sole.quantity).to eq(120)
+    patch purchased_shopping_list_item_path(list, item, bought_quantity: "120", expires_on: (Date.current + 9).iso8601)
+    expect(user.pantry_items.pluck(:quantity, :expires_on)).to eq([ [ 120, Date.current + 9 ] ])
+    patch purchased_shopping_list_item_path(list, item, bought_quantity: "120", expires_on: (Date.current + 9).iso8601)
+    expect(user.pantry_items.sole.quantity).to eq(120)
+    patch shopping_list_item_path(list, item)
+    expect(user.pantry_items.count).to eq(0)
+    expect(list.reload.status).to eq("open")
+    manual = Shopping::AddItem.call(user:, list:, name: "Salt").item
+    patch shopping_list_item_path(list, manual)
+    expect(user.pantry_items.count).to eq(0)
   end
 end
