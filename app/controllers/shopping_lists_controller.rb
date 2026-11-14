@@ -37,6 +37,13 @@ class ShoppingListsController < ApplicationController
                 **(result.success? ? { notice: skipped_notice(result) } : { alert: t("shopping.errors.#{result.error}") })
   end
 
+  def finish
+    list = Current.user.shopping_lists.find(params[:id])
+    result = Shopping::Finish.call(user: Current.user, list:)
+    redirect_to shopping_list_path(list), status: :see_other,
+                **(result.success? ? { notice: t("shopping.finished", count: result.added) } : { alert: t("shopping.errors.#{result.error}") })
+  end
+
   private
 
   def skipped_notice(result)

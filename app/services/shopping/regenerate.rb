@@ -23,8 +23,8 @@ module Shopping
         return Generate::Result.new(list:, skipped: [], error: :closed) unless list.open?
 
         needs, skipped = Shopping::Needed.call(user: @user, from: list.from_date, to: list.to_date)
-        bought = list.items.where(bought: true).where.not(product_id: nil).where.not(quantity: nil)
-                     .reorder(nil).group(:product_id, :unit).sum(:quantity)
+        bought = list.items.where(bought: true).where.not(product_id: nil)
+                     .reorder(nil).group(:product_id, :unit).sum("COALESCE(bought_quantity, quantity)")
         list.items.where(bought: false, manual: false).destroy_all
         lines = needs.filter_map { Shopping::Line.for(user: @user, need: _1, from: list.from_date, to: list.to_date) }
         lines = lines.filter_map { subtract_bought(_1, bought[[ _1.product.id, _1.unit ]]) }

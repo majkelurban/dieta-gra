@@ -107,3 +107,40 @@ RSpec.describe "Shopping lists, review fixes", type: :request do
     expect(list.items.reload.where(bought: false).count).to eq(0)
   end
 end
+
+RSpec.describe "Shopping lists, finishing", type: :request do
+  it "closes through the button route and refuses a second time" do
+    user = create_user
+    sign_in(user)
+    day = Date.current + 1
+    MealPlans::AddProductEntry.call(user:, product: create_product(owner: user, name: "Rice"), grams: 200, planned_on: day, meal_type: "lunch")
+    list = Shopping::Generate.call(user:, from: day, to: day).list
+    list.items.update_all(bought: true)
+    post finish_shopping_list_path(list)
+    expect(list.reload.status).to eq("done")
+    expect(user.pantry_items.count).to eq(1)
+    post finish_shopping_list_path(list)
+    expect(flash[:alert]).to be_present
+    get shopping_list_path(list)
+    expect(response.body).not_to include(finish_shopping_list_path(list))
+  end
+end
+
+RSpec.describe "Shopping lists, really bought", type: :request do
+  it "saves the amount from the item form and rejects junk" do
+    user = create_user
+    sign_in(user)
+    day = Date.current + 1
+    MealPlans::AddProductEntry.call(user:, product: create_product(owner: user, name: "Cheese"), grams: 60, planned_on: day, meal_type: "lunch")
+    list = Shopping::Generate.call(user:, from: day, to: day).list
+    item = list.items.first
+    item.update!(bought: true)
+    get shopping_list_path(list)
+    expect(response.body).to include(purchased_shopping_list_item_path(list, item))
+    patch purchased_shopping_list_item_path(list, item), params: { bought_quantity: "120" }
+    expect(item.reload.bought_quantity).to eq(120)
+    patch purchased_shopping_list_item_path(list, item), params: { bought_quantity: "abc" }
+    expect(flash[:alert]).to be_present
+    expect(item.reload.bought_quantity).to eq(120)
+  end
+end

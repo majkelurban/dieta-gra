@@ -25,7 +25,10 @@ Rails.application.routes.draw do
   resources :pantry_items, only: %i[index new create update destroy]
   resources :shopping_lists, only: %i[index show create destroy] do
     post :regenerate, on: :member
-    resources :items, controller: "shopping_list_items", only: %i[create update]
+    post :finish, on: :member
+    resources :items, controller: "shopping_list_items", only: %i[create update] do
+      patch :purchased, on: :member
+    end
   end
   resources :meal_additions, only: %i[new create]
   resources :product_logs, only: %i[new create destroy]
