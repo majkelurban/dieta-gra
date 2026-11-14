@@ -93,20 +93,18 @@ class PlanEntriesController < ApplicationController
   # Back to the day the user was looking at (`back` param, e.g. when resolving an overdue entry
   # from today's screen), otherwise to the entry's own day.
   def back_path(entry)
-    return root_path if params[:back] == "today"
-
     date = FoodLog::Entries.parse_date(params[:back])
-    return plan_path(date:) if date
+    return root_path(date:) if date
 
     # Acting from the plan itself: go back to the exact same URL, so Turbo morphs in place (no jump to the top).
     from_plan = plan_referer
-    from_plan || plan_path(date: entry.planned_on)
+    from_plan || root_path(date: entry.planned_on)
   end
 
   # Path (with query) of the plan page the request came from, or nil.
   def plan_referer
     uri = URI.parse(request.referer.to_s)
-    return nil unless uri.host == request.host && uri.path == plan_path
+    return nil unless uri.host == request.host && uri.path == root_path
 
     [ uri.path, uri.query ].compact.join("?")
   rescue URI::InvalidURIError

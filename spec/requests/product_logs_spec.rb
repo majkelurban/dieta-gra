@@ -8,9 +8,9 @@ RSpec.describe "Logging products", type: :request do
   before { sign_in(user) }
 
   it "has an Add product button on every slot of today and of future days" do
-    get plan_path
+    get root_path
     expect(Nokogiri::HTML(response.body).css("a[href^='#{new_product_log_path}']").size).to eq(4)
-    get plan_path(date: (today + 1).iso8601)
+    get root_path(date: (today + 1).iso8601)
     expect(Nokogiri::HTML(response.body).css("a[href^='#{new_product_log_path}']").size).to eq(4)
   end
 
@@ -64,11 +64,11 @@ RSpec.describe "Logging products", type: :request do
     it "plans the chosen portion for today (not eaten) and shows it in the plan" do
       expect { save(grams: "150") }.to change(MealPlanEntry, :count).by(1)
       expect(FoodLogEntry.count).to eq(0)
-      expect(response).to redirect_to(plan_path(date: today))
+      expect(response).to redirect_to(root_path(date: today))
       entry = MealPlanEntry.last
       expect(entry).to have_attributes(grams: 150, meal_type: "snack", planned_on: today, product_id: banana.id)
       expect(entry.food_log_entry_id).to be_nil
-      get plan_path
+      get root_path
       expect(response.body).to include(remove_plan_entry_path(entry))
     end
 
@@ -91,11 +91,11 @@ RSpec.describe "Logging products", type: :request do
 
     it "plans (does not log) on a future day" do
       save(grams: "100", date: (today + 1).iso8601)
-      expect(response).to redirect_to(plan_path(date: today + 1))
+      expect(response).to redirect_to(root_path(date: today + 1))
       expect(response).to have_http_status(:see_other)
       expect(FoodLogEntry.count).to eq(0)
       expect(MealPlanEntry.where(product_id: banana.id, planned_on: today + 1, grams: 100).count).to eq(1)
-      get plan_path(date: (today + 1).iso8601)
+      get root_path(date: (today + 1).iso8601)
       expect(response.body).to include(I18n.t("flash.product_logs.planned", name: "Banana"))
     end
 
@@ -122,7 +122,7 @@ RSpec.describe "Logging products", type: :request do
 
     it "deletes the entry" do
       expect { delete product_log_path(entry) }.to change(FoodLogEntry, :count).by(-1)
-      expect(response).to redirect_to(plan_path(date: today))
+      expect(response).to redirect_to(root_path(date: today))
     end
 
     it "does not touch an entry of the plan, nor somebody else's" do
@@ -138,7 +138,7 @@ RSpec.describe "Logging products", type: :request do
     end
 
     it "counts into the day totals while it exists" do
-      get plan_path
+      get root_path
       expect(response.body).to include("90")
     end
   end
@@ -256,7 +256,7 @@ RSpec.describe "Add menu on a slot", type: :request do
 
   it "shows both Add meal and Add product on every slot of today and past days" do
     [ today, today - 1 ].each do |day|
-      get plan_path(date: day.iso8601)
+      get root_path(date: day.iso8601)
       menus = Nokogiri::HTML(response.body).css("[data-add-menu]")
       expect(menus.size).to eq(4)
       menus.each do |menu|
@@ -268,7 +268,7 @@ RSpec.describe "Add menu on a slot", type: :request do
   end
 
   it "shows both Add buttons on future days too" do
-    get plan_path(date: (today + 1).iso8601)
+    get root_path(date: (today + 1).iso8601)
     doc = Nokogiri::HTML(response.body)
     expect(doc.css("[data-add-menu]").size).to eq(4)
     expect(doc.css("a[href^='#{new_meal_addition_path}']").size).to eq(4)
@@ -316,7 +316,7 @@ RSpec.describe "Planning products on future days", type: :request do
     day = today + 2
     save(date: day.iso8601)
     entry = MealPlanEntry.find_by!(product_id: banana.id, planned_on: day)
-    get plan_path(date: day.iso8601)
+    get root_path(date: day.iso8601)
     expect(response.body).to include(remove_plan_entry_path(entry))
     delete remove_plan_entry_path(entry, back: day.iso8601)
     expect(response).to have_http_status(:see_other)

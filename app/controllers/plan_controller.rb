@@ -2,7 +2,7 @@
 class PlanController < ApplicationController
   def show
     @day = MealPlans::DayView.call(user: Current.user, date: params[:date])
-    return redirect_to plan_path, alert: t("flash.plan.invalid_date") unless @day.success?
+    return redirect_to root_path, alert: t("flash.plan.invalid_date") unless @day.success?
 
     @week = FoodLog::WeekSummary.call(user: Current.user, date: @day.date)
     @copy_days = MealPlans::CopyCandidates.call(user: Current.user, date: @day.date).days
@@ -16,6 +16,7 @@ class PlanController < ApplicationController
     end
     @steps = Current.user.step_logs.find_by(logged_on: @day.date)&.steps
     @steps_goal = Current.user.user_goal&.steps_goal
+    @weight = Current.user.body_measurements.where.not(weight_kg: nil).order(measured_on: :desc).limit(1).pick(:weight_kg, :measured_on)
     @use_up = Pantry::UseUpIdeas.call(user: Current.user, items: @expiring_items)
   end
 end

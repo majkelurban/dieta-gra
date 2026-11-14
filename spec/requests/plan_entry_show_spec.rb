@@ -9,7 +9,7 @@ RSpec.describe "Meal view of a plan entry", type: :request do
   before { sign_in(user) }
 
   it "is linked from the plan card" do
-    get plan_path
+    get root_path
     expect(Nokogiri::HTML(response.body).css("a[href='#{plan_entry_path(entry)}']")).not_to be_empty
   end
 
@@ -83,7 +83,7 @@ RSpec.describe "Plan card as a link", type: :request do
   before { sign_in(user) }
 
   it "stretches the link over the whole card and keeps the eat button above it" do
-    get plan_path
+    get root_path
     card = Nokogiri::HTML(response.body).at_css("li[data-entry-id='#{entry.id}']")
     expect(card["class"]).to include("relative")
     expect(card.at_css("a[href='#{plan_entry_path(entry)}']")["class"]).to include("after:absolute", "after:inset-0")
@@ -100,7 +100,7 @@ RSpec.describe "Product entries on the plan screens", type: :request do
 
   it "shows a planned product with its grams and a remove button, and no recipe link" do
     entry = MealPlans::AddProductEntry.call(user:, product: eggs, grams: 120, planned_on: tomorrow, meal_type: "breakfast").entry
-    get plan_path(date: tomorrow)
+    get root_path(date: tomorrow)
     doc = Nokogiri::HTML(response.body)
     card = doc.css("li[data-entry-id='#{entry.id}']")
     expect(card.text).to include("Eggs", "120")
@@ -129,7 +129,7 @@ RSpec.describe "Product entries on the plan screens", type: :request do
     UserGoal.find_by(user_id: user.id).update!(calorie_goal: 2000)
     MealPlans::AddProductEntry.call(user:, product: eggs, grams: 120, planned_on: today, meal_type: "lunch")
     MealPlans::AddProductEntry.call(user:, product: eggs, grams: 60, planned_on: today - 1, meal_type: "lunch")
-    get plan_path
+    get root_path
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Eggs")
     get new_fit_to_goal_path(date: today)

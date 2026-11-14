@@ -10,7 +10,7 @@ RSpec.describe "Adding meals to the plan", type: :request do
   before { sign_in(user) }
 
   it "has an Add button on every slot, leading to the picker for that slot and day" do
-    get plan_path
+    get root_path
     links = Nokogiri::HTML(response.body).css("a[href^='#{new_meal_addition_path}']")
     expect(links.size).to eq(4)
     expect(links.map { _1["href"] }).to include(new_meal_addition_path(date: today.iso8601, meal_type: "snack"))
@@ -89,7 +89,7 @@ RSpec.describe "Adding meals to the plan", type: :request do
 
     it "plans the recipe on consecutive days and goes back to the plan" do
       add
-      expect(response).to redirect_to(plan_path(date: today))
+      expect(response).to redirect_to(root_path(date: today))
       expect(response).to have_http_status(:see_other)
       expect(user.meal_plan_entries.pluck(:planned_on)).to match_array([ today, today + 1, today + 2 ])
       expect(user.meal_plan_entries.pluck(:target_kcal).uniq).to eq([ nil ])
@@ -124,7 +124,7 @@ RSpec.describe "Adding meals to the plan", type: :request do
       ids = doc.css("input[name='confirmed_ids[]']").map { _1["value"] }
       expect(ids).to eq([ old.id ])
       add(days: 2, replace: "1", confirmed_ids: ids)
-      expect(response).to redirect_to(plan_path(date: today))
+      expect(response).to redirect_to(root_path(date: today))
       expect(user.meal_plan_entries.pluck(:planned_on)).to match_array([ today, today + 1 ])
       expect(MealPlanEntry.exists?(old.id)).to be(false)
     end
@@ -139,7 +139,7 @@ RSpec.describe "Adding meals to the plan", type: :request do
 
     it "adds snacks without limit and without questions" do
       2.times { post meal_additions_path, params: { recipe_id: skyr.id, meal_type: "snack", date: today.iso8601, days: 1 } }
-      expect(response).to redirect_to(plan_path(date: today))
+      expect(response).to redirect_to(root_path(date: today))
       expect(user.meal_plan_entries.where(meal_type: "snack").count).to eq(2)
     end
 
@@ -147,7 +147,7 @@ RSpec.describe "Adding meals to the plan", type: :request do
       eaten = create_plan_entry(user:, recipe: bowl, planned_on: today, meal_type: "lunch")
       MealPlans::MarkEaten.call(user:, entry: eaten)
       add(days: 2)
-      expect(response).to have_http_status(:ok).or redirect_to(plan_path(date: today))
+      expect(response).to have_http_status(:ok).or redirect_to(root_path(date: today))
       expect(user.meal_plan_entries.where(planned_on: today).count).to eq(1)
     end
 
@@ -241,7 +241,7 @@ RSpec.describe "Add or replace button on the plan", type: :request do
   it "says Replace for a filled single slot and Add for empty slots and snacks" do
     create_plan_entry(user:, recipe:, meal_type: "lunch")
     create_plan_entry(user:, recipe:, meal_type: "snack")
-    get plan_path
+    get root_path
     expect(label_for("lunch")).to eq(I18n.t("plan.replace_meal"))
     expect(label_for("dinner")).to eq(I18n.t("plan.add_meal"))
     expect(label_for("snack")).to eq(I18n.t("plan.add_meal"))
@@ -250,7 +250,7 @@ RSpec.describe "Add or replace button on the plan", type: :request do
   it "says Add again when the only meal of the slot is eaten" do
     entry = create_plan_entry(user:, recipe:, meal_type: "lunch")
     MealPlans::MarkEaten.call(user:, entry:)
-    get plan_path
+    get root_path
     expect(label_for("lunch")).to eq(I18n.t("plan.add_meal"))
   end
 end

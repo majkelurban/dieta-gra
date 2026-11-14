@@ -2,9 +2,8 @@ en:
   app:
     name: "Dieta Gra"
   nav:
-    today: "Today"
     label: "Main menu"
-    plan: "Plan"
+    plan: "Today"
     recipes: "Recipes"
     profile: "Profile"
   shopping:
@@ -124,6 +123,7 @@ en:
     meals_progress: "%{done}/%{total} eaten"
     no_meals: "Nothing planned for today."
     all_eaten: "All eaten. 🎉"
+    steps_hint: "Steps to fill in by hand:"
     open_plan: "Open the plan"
     no_weight: "No measurement"
   steps:
