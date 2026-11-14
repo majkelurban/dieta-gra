@@ -44,6 +44,13 @@ class SupplementsController < ApplicationController
     redirect_back_or_to supplements_path, status: :see_other, **(result.success? ? {} : { alert: t("supplements.toggle_failed") })
   end
 
+  # Ticks a whole time of day as taken; when everything there is already taken, unticks it all.
+  def take_group
+    date = parse_date(params[:date])
+    result = Supplements::TakeGroup.call(user: Current.user, time_of_day: params[:time_of_day].to_s, date:)
+    redirect_back_or_to supplements_path, status: :see_other, **(result.success? ? {} : { alert: t("supplements.toggle_failed") })
+  end
+
   def restock
     record = Current.user.supplements.active.find(params[:id])
     result = Supplements::Restock.call(user: Current.user, supplement: record, quantity: params[:quantity])

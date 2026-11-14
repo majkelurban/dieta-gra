@@ -129,3 +129,27 @@ RSpec.describe "Supplements on the day view", type: :request do
     expect(s.reload.stock).to eq(4)
   end
 end
+
+RSpec.describe "Supplements by time of day on the day view", type: :request do
+  it "is collapsible, below food, and ticks a whole time of day" do
+    user = create_user
+    sign_in(user)
+    a = Supplements::Save.call(user:, name: "A", time_of_day: "morning", stock: "5").supplement
+    b = Supplements::Save.call(user:, name: "B", time_of_day: "morning", stock: "5").supplement
+    c = Supplements::Save.call(user:, name: "C", time_of_day: "evening").supplement
+    get root_path
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.at_css("details[data-supplements-day]")).to be_present
+    expect(response.body.index("data-supplements-day")).to be > response.body.index("data-food-section")
+    expect(doc.css("[data-supplement-group]").map { _1["data-supplement-group"] }).to eq(%w[morning evening])
+    post toggle_supplement_path(a)
+    post take_group_supplements_path(time_of_day: "morning", date: Date.current.iso8601)
+    expect([ a.reload.stock, b.reload.stock ]).to eq([ 4, 4 ])
+    expect(SupplementLog.count).to eq(2)
+    post take_group_supplements_path(time_of_day: "morning")
+    expect(SupplementLog.count).to eq(0)
+    expect([ a.reload.stock, b.reload.stock, c.reload.stock ]).to eq([ 5, 5, nil ])
+    post take_group_supplements_path(time_of_day: "bogus")
+    expect(SupplementLog.count).to eq(0)
+  end
+end
