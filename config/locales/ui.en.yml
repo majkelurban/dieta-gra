@@ -688,3 +688,21 @@ en:
       exercise: "No such exercise."
       set: "No such set, or the workout is finished."
       values: "Bad values in the set."
+  studio:
+    hello: "Hi, %{name}."
+    nav:
+      recipes: "Recipes"
+      products: "Products"
+      plans: "Plans"
+      challenges: "Challenges"
+      users: "Users"
+      app: "Back to the app"
+    users:
+      name: "Name"
+      role: "Role"
+      save: "Save"
+      saved: "Role changed."
+      errors:
+        forbidden: "Not allowed."
+        bad_role: "Bad role."
+        self_demote: "You cannot remove your own admin role."

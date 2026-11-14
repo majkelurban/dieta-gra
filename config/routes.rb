@@ -13,6 +13,10 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   root "plan#show"
+  namespace :studio do
+    root "dashboard#show"
+    resources :users, only: %i[index update]
+  end
   resources :plan_entries, only: :show do
     post :eat, on: :member
     post :uneat, on: :member
