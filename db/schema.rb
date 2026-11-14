@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -41,6 +41,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_170000) do
     t.uuid "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "body_measurements", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.date "measured_on", null: false
+    t.decimal "weight_kg", precision: 5, scale: 1
+    t.decimal "body_fat_pct", precision: 5, scale: 1
+    t.decimal "neck_cm", precision: 5, scale: 1
+    t.decimal "shoulders_cm", precision: 5, scale: 1
+    t.decimal "chest_cm", precision: 5, scale: 1
+    t.decimal "waist_cm", precision: 5, scale: 1
+    t.decimal "belly_cm", precision: 5, scale: 1
+    t.decimal "hips_cm", precision: 5, scale: 1
+    t.decimal "left_arm_cm", precision: 5, scale: 1
+    t.decimal "right_arm_cm", precision: 5, scale: 1
+    t.decimal "left_thigh_cm", precision: 5, scale: 1
+    t.decimal "right_thigh_cm", precision: 5, scale: 1
+    t.decimal "left_calf_cm", precision: 5, scale: 1
+    t.decimal "right_calf_cm", precision: 5, scale: 1
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "measured_on"], name: "index_body_measurements_on_user_id_and_measured_on", unique: true
+    t.check_constraint "belly_cm IS NULL OR belly_cm >= 10::numeric AND belly_cm <= 300::numeric", name: "body_measurements_belly_cm_check"
+    t.check_constraint "body_fat_pct IS NULL OR body_fat_pct >= 2::numeric AND body_fat_pct <= 70::numeric", name: "body_measurements_body_fat_pct_check"
+    t.check_constraint "chest_cm IS NULL OR chest_cm >= 10::numeric AND chest_cm <= 300::numeric", name: "body_measurements_chest_cm_check"
+    t.check_constraint "hips_cm IS NULL OR hips_cm >= 10::numeric AND hips_cm <= 300::numeric", name: "body_measurements_hips_cm_check"
+    t.check_constraint "left_arm_cm IS NULL OR left_arm_cm >= 10::numeric AND left_arm_cm <= 300::numeric", name: "body_measurements_left_arm_cm_check"
+    t.check_constraint "left_calf_cm IS NULL OR left_calf_cm >= 10::numeric AND left_calf_cm <= 300::numeric", name: "body_measurements_left_calf_cm_check"
+    t.check_constraint "left_thigh_cm IS NULL OR left_thigh_cm >= 10::numeric AND left_thigh_cm <= 300::numeric", name: "body_measurements_left_thigh_cm_check"
+    t.check_constraint "neck_cm IS NULL OR neck_cm >= 10::numeric AND neck_cm <= 300::numeric", name: "body_measurements_neck_cm_check"
+    t.check_constraint "right_arm_cm IS NULL OR right_arm_cm >= 10::numeric AND right_arm_cm <= 300::numeric", name: "body_measurements_right_arm_cm_check"
+    t.check_constraint "right_calf_cm IS NULL OR right_calf_cm >= 10::numeric AND right_calf_cm <= 300::numeric", name: "body_measurements_right_calf_cm_check"
+    t.check_constraint "right_thigh_cm IS NULL OR right_thigh_cm >= 10::numeric AND right_thigh_cm <= 300::numeric", name: "body_measurements_right_thigh_cm_check"
+    t.check_constraint "shoulders_cm IS NULL OR shoulders_cm >= 10::numeric AND shoulders_cm <= 300::numeric", name: "body_measurements_shoulders_cm_check"
+    t.check_constraint "waist_cm IS NULL OR waist_cm >= 10::numeric AND waist_cm <= 300::numeric", name: "body_measurements_waist_cm_check"
+    t.check_constraint "weight_kg IS NOT NULL OR body_fat_pct IS NOT NULL OR neck_cm IS NOT NULL OR shoulders_cm IS NOT NULL OR chest_cm IS NOT NULL OR waist_cm IS NOT NULL OR belly_cm IS NOT NULL OR hips_cm IS NOT NULL OR left_arm_cm IS NOT NULL OR right_arm_cm IS NOT NULL OR left_thigh_cm IS NOT NULL OR right_thigh_cm IS NOT NULL OR left_calf_cm IS NOT NULL OR right_calf_cm IS NOT NULL", name: "body_measurements_any_value_check"
+    t.check_constraint "weight_kg IS NULL OR weight_kg >= 20::numeric AND weight_kg <= 400::numeric", name: "body_measurements_weight_kg_check"
   end
 
   create_table "food_log_entries", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -405,11 +442,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_170000) do
     t.decimal "weight_goal_kg", precision: 5, scale: 1
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "waist_goal_cm", precision: 5, scale: 1
+    t.decimal "belly_goal_cm", precision: 5, scale: 1
+    t.check_constraint "belly_goal_cm IS NULL OR belly_goal_cm >= 10::numeric AND belly_goal_cm <= 300::numeric", name: "user_goals_belly_goal_cm_check"
     t.check_constraint "calorie_goal >= 1 AND calorie_goal <= 20000", name: "user_goals_calorie_goal_check"
     t.check_constraint "carbs_goal_g IS NULL OR carbs_goal_g >= 0 AND carbs_goal_g <= 2000", name: "user_goals_carbs_goal_g_check"
     t.check_constraint "fat_goal_g IS NULL OR fat_goal_g >= 0 AND fat_goal_g <= 1000", name: "user_goals_fat_goal_g_check"
     t.check_constraint "protein_goal_g >= 0 AND protein_goal_g <= 1000", name: "user_goals_protein_goal_g_check"
     t.check_constraint "steps_goal >= 0 AND steps_goal <= 200000", name: "user_goals_steps_goal_check"
+    t.check_constraint "waist_goal_cm IS NULL OR waist_goal_cm >= 10::numeric AND waist_goal_cm <= 300::numeric", name: "user_goals_waist_goal_cm_check"
     t.check_constraint "weight_goal_kg IS NULL OR weight_goal_kg > 0::numeric AND weight_goal_kg < 1000::numeric", name: "user_goals_weight_goal_kg_check"
   end
 
@@ -434,6 +475,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_170000) do
     t.check_constraint "role::text = ANY (ARRAY['user'::character varying, 'creator'::character varying, 'admin'::character varying]::text[])", name: "users_role_check"
   end
 
+  add_foreign_key "body_measurements", "users", on_delete: :cascade
   add_foreign_key "meal_plan_entry_exclusions", "meal_plan_entries", on_delete: :cascade
   add_foreign_key "meal_plan_entry_exclusions", "recipe_ingredients", on_delete: :cascade
   add_foreign_key "recipe_ratings", "recipes", on_delete: :cascade

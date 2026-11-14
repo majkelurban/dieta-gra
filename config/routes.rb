@@ -33,6 +33,9 @@ Rails.application.routes.draw do
     post :restock, on: :member
     post :shop, on: :member
   end
+  resources :measurements, only: %i[index create] do
+    patch :goals, on: :collection
+  end
   resources :shopping_lists, only: %i[index show create destroy] do
     post :regenerate, on: :member
     get :finish, on: :member

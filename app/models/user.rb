@@ -8,6 +8,7 @@ class User < ApplicationRecord
   has_many :pantry_items, dependent: :destroy, inverse_of: :user
   has_many :supplements, dependent: :destroy, inverse_of: :user
   has_many :supplement_logs, dependent: :destroy
+  has_many :body_measurements, dependent: :destroy, inverse_of: :user
   has_many :shopping_lists, dependent: :destroy, inverse_of: :user
   has_many :meal_plan_entries, dependent: :destroy, inverse_of: :user
   has_many :food_log_entries, dependent: :destroy, inverse_of: :user
