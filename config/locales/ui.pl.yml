@@ -47,6 +47,11 @@ pl:
       item_not_found: "Nie ma takiej pozycji."
       item_list_not_found: "Nie ma takiej listy."
   pantry:
+    filter_search: "Szukaj w spiżarni"
+    filter_category: "Kategoria"
+    all_categories: "Wszystko"
+    no_match: "Nic nie pasuje do filtra."
+    expires_hint: "Dotknij pola i wybierz datę z kalendarza. Możesz zostawić puste."
     no_open_list: "Najpierw zrób listę zakupów."
     shopped: "Dopisano %{name} do listy %{list}."
     shop_failed: "Nie udało się dopisać do listy."

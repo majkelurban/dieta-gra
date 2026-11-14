@@ -5,6 +5,13 @@ class PantryItemsController < ApplicationController
 
   def index
     @overview = Pantry::Overview.call(user: Current.user)
+    @query = params[:q].to_s.squish.first(100)
+    @categories = @overview.rows.map { _1.item.product.category }.uniq.sort_by { _1.name.to_s.downcase }
+    @category = @categories.find { _1.id.to_s == params[:category].to_s }
+    @rows = @overview.rows.select do |row|
+      product = row.item.product
+      (@category.nil? || product.category_id == @category.id) && (@query.empty? || product.name.downcase.include?(@query.downcase))
+    end
   end
 
   def new
