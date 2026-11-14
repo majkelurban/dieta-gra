@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -360,6 +360,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_140000) do
     t.check_constraint "to_date >= from_date", name: "shopping_lists_range_check"
   end
 
+  create_table "supplement_logs", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "supplement_id", null: false
+    t.date "taken_on", null: false
+    t.decimal "amount", precision: 8, scale: 2, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["supplement_id", "taken_on"], name: "index_supplement_logs_on_supplement_id_and_taken_on", unique: true
+    t.index ["user_id"], name: "index_supplement_logs_on_user_id"
+    t.check_constraint "amount >= 0::numeric", name: "supplement_logs_amount_check"
+  end
+
+  create_table "supplements", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "name", null: false
+    t.string "dose"
+    t.string "time_of_day", default: "any", null: false
+    t.boolean "active", default: true, null: false
+    t.integer "position", default: 0, null: false
+    t.decimal "units_per_day", precision: 6, scale: 2, default: "1.0", null: false
+    t.decimal "stock", precision: 8, scale: 2
+    t.integer "reorder_days", default: 7, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "name"], name: "index_supplements_on_user_and_name_active", unique: true, where: "active"
+    t.index ["user_id"], name: "index_supplements_on_user_id"
+    t.check_constraint "btrim(name::text) <> ''::text AND char_length(name::text) <= 255", name: "supplements_name_check"
+    t.check_constraint "reorder_days >= 0 AND reorder_days <= 365", name: "supplements_reorder_days_check"
+    t.check_constraint "stock IS NULL OR stock >= 0::numeric AND stock <= 100000::numeric", name: "supplements_stock_check"
+    t.check_constraint "time_of_day::text = ANY (ARRAY['morning'::character varying, 'noon'::character varying, 'evening'::character varying, 'any'::character varying]::text[])", name: "supplements_time_of_day_check"
+    t.check_constraint "units_per_day > 0::numeric AND units_per_day <= 100::numeric", name: "supplements_units_per_day_check"
+  end
+
   create_table "user_goals", primary_key: "user_id", id: :uuid, default: nil, force: :cascade do |t|
     t.integer "calorie_goal", default: 2000, null: false
     t.integer "protein_goal_g", default: 130, null: false
@@ -432,6 +465,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_140000) do
   add_foreign_key "shopping_list_items", "products", on_delete: :nullify
   add_foreign_key "shopping_list_items", "shopping_lists", on_delete: :cascade
   add_foreign_key "shopping_lists", "users", on_delete: :cascade
+  add_foreign_key "supplement_logs", "supplements", on_delete: :cascade
+  add_foreign_key "supplement_logs", "users", on_delete: :cascade
+  add_foreign_key "supplements", "users", on_delete: :cascade
   add_foreign_key "user_goals", "users", on_delete: :cascade
   add_foreign_key "user_modules", "users", on_delete: :cascade
 end

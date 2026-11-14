@@ -1,0 +1,29 @@
+<%= form_with model: supplement, url: (supplement.persisted? ? supplement_path(supplement) : supplements_path), class: "card mt-4 space-y-3" do |f| %>
+  <% if supplement.errors.any? %><p class="text-sm text-red-300" role="alert"><%= supplement.errors.full_messages.to_sentence %></p><% end %>
+  <div>
+    <%= f.label :name, t("supplements.name"), class: "block text-xs uppercase tracking-wide text-muted" %>
+    <%= f.text_field :name, required: true, maxlength: 255, class: "mt-1 w-full" %>
+  </div>
+  <div>
+    <%= f.label :dose, t("supplements.dose"), class: "block text-xs uppercase tracking-wide text-muted" %>
+    <%= f.text_field :dose, maxlength: 100, class: "mt-1 w-full" %>
+  </div>
+  <div>
+    <%= f.label :time_of_day, t("supplements.time_of_day"), class: "block text-xs uppercase tracking-wide text-muted" %>
+    <%= f.select :time_of_day, Supplement::TIMES.map { [ t("supplements.times.#{_1}"), _1 ] }, {}, class: "mt-1 w-full" %>
+  </div>
+  <div>
+    <%= f.label :units_per_day, t("supplements.units_per_day"), class: "block text-xs uppercase tracking-wide text-muted" %>
+    <%= f.text_field :units_per_day, inputmode: "decimal", class: "mt-1 w-full" %>
+  </div>
+  <div>
+    <%= f.label :stock, t("supplements.stock"), class: "block text-xs uppercase tracking-wide text-muted" %>
+    <%= f.text_field :stock, inputmode: "decimal", class: "mt-1 w-full", aria: { describedby: "stock_hint" } %>
+    <p id="stock_hint" class="mt-1 text-xs text-muted"><%= t("supplements.stock_hint") %></p>
+  </div>
+  <div>
+    <%= f.label :reorder_days, t("supplements.reorder_days"), class: "block text-xs uppercase tracking-wide text-muted" %>
+    <%= f.number_field :reorder_days, min: 0, max: 365, class: "mt-1 w-full" %>
+  </div>
+  <%= f.submit t("pantry.save"), class: "btn-primary w-full" %>
+<% end %>

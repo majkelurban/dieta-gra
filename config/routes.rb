@@ -25,6 +25,11 @@ Rails.application.routes.draw do
   resources :pantry_items, only: %i[index new create update destroy] do
     post :shop, on: :member
   end
+  resources :supplements, only: %i[index new create edit update destroy] do
+    post :toggle, on: :member
+    post :restock, on: :member
+    post :shop, on: :member
+  end
   resources :shopping_lists, only: %i[index show create destroy] do
     post :regenerate, on: :member
     post :finish, on: :member

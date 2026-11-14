@@ -1,0 +1,6 @@
+<% content_for :title, t("supplements.add") %>
+<header class="flex items-center gap-2">
+  <%= link_to supplements_path, class: "btn-ghost w-11", "aria-label": t("pantry.back_list") do %><span aria-hidden="true">‹</span><% end %>
+  <h1 class="text-xl"><%= t("supplements.add") %></h1>
+</header>
+<%= render "form", supplement: @supplement %>
