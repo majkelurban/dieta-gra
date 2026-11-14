@@ -7,6 +7,15 @@ en:
     recipes: "Recipes"
     profile: "Profile"
   plan:
+    week:
+      label: "Week"
+      day_status: "%{day}: %{status}"
+      short_days: ["Su","Mo","Tu","We","Th","Fr","Sa"]
+      status:
+        empty: "nothing eaten"
+        partial: "below the goal"
+        on_target: "on target"
+        over: "above the goal"
     add_named: "Add to: %{meal}"
     add_meal: "Add meal"
     replace_meal: "Replace meal"
