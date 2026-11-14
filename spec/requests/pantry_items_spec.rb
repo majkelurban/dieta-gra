@@ -95,3 +95,25 @@ RSpec.describe "Pantry screen, details", type: :request do
     expect(Nokogiri::HTML(response.body).css("[data-over-reserved]")).not_to be_empty
   end
 end
+
+RSpec.describe "Pantry filters", type: :request do
+  it "filters by search and category and shows compact rows" do
+    user = create_user
+    sign_in(user)
+    milk = create_product(owner: user, name: "Milk")
+    rice = create_product(owner: user, name: "Rice")
+    [ milk, rice ].each { Pantry::AddItem.call(user:, product: _1, grams: 100) }
+    get pantry_items_path
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css("[data-pantry-list] > li").size).to eq(2)
+    expect(doc.css("[data-pantry-list] details")).not_to be_empty
+    get pantry_items_path(q: "mil")
+    expect(Nokogiri::HTML(response.body).css("[data-pantry-list] > li").size).to eq(1)
+    get pantry_items_path(q: "zzz")
+    expect(Nokogiri::HTML(response.body).css("[data-pantry-no-match]")).not_to be_empty
+    get pantry_items_path(category: milk.category_id)
+    expect(response).to have_http_status(:ok)
+    get new_pantry_item_path(product_id: milk.id)
+    expect(response.body).to include("expires_hint")
+  end
+end

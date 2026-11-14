@@ -47,6 +47,11 @@ en:
       item_not_found: "No such item."
       item_list_not_found: "No such list."
   pantry:
+    filter_search: "Search the pantry"
+    filter_category: "Category"
+    all_categories: "All"
+    no_match: "Nothing matches the filter."
+    expires_hint: "Tap the field and pick a date from the calendar. You can leave it empty."
     no_open_list: "Make a shopping list first."
     shopped: "Added %{name} to %{list}."
     shop_failed: "Could not add to the list."
