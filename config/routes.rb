@@ -27,6 +27,7 @@ Rails.application.routes.draw do
   end
   resources :supplements, only: %i[index new create edit update destroy] do
     post :toggle, on: :member
+    post :take_group, on: :collection
     post :restock, on: :member
     post :shop, on: :member
   end

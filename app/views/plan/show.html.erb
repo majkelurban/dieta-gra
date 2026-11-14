@@ -141,27 +141,6 @@
 
 <% if day.future? %><p class="mt-4 text-sm text-muted"><%= t("plan.future_note") %></p><% end %>
 
-<% if @supplements && @supplements.rows.any? %>
-  <section class="card mt-4" aria-labelledby="supp-title" data-supplements-day>
-    <div class="flex items-center justify-between gap-2">
-      <h2 id="supp-title" class="font-semibold"><%= t("supplements.title") %></h2>
-      <span class="text-xs text-muted"><%= t("supplements.progress", done: @supplements.done, total: @supplements.rows.size) %></span>
-    </div>
-    <ul class="mt-2 space-y-1">
-      <% @supplements.rows.each do |row| %>
-        <% s = row.supplement %>
-        <li class="flex min-h-12 items-center gap-3" data-supplement-id="<%= s.id %>" data-taken="<%= row.taken %>">
-          <%= button_to toggle_supplement_path(s, date: date), method: :post, class: "btn-ghost w-11 #{"bg-accent text-black" if row.taken}", aria: { label: t(row.taken ? "supplements.untick_named" : "supplements.tick_named", name: s.name), pressed: row.taken.to_s } do %><span aria-hidden="true"><%= row.taken ? "✓" : "○" %></span><% end %>
-          <span class="min-w-0 flex-1">
-            <span class="block truncate <%= "line-through text-muted" if row.taken %>"><%= s.name %></span>
-            <% if s.dose %><span class="block truncate text-xs text-muted"><%= s.dose %></span><% end %>
-          </span>
-        </li>
-      <% end %>
-    </ul>
-  </section>
-<% end %>
-
 <details open class="mt-6 group" data-food-section>
   <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl text-base font-semibold [&::-webkit-details-marker]:hidden">
     <span><%= t("plan.food") %></span>
@@ -260,3 +239,33 @@
   </section>
 <% end %>
 </details>
+
+<% if @supplements && @supplements.rows.any? %>
+  <details class="mt-6 group" data-supplements-day <%= "open" if @supplements.done < @supplements.rows.size %>>
+    <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl text-base font-semibold [&::-webkit-details-marker]:hidden">
+      <span><%= t("supplements.title") %> <span class="text-xs font-normal text-muted"><%= t("supplements.progress", done: @supplements.done, total: @supplements.rows.size) %></span></span>
+      <span aria-hidden="true" class="text-muted transition group-open:rotate-90">›</span>
+    </summary>
+    <% @supplements.groups.each do |time, rows| %>
+      <% all_taken = rows.all?(&:taken) %>
+      <section class="card mt-2" data-supplement-group="<%= time %>">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs uppercase tracking-wide text-muted"><%= t("supplements.times.#{time}") %></h3>
+          <%= button_to t(all_taken ? "supplements.group_untake" : "supplements.group_take"), take_group_supplements_path(time_of_day: time, date: date), method: :post, class: "btn-ghost", aria: { label: t(all_taken ? "supplements.group_untake_named" : "supplements.group_take_named", time: t("supplements.times.#{time}")) } %>
+        </div>
+        <ul class="mt-1 space-y-1">
+          <% rows.each do |row| %>
+            <% s = row.supplement %>
+            <li class="flex min-h-12 items-center gap-3" data-supplement-id="<%= s.id %>" data-taken="<%= row.taken %>">
+              <%= button_to toggle_supplement_path(s, date: date), method: :post, class: "btn-ghost w-11 #{"bg-accent text-black" if row.taken}", aria: { label: t(row.taken ? "supplements.untick_named" : "supplements.tick_named", name: s.name), pressed: row.taken.to_s } do %><span aria-hidden="true"><%= row.taken ? "✓" : "○" %></span><% end %>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate <%= "line-through text-muted" if row.taken %>"><%= s.name %></span>
+                <% if s.dose %><span class="block truncate text-xs text-muted"><%= s.dose %></span><% end %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+  </details>
+<% end %>
