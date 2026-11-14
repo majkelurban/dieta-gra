@@ -136,3 +136,73 @@ RSpec.describe "Product entries on the plan screens", type: :request do
     expect(response.body).not_to include("entry_ids[]")
   end
 end
+
+RSpec.describe "Changing the kcal variant from the meal view", type: :request do
+  let(:user) { create_user }
+  let(:product) { create_product(owner: user, kcal_100g: 100, name: "Rice") }
+  let(:recipe) { create_recipe(author: user, name: "Bowl", meal_type: "lunch").tap { add_ingredient(recipe: _1, product:, grams: 200) } }
+  let!(:entry) { create_plan_entry(user:, recipe:) }
+
+  before { sign_in(user) }
+
+  it "shows the variant tiles with the current one selected, none for an eaten meal" do
+    entry.update!(target_kcal: 300)
+    get plan_entry_path(entry)
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css("input[name=target_kcal]").size).to be > 1
+    expect(doc.css("input[name=target_kcal][checked]").map { _1["value"] }).to eq([ "300" ])
+    MealPlans::MarkEaten.call(user:, entry:)
+    get plan_entry_path(entry)
+    expect(Nokogiri::HTML(response.body).css("input[name=target_kcal]")).to be_empty
+  end
+
+  it "saves a variant, redirects 303 and shows the new amount" do
+    patch variant_plan_entry_path(entry), params: { target_kcal: "300" }
+    expect(response).to have_http_status(:see_other)
+    expect(response).to redirect_to(plan_entry_path(entry))
+    expect(entry.reload.target_kcal).to eq(300)
+    follow_redirect!
+    expect(response.body).to include(I18n.t("meal.adjusted", kcal: 300))
+  end
+
+  it "goes back to the recipe as stored with a blank target" do
+    entry.update!(target_kcal: 300)
+    patch variant_plan_entry_path(entry), params: { target_kcal: "base" }
+    expect(entry.reload.target_kcal).to be_nil
+  end
+
+  it "refuses a target that is not offered, junk, and an eaten entry" do
+    [ "333", "abc", "1e3" ].each do |bad|
+      patch variant_plan_entry_path(entry), params: { target_kcal: bad }
+      expect(response).to have_http_status(:see_other)
+      expect(flash[:alert]).to be_present
+    end
+    expect(entry.reload.target_kcal).to be_nil
+    MealPlans::MarkEaten.call(user:, entry:)
+    patch variant_plan_entry_path(entry), params: { target_kcal: "300" }
+    expect(flash[:alert]).to be_present
+  end
+
+  it "refuses a missing target param instead of resetting to base" do
+    entry.update!(target_kcal: 300)
+    patch variant_plan_entry_path(entry)
+    expect(flash[:alert]).to be_present
+    expect(entry.reload.target_kcal).to eq(300)
+  end
+
+  it "shows no checked tile for a custom target and the form still sends an explicit value" do
+    entry.update!(target_kcal: 333)
+    get plan_entry_path(entry)
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css("input[name=target_kcal][checked]")).to be_empty
+    expect(doc.css("input[name=target_kcal][value=base]")).not_to be_empty
+  end
+
+  it "404s on somebody else's entry and on array params" do
+    other = create_plan_entry(user: create_user(email_address: "o@example.com"), recipe:)
+    patch variant_plan_entry_path(other), params: { target_kcal: "300" }
+    expect(response).to have_http_status(:not_found)
+    patch variant_plan_entry_path(entry), params: { target_kcal: [ "300" ] }
+    expect(entry.reload.target_kcal).to be_nil
+  end
+end
