@@ -688,3 +688,21 @@ pl:
       exercise: "Nie ma takiego ćwiczenia."
       set: "Nie ma takiej serii albo trening jest zakończony."
       values: "Złe wartości w serii."
+  studio:
+    hello: "Cześć, %{name}."
+    nav:
+      recipes: "Przepisy"
+      products: "Produkty"
+      plans: "Plany"
+      challenges: "Wyzwania"
+      users: "Użytkownicy"
+      app: "Do aplikacji"
+    users:
+      name: "Imię"
+      role: "Rola"
+      save: "Zapisz"
+      saved: "Rola zmieniona."
+      errors:
+        forbidden: "Brak uprawnień."
+        bad_role: "Zła rola."
+        self_demote: "Nie możesz odebrać sobie roli admina."

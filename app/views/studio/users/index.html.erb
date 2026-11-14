@@ -1,0 +1,16 @@
+<% content_for :title, t("studio.nav.users") %>
+<h1 class="text-2xl"><%= t("studio.nav.users") %></h1>
+<table class="mt-4 w-full text-left text-sm">
+  <thead class="text-muted"><tr><th class="py-1"><%= t("studio.users.name") %></th><th>E-mail</th><th><%= t("studio.users.role") %></th></tr></thead>
+  <tbody>
+    <% @users.each do |u| %>
+      <tr class="border-t border-line" data-user="<%= u.email_address %>">
+        <td class="py-1.5"><%= u.display_name %></td><td><%= u.email_address %></td>
+        <td><%= form_with url: studio_user_path(u), method: :patch, class: "flex gap-2", data: { turbo: false } do %>
+          <%= select_tag :role, options_for_select(User::ROLES, u.role), class: "field py-1", "aria-label": t("studio.users.role") %>
+          <%= submit_tag t("studio.users.save"), class: "btn-ghost px-3" %>
+        <% end %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
