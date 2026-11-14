@@ -161,6 +161,7 @@ en:
       user_required: "Please sign in again."
       bad_date: "Bad date."
       invalid: "Enter a step count (0-200,000)."
+      bad_date: "Invalid date."
   supplements:
     title: "Supplements"
     add: "Add"

@@ -145,7 +145,7 @@
     </div>
     <p class="mt-1 text-xs text-muted"><% parts.each do |k, v| %><span class="mr-3"><span class="<%= k == "life" ? "text-burned" : "text-steps" %>">■</span> <%= t("energy.parts.#{k}") %> ~<%= v.round %></span><% end %></p>
   <% end %>
-  <% if @burn.missing.any? { _1 != :weight } || @burn.missing.include?(:weight) %>
+  <% if @burn.missing.any? %>
     <p class="mt-1 text-xs text-muted" data-energy-missing><%= t("energy.missing") %> <%= link_to t("energy.fill_profile"), profile_path, class: "underline" %></p>
   <% end %>
   <p class="mt-1 text-xs text-muted"><%= t("energy.approx") %></p>

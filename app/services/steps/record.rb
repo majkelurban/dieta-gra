@@ -26,7 +26,9 @@ module Steps
       log.assign_attributes(steps: text.to_i, source: @source)
       log.save ? Result.new(log:, error: nil) : Result.new(log:, error: :invalid)
     rescue ActiveRecord::RecordNotUnique
-      retry
+      attempts = (attempts || 0) + 1
+      retry if attempts < 2
+      raise
     end
   end
 end

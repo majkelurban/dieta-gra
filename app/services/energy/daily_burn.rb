@@ -27,7 +27,7 @@ module Energy
       weight ||= Met::DEFAULT_WEIGHT_KG
       missing << :height if goal&.height_cm.nil?
       missing << :birth_year if goal&.birth_year.nil?
-      age = goal&.birth_year && (@date.year - goal.birth_year)
+      age = goal&.birth_year && (@date.year - goal.birth_year).clamp(0, 120)
       bmr = Met.bmr(weight_kg: weight, height_cm: goal&.height_cm, age:, sex: goal&.sex || "unspecified")
       steps_count = @user.step_logs.find_by(logged_on: @date)&.steps.to_i
       steps = Met.walking_kcal(steps: steps_count, weight_kg: weight)
@@ -35,7 +35,7 @@ module Energy
       goal_steps = goal ? Met.walking_kcal(steps: goal.steps_goal, weight_kg: weight) : 0.0
       goal_total = bmr.nil? ? nil : bmr + goal_steps
       eaten = FoodLog::DailySummary.call(user: @user, date: @date).totals&.kcal.to_f
-      Result.new(date: @date, bmr:, steps:, workouts: [], total:, goal_total:, eaten:, balance: total && eaten - total, missing:, error: nil)
+      Result.new(date: @date, bmr:, steps:, workouts: [], total:, goal_total:, eaten:, balance: bmr && total && eaten - total, missing:, error: nil)
     end
 
     private

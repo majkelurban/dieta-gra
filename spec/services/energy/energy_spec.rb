@@ -17,7 +17,7 @@ RSpec.describe Energy::Met do
 
   it "computes MET x kg x hours and walking from steps (100 steps/min, MET 3.5)" do
     expect(described_class.kcal(met: 3.5, weight_kg: 80, hours: 1)).to eq(280.0)
-    expect(described_class.walking_kcal(steps: 6000, weight_kg: 80)).to eq(280.0)
+    expect(described_class.walking_kcal(steps: 6000, weight_kg: 80)).to eq(200.0) # net of the resting MET 1
     expect(described_class.walking_kcal(steps: 0, weight_kg: 80)).to eq(0.0)
     expect(described_class.walking_kcal(steps: 5000, weight_kg: nil)).to eq(0.0)
   end
@@ -36,7 +36,7 @@ RSpec.describe Energy::DailyBurn do
     Steps::Record.call(user:, steps: "6000")
     r = described_class.call(user:)
     expect(r.bmr).to be_nil
-    expect(r.total).to eq(280.0)
+    expect(r.total).to eq(200.0)
     expect(r.missing).to eq(%i[height birth_year])
   end
 
@@ -47,9 +47,9 @@ RSpec.describe Energy::DailyBurn do
     Steps::Record.call(user:, steps: "6000", date: Date.current - 1)
     r = described_class.call(user:, date: Date.current - 1)
     expect(r.bmr).to eq(1780.0)
-    expect(r.steps).to eq(280.0)
-    expect(r.total).to eq(2060.0)
-    expect(r.balance).to eq(-2060.0)
+    expect(r.steps).to eq(200.0)
+    expect(r.total).to eq(1980.0)
+    expect(r.balance).to eq(-1980.0)
     expect(r.missing).to be_empty
   end
 
@@ -60,12 +60,24 @@ RSpec.describe Energy::DailyBurn do
     expect(r.missing).to eq(%i[weight height birth_year])
   end
 
+  it "has no balance when the BMR is unknown (steps only)" do
+    Steps::Record.call(user:, steps: "6000")
+    r = described_class.call(user:)
+    expect(r.total).to eq(200.0)
+    expect(r.balance).to be_nil
+  end
+
+  it "clamps an impossible age" do
+    user.user_goal.update!(height_cm: 180, birth_year: Date.current.year, sex: "male")
+    expect(described_class.call(user:, date: Date.current - 400).bmr).to eq(described_class.call(user:).bmr)
+  end
+
   it "assumes 80 kg when there is no weight yet, so life and steps still show" do
     user.user_goal.update!(height_cm: 180, birth_year: Date.current.year - 30, sex: "male")
     Steps::Record.call(user:, steps: "6000")
     r = described_class.call(user:)
     expect(r.bmr).to eq(1780.0)
-    expect(r.total).to eq(2060.0)
+    expect(r.total).to eq(1980.0)
     expect(r.missing).to eq(%i[weight])
   end
 end
