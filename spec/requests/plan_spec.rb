@@ -251,3 +251,71 @@ RSpec.describe "Week bar on the plan", type: :request do
     expect(nav.select { _1["aria-current"] == "date" }.size).to eq(1)
   end
 end
+
+RSpec.describe "Same as yesterday", type: :request do
+  let(:user) { create_user }
+  let(:product) { create_product(owner: user) }
+
+  before { sign_in(user) }
+
+  it "offers the button in an empty slot when the previous day has entries there, and copies" do
+    day = Date.new(2026, 11, 12)
+    MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: day, meal_type: "snack")
+    get root_path(date: (day + 1).iso8601)
+    forms = Nokogiri::HTML(response.body).css("form[action*=day_copies]")
+    expect(forms.size).to eq(1)
+    post day_copies_path, params: { date: (day + 1).iso8601, meal_type: "snack" }
+    expect(response).to have_http_status(:see_other)
+    expect(MealPlanEntry.where(user:, planned_on: day + 1).count).to eq(1)
+    get root_path(date: (day + 1).iso8601)
+    expect(Nokogiri::HTML(response.body).css("form[action*=day_copies]")).to be_empty
+  end
+
+  it "refuses a bad date and a bad meal type" do
+    post day_copies_path, params: { date: "nope" }
+    expect(flash[:alert]).to be_present
+    post day_copies_path, params: { date: "2026-11-13", meal_type: "brunch" }
+    expect(flash[:alert]).to be_present
+    post day_copies_path, params: { date: [ "2026-11-13" ] }
+    expect(response).to have_http_status(:see_other)
+  end
+end
+
+RSpec.describe "Most used products", type: :request do
+  let(:user) { create_user }
+
+  it "shows the section only when a product was used twice" do
+    sign_in(user)
+    product = create_product(owner: user, name: "Skyr")
+    get new_product_log_path(date: Date.current.iso8601, meal_type: "snack")
+    expect(Nokogiri::HTML(response.body).css("[data-frequent]")).to be_empty
+    2.times { FoodLog::LogProduct.call(user:, product:, grams: 100, meal_type: "snack") }
+    get new_product_log_path(date: Date.current.iso8601, meal_type: "snack")
+    expect(Nokogiri::HTML(response.body).css("[data-frequent]").text).to include("Skyr")
+  end
+end
+
+RSpec.describe "Same as previous day, details", type: :request do
+  let(:user) { create_user }
+
+  before { sign_in(user) }
+
+  it "names the button per slot and reports a bad date as such" do
+    product = create_product(owner: user)
+    MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: "2026-11-12", meal_type: "snack")
+    get root_path(date: "2026-11-13")
+    label = Nokogiri::HTML(response.body).at_css("form[action*=day_copies] button")["aria-label"]
+    expect(label).to include(I18n.t("plan.meals.snack"))
+    post day_copies_path, params: { date: "1999-01-01" }
+    expect(flash[:alert]).to eq(I18n.t("flash.plan.invalid_date"))
+    post day_copies_path
+    expect(response).to have_http_status(:see_other)
+  end
+
+  it "requires a signed in user" do
+    delete session_path rescue nil
+    reset!
+    post day_copies_path, params: { date: "2026-11-13" }
+    expect(response).to have_http_status(:found).or have_http_status(:see_other)
+  end
+end

@@ -10,6 +10,7 @@ class ProductLogsController < ApplicationController
     else
       @query = params[:q].to_s.squish.first(100)
       @recent = @query.empty? ? Products::Recent.call(user: Current.user) : []
+      @frequent = @query.empty? ? Products::Frequent.call(user: Current.user) : []
       @products = Products::Search.call(user: Current.user, query: @query)
     end
   end

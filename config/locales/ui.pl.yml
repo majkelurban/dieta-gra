@@ -7,6 +7,8 @@ pl:
     recipes: "Przepisy"
     profile: "Profil"
   plan:
+    copy_prev: "Jak poprzedniego dnia"
+    copy_prev_named: "Kopiuj z poprzedniego dnia: %{meal}"
     week:
       label: "Tydzień"
       day_status: "%{day}: %{status}"
@@ -98,6 +100,7 @@ pl:
     add_product: "Dodaj produkt"
     add_product_named: "Dodaj produkt do: %{meal}"
     search: "Szukaj produktu"
+    frequent: "Najczęstsze"
     recent: "Ostatnio używane"
     all: "Produkty"
     results: "Wyniki"
@@ -180,6 +183,8 @@ pl:
       variant_base_saved: "Zapisano: posiłek jak w przepisie."
       variant_failed: "Nie udało się zmienić porcji."
       variant_invalid: "Tej opcji kcal nie ma na liście."
+      copied: "Skopiowano z poprzedniego dnia: %{count}."
+      copy_failed: "Nie było czego skopiować."
       rated: "Dzięki, zapisane."
       rate_failed: "Nie udało się zapisać oceny."
       removed: "Usunięto z planu."

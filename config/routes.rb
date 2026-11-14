@@ -20,6 +20,7 @@ Rails.application.routes.draw do
     post :rate, on: :member
     delete :remove, on: :member
   end
+  resources :day_copies, only: :create
   resources :meal_additions, only: %i[new create]
   resources :product_logs, only: %i[new create destroy]
   resources :products, only: %i[new create]
