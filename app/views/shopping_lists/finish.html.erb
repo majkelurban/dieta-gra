@@ -12,10 +12,10 @@
       <p class="font-medium"><%= item.name %> <span class="text-sm text-muted">(<%= t("shopping.planned") %>: <%= number_with_precision(item.quantity, precision: 2, strip_insignificant_zeros: true) %> <%= t("pantry.units.#{item.unit}") %>)</span></p>
       <div class="mt-2 flex items-center gap-2">
         <%= label_tag "q_#{item.id}", t("shopping.really_bought", unit: t("pantry.units.#{item.unit}")), class: "sr-only" %>
-        <%= text_field_tag "items[#{item.id}][quantity]", number_with_precision(item.purchased_quantity, precision: 2, strip_insignificant_zeros: true), id: "q_#{item.id}", inputmode: "decimal", class: "w-24" %>
+        <%= text_field_tag "items[#{item.id}][quantity]", number_with_precision(item.purchased_quantity, precision: 2, strip_insignificant_zeros: true), id: "q_#{item.id}", inputmode: "decimal", class: "field w-24" %>
         <span class="text-sm text-muted"><%= t("pantry.units.#{item.unit}") %></span>
         <%= label_tag "d_#{item.id}", t("shopping.expires_optional"), class: "sr-only" %>
-        <%= date_field_tag "items[#{item.id}][expires_on]", item.expires_on, id: "d_#{item.id}", class: "min-h-11 min-w-0 flex-1 rounded-xl border border-line px-2", aria: { label: t("shopping.expires_optional") } %>
+        <%= date_field_tag "items[#{item.id}][expires_on]", item.expires_on, id: "d_#{item.id}", class: "field min-w-0 flex-1", aria: { label: t("shopping.expires_optional") } %>
       </div>
     </div>
   <% end %>
