@@ -14,21 +14,21 @@ RSpec.describe "Exercises tab", type: :request do
     before { sign_in(user) }
 
     it "lists the catalogue with the Activity tab active" do
-      get exercises_path
+      get catalog_exercises_path
       doc = Nokogiri::HTML(response.body)
       expect(doc.css("[data-exercise]").size).to eq(40)
       expect(doc.css("nav a[aria-current=page]").map { _1.text.strip }).to eq([ I18n.t("nav.activity") ])
     end
 
     it "filters by group and query" do
-      get exercises_path(group: "core", q: "deska")
+      get catalog_exercises_path(group: "core", q: "deska")
       slugs = Nokogiri::HTML(response.body).css("[data-exercise]").map { _1["data-exercise"] }
       expect(slugs).to eq(%w[plank side_plank])
     end
 
     it "adds a private exercise" do
       expect { post exercises_path, params: { exercise: { name: "Cable crossover", muscle_group: "chest", kind: "reps" } } }.to change(Exercise, :count).by(1)
-      expect(response).to redirect_to(exercises_path)
+      expect(response).to redirect_to(catalog_exercises_path)
     end
 
     it "re-renders the form on errors and survives a malformed param" do

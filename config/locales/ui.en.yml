@@ -535,6 +535,7 @@ en:
     instructions: "Notes (optional)"
     submit: "Save exercise"
     saved: "Exercise added."
+    back_activity: "Back to activity"
     back: "Back to the catalogue"
     empty: "No exercises."
     own: "own"
@@ -593,6 +594,7 @@ en:
       kettlebell_swing: "Kettlebell swing"
       farmers_walk: "Farmer's walk"
   activity:
+    simple_hint: "For simple activities: pick a sport and enter the time."
     title: "Today"
     empty: "No activity yet today."
     sport: "Sport"
@@ -623,6 +625,12 @@ en:
       jump_rope: "Jump rope"
       other: "Other"
   workouts:
+    catalog_link: "Exercise catalogue"
+    catalog_hint: "Tap an exercise to see its history and records."
+    card_title: "Strength workout"
+    card_hint: "Sets, weights and reps, with history and records."
+    start: "Start workout"
+    resume_btn: "Back to workout"
     title: "Workout"
     back: "Back"
     in_progress: "Workout in progress since %{time}"

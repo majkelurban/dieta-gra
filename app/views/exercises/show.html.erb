@@ -1,5 +1,5 @@
 <% content_for :title, @exercise.display_name %>
-<%= link_to t("exercises.back"), exercises_path, class: "text-sm text-muted" %>
+<%= link_to t("exercises.back"), catalog_exercises_path, class: "text-sm text-muted" %>
 <h1 class="mt-2 text-2xl"><%= @exercise.display_name %></h1>
 <p class="text-sm text-muted"><%= t("exercises.groups.#{@exercise.muscle_group}") %> · <%= t("exercises.kinds.#{@exercise.kind}") %><%= " · #{@exercise.equipment}" if @exercise.equipment %></p>
 

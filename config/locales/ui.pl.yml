@@ -536,6 +536,7 @@ pl:
     submit: "Zapisz ćwiczenie"
     saved: "Ćwiczenie dodane."
     back: "Wróć do katalogu"
+    back_activity: "Wróć do aktywności"
     empty: "Brak ćwiczeń."
     own: "własne"
     groups:
@@ -593,6 +594,7 @@ pl:
       kettlebell_swing: "Swing kettlebell"
       farmers_walk: "Spacer farmera"
   activity:
+    simple_hint: "Dla prostych aktywności: wybierz sport i podaj czas."
     title: "Dziś"
     empty: "Dziś jeszcze bez aktywności."
     sport: "Sport"
@@ -623,6 +625,12 @@ pl:
       jump_rope: "Skakanka"
       other: "Inne"
   workouts:
+    catalog_link: "Katalog ćwiczeń"
+    catalog_hint: "Kliknij ćwiczenie, żeby zobaczyć historię i rekordy."
+    card_title: "Trening siłowy"
+    card_hint: "Serie, ciężary i powtórzenia, z historią i rekordami."
+    start: "Zacznij trening"
+    resume_btn: "Wróć do treningu"
     title: "Trening"
     back: "Wróć"
     in_progress: "Trwa trening od %{time}"

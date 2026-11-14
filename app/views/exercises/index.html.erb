@@ -5,8 +5,6 @@
   <%= link_to workout_path(@open), class: "card mt-4 flex items-center justify-between border-accent", data: { open_workout: true } do %>
     <span class="font-semibold"><%= t("workouts.in_progress", time: l(@open.started_at.in_time_zone, format: :short).last(5)) %></span><span class="text-accent"><%= t("workouts.resume") %> ›</span>
   <% end %>
-<% else %>
-  <p class="mt-2 text-sm text-muted"><%= t("workouts.tap_hint") %></p>
 <% end %>
 
 <% if @burn.success? && @burn.workouts.any? %>
@@ -28,9 +26,10 @@
 
 <section class="card mt-4" data-add-activity>
   <h2 class="text-base"><%= t("activity.add_title") %></h2>
+  <p class="text-sm text-muted"><%= t("activity.simple_hint") %></p>
   <%= form_with url: activity_logs_path, class: "mt-2 space-y-2", data: { turbo: false } do %>
     <%= label_tag :sport, t("activity.sport"), class: "sr-only" %>
-    <%= select_tag :sport, options_for_select(Energy::Sports::MET.keys.map { [ t("activity.sports.#{_1}"), _1 ] }), class: "field" %>
+    <%= select_tag :sport, options_for_select((Energy::Sports::MET.keys - [ "strength" ]).map { [ t("activity.sports.#{_1}"), _1 ] }), class: "field" %>
     <div class="flex flex-wrap gap-2">
       <% [ 15, 30, 45, 60 ].each do |m| %>
         <button type="submit" name="quick" value="<%= m %>" class="rounded-full bg-surface-2 px-3 py-1.5 text-sm"><%= m %> min</button>
@@ -44,28 +43,9 @@
   <% end %>
 </section>
 
-<h2 class="mt-6 text-lg"><%= t("activity.catalog") %></h2>
-
-<%= form_with url: exercises_path, method: :get, class: "mt-4" do %>
-  <%= hidden_field_tag :group, @group if @group %>
-  <%= label_tag :q, t("exercises.search"), class: "sr-only" %>
-  <%= search_field_tag :q, @query, placeholder: t("exercises.search"), class: "field" %>
-<% end %>
-
-<div role="group" class="mt-3 flex flex-wrap gap-2" aria-label="<%= t("exercises.group") %>">
-  <%= link_to t("exercises.all"), exercises_path(q: @query.presence), class: "rounded-full px-3 py-1 text-sm #{@group.nil? ? 'bg-accent text-on-accent' : 'bg-surface-2 text-muted'}", data: { group: "all" } %>
-  <% Exercise::MUSCLE_GROUPS.each do |g| %>
-    <%= link_to t("exercises.groups.#{g}"), exercises_path(group: g, q: @query.presence), class: "rounded-full px-3 py-1 text-sm #{@group == g ? 'bg-accent text-on-accent' : 'bg-surface-2 text-muted'}", data: { group: g } %>
-  <% end %>
-</div>
-
-<ul class="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">
-  <li><%= link_to t("activity.add_custom"), new_exercise_path, class: "flex min-h-11 items-center px-4 py-2 font-semibold text-accent", data: { add_exercise: true } %></li>
-  <% @exercises.each do |e| %>
-    <li class="flex min-h-11 items-center justify-between gap-3 px-4 py-2" data-exercise="<%= e.slug || e.id %>">
-      <%= link_to exercise_path(e), class: "font-medium" do %><%= e.display_name %><% unless e.global? %> <span class="ml-1 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-normal text-muted"><%= t("exercises.own") %></span><% end %><% end %>
-      <span class="shrink-0 text-xs text-muted"><%= t("exercises.groups.#{e.muscle_group}") %><%= " · #{e.equipment}" if e.equipment %></span>
-    </li>
-  <% end %>
-  <% if @exercises.empty? %><li class="px-4 py-3 text-muted"><%= t("exercises.empty") %></li><% end %>
-</ul>
+<section class="card mt-4" data-strength>
+  <h2 class="text-base"><%= t("workouts.card_title") %></h2>
+  <p class="text-sm text-muted"><%= t("workouts.card_hint") %></p>
+  <%= button_to (@open ? t("workouts.resume_btn") : t("workouts.start")), workouts_path, class: "btn-primary mt-3 w-full", data: { start_workout: true } %>
+  <%= link_to t("workouts.catalog_link"), catalog_exercises_path, class: "mt-3 block text-center text-sm text-accent underline", data: { catalog: true } %>
+</section>

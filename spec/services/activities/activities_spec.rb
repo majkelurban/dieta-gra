@@ -57,7 +57,7 @@ RSpec.describe "Activity logs", type: :request do
 
   it "puts the add-custom tile first in the list and does not delete someone else's entry" do
     Exercises::SeedGlobal.call
-    get exercises_path
+    get catalog_exercises_path
     expect(Nokogiri::HTML(response.body).css("ul.divide-y li").first.text).to include(I18n.t("activity.add_custom"))
     other = create_user(email_address: "b@example.com")
     log = other.activity_logs.create!(performed_on: Date.current, sport: "yoga", minutes: 10)
