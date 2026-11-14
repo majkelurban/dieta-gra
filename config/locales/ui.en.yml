@@ -123,7 +123,7 @@ en:
     meals_progress: "%{done}/%{total} eaten"
     no_meals: "Nothing planned for today."
     all_eaten: "All eaten. 🎉"
-    steps_hint: "Steps to fill in by hand:"
+    steps_hint: "Steps:"
     open_plan: "Open the plan"
     no_weight: "No measurement"
   steps:
