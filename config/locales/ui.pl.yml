@@ -7,6 +7,16 @@ pl:
     recipes: "Przepisy"
     profile: "Profil"
   plan:
+    week:
+      label: "Tydzień"
+      day_status: "%{day}: %{status}"
+      short_days: ["Nd","Pn","Wt","Śr","Cz","Pt","So"]
+      status:
+        empty: "brak wpisów"
+        no_goal: "bez celu"
+        partial: "poniżej celu"
+        on_target: "w celu"
+        over: "powyżej celu"
     add_named: "Dodaj do: %{meal}"
     add_meal: "Dodaj posiłek"
     replace_meal: "Zamień posiłek"

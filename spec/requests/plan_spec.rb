@@ -237,3 +237,17 @@ RSpec.describe "Plan screen", type: :request do
     end
   end
 end
+
+RSpec.describe "Week bar on the plan", type: :request do
+  let(:user) { create_user }
+
+  before { sign_in(user) }
+
+  it "shows 7 day links, the viewed day marked as current" do
+    get root_path(date: "2026-11-11")
+    nav = Nokogiri::HTML(response.body).css("[role=group][aria-label=#{I18n.t('plan.week.label')}] a")
+    expect(nav.size).to eq(7)
+    expect(nav.map { _1["href"] }.first).to include("2026-11-09")
+    expect(nav.select { _1["aria-current"] == "date" }.size).to eq(1)
+  end
+end
