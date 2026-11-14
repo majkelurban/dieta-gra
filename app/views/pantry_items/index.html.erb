@@ -38,7 +38,7 @@
             <span class="min-w-0">
               <span class="block truncate font-medium"><%= product.name %></span>
               <% if worst %>
-                <span class="block text-xs <%= worst == :expired ? "text-red-300" : "text-accent" %>"><%= t("pantry.status.#{worst}") %></span>
+                <span class="block text-xs <%= worst == :expired ? "text-red-300" : "text-accent" %>"><%= t("pantry.status.#{worst}") %>: <%= l(batches.select { _1.status == worst }.filter_map { _1.item.expires_on }.min, format: :short_date) %></span>
               <% end %>
             </span>
             <span class="flex shrink-0 items-center gap-2">

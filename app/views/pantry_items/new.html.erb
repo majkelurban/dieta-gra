@@ -14,10 +14,7 @@
     </div>
     <div>
       <%= label_tag :expires_on, t("pantry.expires_on"), class: "block text-xs uppercase tracking-wide text-muted" %>
-      <div class="relative mt-1">
-        <%= date_field_tag :expires_on, params[:expires_on], class: "w-full min-h-12 border border-line rounded-xl pr-10", aria: { describedby: "expires_hint" } %>
-        <span aria-hidden="true" class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted">📅</span>
-      </div>
+      <%= date_field_tag :expires_on, params[:expires_on], class: "mt-1 block w-full min-h-12 appearance-none rounded-xl border border-line px-3 text-left", aria: { describedby: "expires_hint" } %>
       <p id="expires_hint" class="mt-1 text-xs text-muted"><%= t("pantry.expires_hint") %></p>
     </div>
     <%= f.submit t("pantry.save"), class: "btn-primary w-full" %>
