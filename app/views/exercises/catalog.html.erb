@@ -1,0 +1,28 @@
+<% content_for :title, t("exercises.title") %>
+<%= link_to t("exercises.back_activity"), exercises_path, class: "text-sm text-muted" %>
+<h1 class="mt-2 text-2xl"><%= t("workouts.catalog_link") %></h1>
+<p class="text-sm text-muted"><%= t("workouts.catalog_hint") %></p>
+
+<%= form_with url: catalog_exercises_path, method: :get, class: "mt-4" do %>
+  <%= hidden_field_tag :group, @group if @group %>
+  <%= label_tag :q, t("exercises.search"), class: "sr-only" %>
+  <%= search_field_tag :q, @query, placeholder: t("exercises.search"), class: "field" %>
+<% end %>
+
+<div role="group" class="mt-3 flex flex-wrap gap-2" aria-label="<%= t("exercises.group") %>">
+  <%= link_to t("exercises.all"), catalog_exercises_path(q: @query.presence), class: "rounded-full px-3 py-1 text-sm #{@group.nil? ? 'bg-accent text-on-accent' : 'bg-surface-2 text-muted'}", data: { group: "all" } %>
+  <% Exercise::MUSCLE_GROUPS.each do |g| %>
+    <%= link_to t("exercises.groups.#{g}"), catalog_exercises_path(group: g, q: @query.presence), class: "rounded-full px-3 py-1 text-sm #{@group == g ? 'bg-accent text-on-accent' : 'bg-surface-2 text-muted'}", data: { group: g } %>
+  <% end %>
+</div>
+
+<ul class="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">
+  <li><%= link_to t("activity.add_custom"), new_exercise_path, class: "flex min-h-11 items-center px-4 py-2 font-semibold text-accent", data: { add_exercise: true } %></li>
+  <% @exercises.each do |e| %>
+    <li class="flex min-h-11 items-center justify-between gap-3 px-4 py-2" data-exercise="<%= e.slug || e.id %>">
+      <%= link_to exercise_path(e), class: "font-medium" do %><%= e.display_name %><% unless e.global? %> <span class="ml-1 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-normal text-muted"><%= t("exercises.own") %></span><% end %><% end %>
+      <span class="shrink-0 text-xs text-muted"><%= t("exercises.groups.#{e.muscle_group}") %><%= " · #{e.equipment}" if e.equipment %></span>
+    </li>
+  <% end %>
+  <% if @exercises.empty? %><li class="px-4 py-3 text-muted"><%= t("exercises.empty") %></li><% end %>
+</ul>

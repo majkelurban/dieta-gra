@@ -1,13 +1,34 @@
-# The workout screen: sets of the open (or a past) workout of the current user.
+# The workout screen: one form for the whole open workout, so nothing typed is lost.
 class WorkoutsController < ApplicationController
+  def create
+    redirect_to workout_path(Workouts::Start.call(user: Current.user)), status: :see_other
+  end
+
   def show
     @workout = Current.user.workouts.find(params[:id])
     @groups = @workout.sets.includes(:exercise).group_by(&:exercise)
+    @catalog = Exercises::Search.call(user: Current.user).group_by(&:muscle_group) if @workout.open?
   end
 
-  def finish
+  def update
     workout = Current.user.workouts.find(params[:id])
-    result = Workouts::Finish.call(workout:)
-    redirect_to exercises_path, status: :see_other, notice: t("workouts.finished.#{result}")
+    result = Workouts::Save.call(user: Current.user, workout:, sets: sets_param, toggle: params[:toggle], add: params[:add],
+                                 remove_last: params[:remove_last], finish: params[:finish].present?)
+    return head :no_content if params[:autosave].present?
+
+    case result.outcome
+    when :ok
+      flash[:alert] = t("workouts.errors.values") if result.invalid
+      redirect_to workout_path(workout, anchor: (result.exercise_id ? "ex-#{result.exercise_id}" : nil)), status: :see_other
+    else
+      redirect_to exercises_path, status: :see_other, notice: t("workouts.finished.#{result.outcome}")
+    end
+  end
+
+  private
+
+  def sets_param
+    raw = params.permit(sets: {})[:sets]
+    raw.respond_to?(:to_h) ? raw.to_h : {}
   end
 end

@@ -43,8 +43,8 @@ RSpec.describe "Workouts" do
   it "auto-closes a forgotten workout at its last ticked set" do
     a = Workouts::AddSet.call(user:, exercise_id: squat.id)
     tick(a, "60", "10")
-    a.workout.update!(started_at: 9.hours.ago)
-    a.update!(completed_at: 8.hours.ago)
+    a.workout.update_columns(started_at: 9.hours.ago, updated_at: 8.hours.ago)
+    a.update_columns(completed_at: 8.hours.ago, updated_at: 8.hours.ago)
     expect(Workouts::Current.call(user:)).to be_nil
     w = a.workout.reload
     expect(w.finished_at).to be_within(5.seconds).of(8.hours.ago)
@@ -77,31 +77,72 @@ end
 RSpec.describe "Workout screens", type: :request do
   let!(:user) { create_user }
   let(:squat) { Exercises::SeedGlobal.call && Exercise.global.find_by!(slug: "squat") }
+  let(:bench) { Exercise.global.find_by!(slug: "bench_press") }
 
   before { sign_in(user) }
 
-  it "starts from an exercise page, ticks a set, shows it, and finishes" do
-    post workout_sets_path(exercise_id: squat.id)
+  def doc = Nokogiri::HTML(response.body)
+
+  it "starts from the Activity tab, picks exercises on the same screen, keeps typed values when ticking, and finishes" do
+    squat
+    get exercises_path
+    expect(doc.at_css("[data-start-workout]")).to be_present
+    post workouts_path
     w = user.workouts.open.first
     expect(response).to redirect_to(workout_path(w))
-    patch workout_set_path(w.sets.first), params: { weight: "70", reps: "6", completed: "true" }
     get workout_path(w)
-    expect(Nokogiri::HTML(response.body).at_css("[data-workout-set='1'] input[name=weight]")["value"]).to eq("70")
-    get exercises_path
-    expect(Nokogiri::HTML(response.body).at_css("[data-open-workout]")).to be_present
-    post finish_workout_path(w)
+    expect(doc.at_css("[data-pick=squat]")).to be_present
+    patch workout_path(w), params: { add: squat.id }
+    patch workout_path(w), params: { add: squat.id }
+    a, b = w.sets.reload.to_a
+    patch workout_path(w), params: { sets: { a.id => { weight: "70", reps: "6" }, b.id => { weight: "72,5", reps: "5" } }, toggle: a.id }
+    expect(a.reload.completed).to be(true)
+    expect([ b.reload.weight_kg.to_f, b.reps, b.completed ]).to eq([ 72.5, 5, false ])
+    patch workout_path(w), params: { sets: { b.id => { weight: "75" } }, toggle: b.id }
+    expect(b.reload.weight_kg.to_f).to eq(75.0)
+    patch workout_path(w), params: { sets: { b.id => { reps: "4" } }, toggle: b.id }
+    expect([ b.reload.completed, b.reps ]).to eq([ false, 4 ])
+    patch workout_path(w), params: { sets: { b.id => { reps: "6" } }, autosave: "1" }
+    expect(response).to have_http_status(:no_content)
+    expect(b.reload.reps).to eq(6)
+    patch workout_path(w), params: { finish: "1" }
     expect(w.reload).not_to be_open
+    expect(w.sets.count).to eq(1)
     get exercise_path(squat)
-    expect(Nokogiri::HTML(response.body).at_css("[data-session]")).to be_present
+    expect(doc.at_css("[data-session]")).to be_present
   end
 
-  it "404s for someone else's workout and hides other users' private exercises" do
+  it "adds a set from an exercise page" do
+    post workout_sets_path(exercise_id: squat.id)
+    expect(user.workouts.open.first.sets.count).to eq(1)
+  end
+
+  it "does not let one user change another's workout or sets" do
     other = create_user(email_address: "b@example.com")
-    w = other.workouts.create!(performed_on: Date.current, started_at: Time.current)
-    get workout_path(w)
+    ow = other.workouts.create!(performed_on: Date.current, started_at: Time.current)
+    set = ow.sets.create!(exercise: squat, position: 1, set_number: 1)
+    patch workout_path(ow), params: { toggle: set.id }
     expect(response).to have_http_status(:not_found)
-    secret = Exercises::Create.call(user: other, name: "Secret", muscle_group: "core").exercise
-    get exercise_path(secret)
+    mine = Workouts::Start.call(user:)
+    patch workout_path(mine), params: { sets: { set.id => { weight: "999" } } }
+    expect(set.reload.weight_kg).to be_nil
+    get workout_path(ow)
     expect(response).to have_http_status(:not_found)
+  end
+
+  it "survives garbage params" do
+    w = Workouts::Start.call(user:)
+    patch workout_path(w), params: { sets: "x" }
+    patch workout_path(w), params: { sets: { "nope" => "x" }, toggle: "zzz", add: "zzz" }
+    expect(response).to have_http_status(:see_other)
+  end
+
+  it "shows the catalogue on its own page and the Activity tab without it" do
+    squat
+    get exercises_path
+    expect(doc.css("[data-exercise]")).to be_empty
+    get catalog_exercises_path
+    expect(doc.at_css("[data-exercise=squat]")).to be_present
+    expect(doc.css("ul.divide-y li").first.text).to include(I18n.t("activity.add_custom"))
   end
 end

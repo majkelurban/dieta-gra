@@ -3,39 +3,55 @@
 <h1 class="mt-2 text-2xl"><%= t("workouts.title") %></h1>
 <p class="text-sm text-muted"><%= l(@workout.performed_on, format: :long) %><% unless @workout.open? %> · <%= @workout.minutes %> min · <%= @workout.volume.round %> kg<% end %></p>
 
-<% @groups.each do |exercise, sets| %>
-  <% last = WorkoutSet.joins(:workout).merge(Workout.finished).where(workouts: { user_id: Current.user.id }, exercise_id: exercise.id, completed: true).order("workouts.performed_on DESC").first %>
-  <section class="card mt-4" data-workout-exercise="<%= exercise.slug || exercise.id %>">
-    <div class="flex items-baseline justify-between">
-      <%= link_to exercise.display_name, exercise_path(exercise), class: "font-semibold" %>
-      <% if last %><span class="text-xs text-muted"><%= t("workouts.last_time") %> <%= number_with_precision(last.weight_kg, precision: 1, strip_insignificant_zeros: true) %>×<%= last.reps %></span><% end %>
-    </div>
-    <% sets.each do |s| %>
-      <%= form_with url: workout_set_path(s), method: :patch, class: "mt-2 flex items-center gap-2", data: { turbo: false, workout_set: s.set_number } do %>
-        <span class="w-5 text-sm text-muted"><%= s.set_number %></span>
-        <% if exercise.kind == "reps" %>
-          <%= text_field_tag :weight, (number_with_precision(s.weight_kg, precision: 2, strip_insignificant_zeros: true) if s.weight_kg), inputmode: "decimal", placeholder: "kg", "aria-label": "kg", class: "field w-20", disabled: !@workout.open? %>
-          <%= text_field_tag :reps, s.reps, inputmode: "numeric", placeholder: t("workouts.reps"), "aria-label": t("workouts.reps"), class: "field w-20", disabled: !@workout.open? %>
-        <% elsif exercise.kind == "time" %>
-          <%= text_field_tag :seconds, s.seconds, inputmode: "numeric", placeholder: "s", "aria-label": "s", class: "field w-24", disabled: !@workout.open? %>
-        <% else %>
-          <%= text_field_tag :distance_m, s.distance_m, inputmode: "numeric", placeholder: "m", "aria-label": "m", class: "field w-24", disabled: !@workout.open? %>
-        <% end %>
-        <% if @workout.open? %>
-          <button type="submit" name="completed" value="<%= s.completed ? 'false' : 'true' %>" class="<%= s.completed ? 'bg-ok text-on-accent' : 'bg-surface-2 text-muted' %> ml-auto size-11 rounded-xl text-lg" aria-label="<%= t("workouts.tick") %>"><%= s.completed ? "✓" : "○" %></button>
-        <% end %>
-      <% end %>
-    <% end %>
-    <% if @workout.open? %>
-      <div class="mt-2 flex items-center justify-between">
-        <%= button_to t("workouts.add_set"), workout_sets_path(exercise_id: exercise.id), class: "text-sm text-accent underline" %>
-        <%= button_to t("workouts.remove_set"), workout_set_path(sets.last), method: :delete, class: "text-xs text-muted underline" %>
+<% open = @workout.open? %>
+<%= form_with url: workout_path(@workout), method: :patch, data: { turbo: false, controller: ("autosave" if open), action: ("change->autosave#save" if open) } do %>
+  <% @groups.each do |exercise, sets| %>
+    <% last = WorkoutSet.joins(:workout).merge(Workout.finished).where(workouts: { user_id: Current.user.id }, exercise_id: exercise.id, completed: true).order("workouts.performed_on DESC").first %>
+    <section id="ex-<%= exercise.id %>" class="card mt-4" data-workout-exercise="<%= exercise.slug || exercise.id %>">
+      <div class="flex items-baseline justify-between">
+        <%= link_to exercise.display_name, exercise_path(exercise), class: "font-semibold" %>
+        <% if last %><span class="text-xs text-muted"><%= t("workouts.last_time") %> <%= number_with_precision(last.weight_kg, precision: 1, strip_insignificant_zeros: true) %>×<%= last.reps %></span><% end %>
       </div>
-    <% end %>
-  </section>
-<% end %>
+      <% sets.each do |s| %>
+        <div class="mt-2 flex items-center gap-2" data-workout-set="<%= s.set_number %>">
+          <span class="w-5 text-sm text-muted"><%= s.set_number %></span>
+          <% if exercise.kind == "reps" %>
+            <%= text_field_tag "sets[#{s.id}][weight]", (number_with_precision(s.weight_kg, precision: 2, strip_insignificant_zeros: true) if s.weight_kg), id: nil, name: "sets[#{s.id}][weight]", inputmode: "decimal", placeholder: "kg", "aria-label": "kg", class: "field w-20", disabled: !open %>
+            <%= text_field_tag "sets[#{s.id}][reps]", s.reps, id: nil, inputmode: "numeric", placeholder: t("workouts.reps"), "aria-label": t("workouts.reps"), class: "field w-20", disabled: !open %>
+          <% elsif exercise.kind == "time" %>
+            <%= text_field_tag "sets[#{s.id}][seconds]", s.seconds, id: nil, inputmode: "numeric", placeholder: "s", "aria-label": "s", class: "field w-24", disabled: !open %>
+          <% else %>
+            <%= text_field_tag "sets[#{s.id}][distance_m]", s.distance_m, id: nil, inputmode: "numeric", placeholder: "m", "aria-label": "m", class: "field w-24", disabled: !open %>
+          <% end %>
+          <% if open %>
+            <button type="submit" name="toggle" value="<%= s.id %>" class="<%= s.completed ? 'bg-ok text-on-accent' : 'bg-surface-2 text-muted' %> ml-auto size-11 rounded-xl text-lg" aria-label="<%= t("workouts.tick") %>"><%= s.completed ? "✓" : "○" %></button>
+          <% elsif s.completed %>
+            <span class="ml-auto text-ok">✓</span>
+          <% end %>
+        </div>
+      <% end %>
+      <% if open %>
+        <div class="mt-2 flex items-center justify-between">
+          <button type="submit" name="add" value="<%= exercise.id %>" class="text-sm text-accent underline"><%= t("workouts.add_set") %></button>
+          <button type="submit" name="remove_last" value="<%= exercise.id %>" class="text-xs text-muted underline"><%= t("workouts.remove_set") %></button>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
 
-<% if @workout.open? %>
-  <%= link_to t("workouts.add_exercise"), exercises_path, class: "btn-ghost mt-4 w-full" %>
-  <%= button_to t("workouts.finish"), finish_workout_path(@workout), class: "btn-primary mt-3 w-full", data: { finish_workout: true } %>
+  <% if open %>
+    <details class="card mt-4" data-add-exercise-panel <%= "open" if @groups.empty? %>>
+      <summary class="cursor-pointer font-semibold text-accent"><%= t("workouts.add_exercise") %></summary>
+      <% @catalog.each do |group, list| %>
+        <h3 class="mt-3 text-xs uppercase text-muted"><%= t("exercises.groups.#{group}") %></h3>
+        <div class="mt-1 flex flex-wrap gap-2">
+          <% list.each do |e| %>
+            <button type="submit" name="add" value="<%= e.id %>" class="rounded-full bg-surface-2 px-3 py-1.5 text-sm" data-pick="<%= e.slug || e.id %>"><%= e.display_name %></button>
+          <% end %>
+        </div>
+      <% end %>
+      <%= link_to t("activity.add_custom"), new_exercise_path, class: "mt-3 block text-sm text-muted underline" %>
+    </details>
+    <button type="submit" name="finish" value="1" class="btn-primary mt-4 w-full" data-finish-workout><%= t("workouts.finish") %></button>
+  <% end %>
 <% end %>
