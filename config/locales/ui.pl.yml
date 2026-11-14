@@ -7,6 +7,7 @@ pl:
     recipes: "Przepisy"
     profile: "Profil"
   plan:
+    copy_day: "Skopiuj cały poprzedni dzień"
     copy_prev: "Jak poprzedniego dnia"
     copy_prev_named: "Kopiuj z poprzedniego dnia: %{meal}"
     week:
