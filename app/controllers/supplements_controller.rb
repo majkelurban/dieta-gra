@@ -40,7 +40,7 @@ class SupplementsController < ApplicationController
 
   def toggle
     record = Current.user.supplements.active.find(params[:id])
-    result = Supplements::Toggle.call(user: Current.user, supplement: record)
+    result = Supplements::Toggle.call(user: Current.user, supplement: record, date: parse_date(params[:date]))
     redirect_back_or_to supplements_path, status: :see_other, **(result.success? ? {} : { alert: t("supplements.toggle_failed") })
   end
 
@@ -63,6 +63,12 @@ class SupplementsController < ApplicationController
   end
 
   private
+
+  def parse_date(raw)
+    raw.present? ? Date.iso8601(raw.to_s) : Date.current
+  rescue Date::Error
+    nil
+  end
 
   def require_module
     head :not_found unless Current.user.module_enabled?(:supplements)
