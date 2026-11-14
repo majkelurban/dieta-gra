@@ -2,7 +2,7 @@
 <% goal = @day.goals&.calorie_goal %>
 
 <header class="flex items-center gap-2">
-  <%= link_to root_path(date: @date), class: "btn-ghost w-11", "aria-label": t("fit.back") do %><span aria-hidden="true">‹</span><% end %>
+  <%= link_to plan_path(date: @date), class: "btn-ghost w-11", "aria-label": t("fit.back") do %><span aria-hidden="true">‹</span><% end %>
   <div>
     <h1 class="text-xl"><%= t("fit.title") %></h1>
     <p class="text-xs text-muted"><%= l(@date, format: :short_date) %></p>
@@ -48,7 +48,7 @@
     <% end %>
 
     <div class="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[5] mt-6 flex gap-2 rounded-2xl border border-line bg-surface/95 p-2 backdrop-blur">
-      <%= link_to t("fit.cancel"), root_path(date: @date), class: "btn-ghost" %>
+      <%= link_to t("fit.cancel"), plan_path(date: @date), class: "btn-ghost" %>
       <%= submit_tag t("fit.calculate"), class: "btn-primary flex-1" %>
     </div>
   <% end %>

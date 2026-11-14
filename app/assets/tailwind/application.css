@@ -33,3 +33,8 @@
   .flash-alert { @apply rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger; }
   .flash-notice { @apply rounded-xl border border-ok/40 bg-ok/10 px-3 py-2 text-sm text-ok; }
 }
+
+/* Today rings: animated fill on entry */
+@keyframes ring-fill { from { stroke-dasharray: 0 100; } to { stroke-dasharray: var(--ring) 100; } }
+.ring-fill { stroke-dasharray: var(--ring) 100; animation: ring-fill 0.9s ease-out; }
+@media (prefers-reduced-motion: reduce) { .ring-fill { animation: none; } }

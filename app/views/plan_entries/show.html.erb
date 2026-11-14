@@ -1,7 +1,7 @@
 <% content_for :title, t("meal.title") %>
 <% d = @detail %>
 <% entry = d.entry %>
-<% back = root_path(date: entry.planned_on) %>
+<% back = plan_path(date: entry.planned_on) %>
 
 <header class="flex items-center gap-2">
   <%= link_to back, class: "btn-ghost w-11", "aria-label": t("meal.back") do %><span aria-hidden="true">‹</span><% end %>
