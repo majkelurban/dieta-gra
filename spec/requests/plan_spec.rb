@@ -337,3 +337,21 @@ RSpec.describe "Copy another day", type: :request do
     expect(flash[:alert]).to eq(I18n.t("flash.plan.invalid_date"))
   end
 end
+
+RSpec.describe "Staying on the same plan URL", type: :request do
+  let(:user) { create_user }
+  let(:product) { create_product(owner: user) }
+
+  before { sign_in(user) }
+
+  it "redirects back to the exact plan URL it came from (so Turbo can morph), and ignores foreign referers" do
+    day = Date.current - 1
+    entry = MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: day, meal_type: "snack").entry
+    post eat_plan_entry_path(entry), headers: { "Referer" => "http://www.example.com/" }
+    expect(response).to redirect_to("/")
+    post uneat_plan_entry_path(entry), headers: { "Referer" => "http://www.example.com/?date=#{day.iso8601}" }
+    expect(response).to redirect_to("/?date=#{day.iso8601}")
+    post eat_plan_entry_path(entry), headers: { "Referer" => "http://evil.test/" }
+    expect(response).to redirect_to(root_path(date: day))
+  end
+end
