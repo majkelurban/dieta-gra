@@ -78,7 +78,7 @@
   </div>
 <% end %>
 
-<% if @expiring_items.any? && date >= day.today %>
+<% if @expiring_items.any? && date >= day.today && !@expiring_hidden %>
   <div data-controller="modal">
     <button type="button" data-action="modal#open" data-expiring-open
             class="mt-4 flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl border border-accent bg-surface px-4 py-2 text-left">
@@ -110,6 +110,7 @@
             </li>
           <% end %>
         </ul>
+        <%= button_to t("pantry.expiring.hide_today"), expiring_dismissal_path, method: :post, class: "btn-ghost mt-4 w-full", data: { expiring_hide: true } %>
       </section>
     </dialog>
   </div>
@@ -143,7 +144,10 @@
 
 <details open class="mt-6 group" data-food-section>
   <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl text-base font-semibold [&::-webkit-details-marker]:hidden">
-    <span><%= t("plan.food") %></span>
+    <% entries = day.slots.values.flatten %>
+    <% eaten_count = entries.count(&:eaten?) + day.extras.values.flatten.size %>
+    <% total_count = entries.size + day.extras.values.flatten.size %>
+    <span><%= t("plan.food") %><% if total_count.positive? %> <span class="text-xs font-normal text-muted" data-food-progress><%= t("plan.food_progress", done: eaten_count, total: total_count, kcal: eaten_kcal.round) %></span><% end %></span>
     <span class="text-muted transition-transform group-open:rotate-90" aria-hidden="true">›</span>
   </summary>
 <div data-controller="modal">

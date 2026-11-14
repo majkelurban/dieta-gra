@@ -108,6 +108,7 @@ pl:
     expiring:
       bar: "%{count} z ważnością w spiżarni"
       bar_cta: "Zobacz"
+      hide_today: "Schowaj na dziś"
       title: "Kończy się ważność: %{count}"
       ideas: "Do zużycia w"
       shop: "Dopisz do zakupów"
@@ -145,6 +146,7 @@ pl:
       add_failed: "Nie udało się dodać do spiżarni."
   plan:
     food: "Jedzenie"
+    food_progress: "zjedzone %{done} z %{total} · %{kcal} kcal"
     copy_other: "Skopiuj inny dzień"
     copy_title: "Skopiuj inny dzień"
     copy_hint: "Ostatnie 2 tygodnie. Sloty, które już coś mają, zostają bez zmian."

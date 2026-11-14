@@ -108,6 +108,7 @@ en:
     expiring:
       bar: "%{count} expiring in the pantry"
       bar_cta: "View"
+      hide_today: "Hide for today"
       title: "Expiring soon: %{count}"
       ideas: "Use in"
       shop: "Add to shopping list"
@@ -145,6 +146,7 @@ en:
       add_failed: "Could not add to the pantry."
   plan:
     food: "Food"
+    food_progress: "eaten %{done} of %{total} · %{kcal} kcal"
     copy_other: "Copy another day"
     copy_title: "Copy another day"
     copy_hint: "The last 2 weeks. Slots that already have something stay as they are."
