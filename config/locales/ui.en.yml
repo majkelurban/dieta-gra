@@ -7,6 +7,8 @@ en:
     recipes: "Recipes"
     profile: "Profile"
   shopping:
+    expires_optional: "Best before (optional)"
+    purchased: "Bought (%{count})"
     title: "Shopping list"
     back: "Back to lists"
     new: "Add new"
@@ -102,6 +104,8 @@ en:
     batches: "batches: %{count}"
     no_date: "no date"
     back_picker: "Pick another product"
+    expiry_save: "Save date"
+    expiry_saved: "Expiry date saved."
     no_open_list: "Make a shopping list first."
     shopped: "Added %{name} to %{list}."
     shop_failed: "Could not add to the list."

@@ -144,3 +144,21 @@ RSpec.describe "Shopping lists, really bought", type: :request do
     expect(item.reload.bought_quantity).to eq(120)
   end
 end
+
+RSpec.describe "Purchased items are tucked away", type: :request do
+  it "moves ticked items with a saved amount into a collapsed section" do
+    user = create_user
+    sign_in(user)
+    list = user.shopping_lists.create!(name: "W", from_date: Date.current, to_date: Date.current)
+    a = Shopping::AddItem.call(user:, list:, name: "Cheese", quantity: 60).item
+    Shopping::AddItem.call(user:, list:, name: "Bread", quantity: 1)
+    patch shopping_list_item_path(list, a)
+    doc = Nokogiri::HTML(get(shopping_list_path(list)) && response.body)
+    expect(doc.css("[data-purchased]")).to be_empty
+    a.update_columns(bought_quantity: 120)
+    get shopping_list_path(list)
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css("details[data-purchased] [data-shopping-item]").size).to eq(1)
+    expect(doc.css("[data-shopping-group] [data-shopping-item]").size).to eq(1)
+  end
+end

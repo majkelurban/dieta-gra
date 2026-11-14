@@ -36,7 +36,7 @@ module Shopping
           next skipped += 1 if item.product.nil? || item.purchased_quantity.nil?
 
           result = Pantry::AddItem.call(user: @user, product: item.product,
-                                        **(item.unit == "piece" ? { pieces: item.purchased_quantity } : { grams: item.purchased_quantity }))
+                                        expires_on: item.expires_on, **(item.unit == "piece" ? { pieces: item.purchased_quantity } : { grams: item.purchased_quantity }))
           if result.success?
             added += 1
           else

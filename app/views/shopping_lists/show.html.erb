@@ -16,35 +16,29 @@
   <% end %>
 <% end %>
 
+<% done = ->(i) { i.bought && i.bought_quantity } %>
 <% @groups.each do |category, items| %>
-  <section class="mt-4" data-shopping-group="<%= category %>">
-    <h2 class="text-xs uppercase tracking-wide text-muted"><%= category %></h2>
+  <% open_items = items.reject(&done) %>
+  <% if open_items.any? %>
+    <section class="mt-4" data-shopping-group="<%= category %>">
+      <h2 class="text-xs uppercase tracking-wide text-muted"><%= category %></h2>
+      <ul class="mt-1 space-y-2">
+        <% open_items.each do |item| %><%= render "item", item:, list: @list %><% end %>
+      </ul>
+    </section>
+  <% end %>
+<% end %>
+<% purchased = @groups.values.flatten.select(&done) %>
+<% if purchased.any? %>
+  <details class="mt-4 group" data-purchased>
+    <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-muted">
+      <span><%= t("shopping.purchased", count: purchased.size) %></span>
+      <span aria-hidden="true" class="transition group-open:rotate-90">›</span>
+    </summary>
     <ul class="mt-1 space-y-2">
-      <% items.each do |item| %>
-        <li data-shopping-item="<%= item.id %>" data-bought="<%= item.bought %>">
-          <%= button_to shopping_list_item_path(@list, item), method: :patch, disabled: !@list.open?,
-                        class: "card flex min-h-14 w-full items-center gap-3 text-left #{"opacity-50" if item.bought}",
-                        aria: { pressed: item.bought, label: t("shopping.toggle", name: item.name) } do %>
-            <span aria-hidden="true" class="text-xl"><%= item.bought ? "☑" : "☐" %></span>
-            <span class="min-w-0 flex-1">
-              <span class="block truncate font-medium <%= "line-through" if item.bought %>"><%= item.name %></span>
-              <% if item.sources.any? %>
-                <span class="block truncate text-xs text-muted"><%= t("shopping.for") %>: <%= item.sources.map { _1.meal_plan_entry.display_name }.uniq.first(3).join(", ") %></span>
-              <% end %>
-            </span>
-            <% if item.quantity %><span class="text-sm"><%= number_with_precision(item.quantity, precision: 2, strip_insignificant_zeros: true) %> <%= t("pantry.units.#{item.unit}") %></span><% end %>
-          <% end %>
-          <% if item.bought && @list.open? && item.product %>
-            <%= form_with url: purchased_shopping_list_item_path(@list, item), method: :patch, class: "mt-1 flex items-center gap-2 px-2" do %>
-              <%= label_tag "bought_quantity_#{item.id}", t("shopping.really_bought", unit: t("pantry.units.#{item.unit}")), class: "text-xs text-muted" %>
-              <%= text_field_tag :bought_quantity, number_with_precision(item.bought_quantity, precision: 2, strip_insignificant_zeros: true), id: "bought_quantity_#{item.id}", inputmode: "decimal", placeholder: number_with_precision(item.quantity, precision: 2, strip_insignificant_zeros: true), class: "w-24" %>
-              <%= submit_tag t("shopping.save"), class: "btn-ghost" %>
-            <% end %>
-          <% end %>
-        </li>
-      <% end %>
+      <% purchased.each do |item| %><%= render "item", item:, list: @list %><% end %>
     </ul>
-  </section>
+  </details>
 <% end %>
 
 <% if @list.open? %>
