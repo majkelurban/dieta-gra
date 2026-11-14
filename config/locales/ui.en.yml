@@ -7,10 +7,13 @@ en:
     recipes: "Recipes"
     profile: "Profile"
   plan:
-    copy_day: "Copy day"
-    copy_from: "Copy from day"
-    copy_prev: "Same as previous day"
-    copy_prev_named: "Copy from the previous day: %{meal}"
+    food: "Food"
+    copy_other: "Copy another day"
+    copy_title: "Copy another day"
+    copy_hint: "The last 2 weeks. Slots that already have something stay as they are."
+    copy_none: "No planned days in the last 2 weeks."
+    copy_pick: "Copy this day"
+    copy_pick_named: "Copy the day %{date}"
     week:
       label: "Week"
       day_status: "%{day}: %{status}"
