@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -78,6 +78,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_200000) do
     t.check_constraint "waist_cm IS NULL OR waist_cm >= 10::numeric AND waist_cm <= 300::numeric", name: "body_measurements_waist_cm_check"
     t.check_constraint "weight_kg IS NOT NULL OR body_fat_pct IS NOT NULL OR neck_cm IS NOT NULL OR shoulders_cm IS NOT NULL OR chest_cm IS NOT NULL OR waist_cm IS NOT NULL OR belly_cm IS NOT NULL OR hips_cm IS NOT NULL OR left_arm_cm IS NOT NULL OR right_arm_cm IS NOT NULL OR left_thigh_cm IS NOT NULL OR right_thigh_cm IS NOT NULL OR left_calf_cm IS NOT NULL OR right_calf_cm IS NOT NULL", name: "body_measurements_any_value_check"
     t.check_constraint "weight_kg IS NULL OR weight_kg >= 20::numeric AND weight_kg <= 400::numeric", name: "body_measurements_weight_kg_check"
+  end
+
+  create_table "exercises", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "owner_user_id"
+    t.string "slug"
+    t.citext "name", null: false
+    t.string "muscle_group", null: false
+    t.string "kind", default: "reps", null: false
+    t.string "equipment"
+    t.text "instructions"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["muscle_group"], name: "index_exercises_on_muscle_group"
+    t.index ["name"], name: "index_exercises_on_global_name", unique: true, where: "(owner_user_id IS NULL)"
+    t.index ["owner_user_id", "name"], name: "index_exercises_on_owner_and_name", unique: true, where: "(owner_user_id IS NOT NULL)"
+    t.index ["slug"], name: "index_exercises_on_slug", unique: true, where: "(slug IS NOT NULL)"
+    t.check_constraint "kind::text = ANY (ARRAY['reps'::character varying, 'time'::character varying, 'distance'::character varying]::text[])", name: "exercises_kind_check"
+    t.check_constraint "muscle_group::text = ANY (ARRAY['chest'::character varying, 'back'::character varying, 'legs'::character varying, 'shoulders'::character varying, 'arms'::character varying, 'core'::character varying, 'cardio'::character varying, 'full_body'::character varying]::text[])", name: "exercises_muscle_group_check"
   end
 
   create_table "food_log_entries", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -494,6 +512,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_200000) do
   end
 
   add_foreign_key "body_measurements", "users", on_delete: :cascade
+  add_foreign_key "exercises", "users", column: "owner_user_id", on_delete: :cascade
   add_foreign_key "meal_plan_entry_exclusions", "meal_plan_entries", on_delete: :cascade
   add_foreign_key "meal_plan_entry_exclusions", "recipe_ingredients", on_delete: :cascade
   add_foreign_key "recipe_ratings", "recipes", on_delete: :cascade

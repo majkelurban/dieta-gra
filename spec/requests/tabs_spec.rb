@@ -8,7 +8,7 @@ RSpec.describe "PWA tabs" do
   end
 
   it "sends guests to the login page" do
-    [ root_path, recipes_path, profile_path ].each do |path|
+    [ root_path, exercises_path, recipes_path, profile_path ].each do |path|
       get path
       expect(response).to redirect_to(new_session_path)
     end
@@ -16,11 +16,11 @@ RSpec.describe "PWA tabs" do
 
   it "shows the bottom bar with the active tab marked" do
     sign_in
-    { root_path => I18n.t("nav.plan"), recipes_path => I18n.t("nav.recipes"), profile_path => I18n.t("nav.profile") }.each do |path, label|
+    { root_path => I18n.t("nav.plan"), exercises_path => I18n.t("nav.activity"), recipes_path => I18n.t("nav.recipes"), profile_path => I18n.t("nav.profile") }.each do |path, label|
       get path
       expect(response).to have_http_status(:ok)
       doc = Nokogiri::HTML(response.body)
-      expect(doc.css("nav a").map { _1.text.strip }).to eq(%w[plan recipes profile].map { I18n.t("nav.#{_1}") })
+      expect(doc.css("nav a").map { _1.text.strip }).to eq(%w[plan activity recipes profile].map { I18n.t("nav.#{_1}") })
       expect(doc.css("nav a[aria-current=page]").map { _1.text.strip }).to eq([ label ])
     end
   end

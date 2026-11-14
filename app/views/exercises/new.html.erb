@@ -1,0 +1,34 @@
+<% content_for :title, t("exercises.new_title") %>
+<%= link_to t("exercises.back"), exercises_path, class: "text-sm text-muted" %>
+<h1 class="mt-2 text-2xl"><%= t("exercises.new_title") %></h1>
+<p class="text-sm text-muted"><%= t("exercises.hint") %></p>
+
+<% if @exercise.errors.any? %>
+  <ul class="card mt-4 space-y-1 border-red-400/40 text-sm text-red-300" role="alert">
+    <% @exercise.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+  </ul>
+<% end %>
+
+<%= form_with model: @exercise, url: exercises_path, class: "mt-4 space-y-3", data: { turbo: false } do |f| %>
+  <div>
+    <%= f.label :name, t("exercises.name"), class: "mb-1 block text-sm font-semibold" %>
+    <%= f.text_field :name, required: true, maxlength: 100, class: "field" %>
+  </div>
+  <div>
+    <%= f.label :muscle_group, t("exercises.group"), class: "mb-1 block text-sm font-semibold" %>
+    <%= f.select :muscle_group, Exercise::MUSCLE_GROUPS.map { [ t("exercises.groups.#{_1}"), _1 ] }, { selected: @exercise.muscle_group || "chest" }, class: "field" %>
+  </div>
+  <div>
+    <%= f.label :kind, t("exercises.kind"), class: "mb-1 block text-sm font-semibold" %>
+    <%= f.select :kind, Exercise::KINDS.map { [ t("exercises.kinds.#{_1}"), _1 ] }, {}, class: "field" %>
+  </div>
+  <div>
+    <%= f.label :equipment, t("exercises.equipment"), class: "mb-1 block text-sm font-semibold" %>
+    <%= f.text_field :equipment, maxlength: 100, class: "field" %>
+  </div>
+  <div>
+    <%= f.label :instructions, t("exercises.instructions"), class: "mb-1 block text-sm font-semibold" %>
+    <%= f.text_area :instructions, rows: 3, maxlength: 2000, class: "field" %>
+  </div>
+  <%= f.submit t("exercises.submit"), class: "btn-primary w-full" %>
+<% end %>
