@@ -360,3 +360,22 @@ RSpec.describe "Leaving an ingredient out", type: :request do
     expect(response).to have_http_status(:not_found)
   end
 end
+
+RSpec.describe "Copy the whole previous day", type: :request do
+  let(:user) { create_user }
+  let(:product) { create_product(owner: user) }
+
+  before { sign_in(user) }
+
+  it "shows the button only when two or more empty slots can be filled, and copies them all" do
+    day = Date.new(2026, 11, 12)
+    MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: day, meal_type: "snack")
+    get root_path(date: (day + 1).iso8601)
+    expect(Nokogiri::HTML(response.body).css("[data-copy-day]")).to be_empty
+    MealPlans::AddProductEntry.call(user:, product:, grams: 100, planned_on: day, meal_type: "lunch")
+    get root_path(date: (day + 1).iso8601)
+    expect(Nokogiri::HTML(response.body).css("form[action*=day_copies] [data-copy-day], [data-copy-day]")).not_to be_empty
+    post day_copies_path, params: { date: (day + 1).iso8601 }
+    expect(MealPlanEntry.where(user:, planned_on: day + 1).count).to eq(2)
+  end
+end
