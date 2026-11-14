@@ -1,7 +1,6 @@
 <%# Bottom navigation of the PWA. The active tab is marked with the accent colour. %>
 <% tabs = [
-  [ :today, t("nav.today"), root_path, "M3 12 12 4l9 8M6 10v9h12v-9", controller_name == "today" ],
-  [ :plan, t("nav.plan"), plan_path, "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z", controller_name == "plan" ],
+  [ :plan, t("nav.plan"), root_path, "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z", controller_name == "plan" ],
   [ :recipes, t("nav.recipes"), recipes_path, "M4 6h16M4 12h16M4 18h10", controller_name == "recipes" ],
   [ :profile, t("nav.profile"), profile_path, "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0", controller_name == "profiles" ]
 ] %>

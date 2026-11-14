@@ -71,7 +71,7 @@
                     <ul class="mt-1 text-sm text-muted">
                       <% row.reservations.each do |res| %>
                         <% entry = res.meal_plan_entry %>
-                        <li><%= link_to l(entry.planned_on, format: :short_date), plan_path(date: entry.planned_on), class: "underline" %> · <%= entry.display_name %> · <%= number_with_precision(res.quantity, precision: 2, strip_insignificant_zeros: true) %> <%= unit %></li>
+                        <li><%= link_to l(entry.planned_on, format: :short_date), root_path(date: entry.planned_on), class: "underline" %> · <%= entry.display_name %> · <%= number_with_precision(res.quantity, precision: 2, strip_insignificant_zeros: true) %> <%= unit %></li>
                       <% end %>
                     </ul>
                   </div>

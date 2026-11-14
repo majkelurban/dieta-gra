@@ -16,15 +16,15 @@ RSpec.describe "Fit to goal", type: :request do
   end
 
   it "offers the button on the plan only when there is something to recalculate" do
-    get plan_path
+    get root_path
     expect(response.body).to include(new_fit_to_goal_path(date: today.iso8601))
     MealPlanEntry.delete_all
-    get plan_path
+    get root_path
     expect(response.body).not_to include(new_fit_to_goal_path(date: today.iso8601))
   end
 
   it "does not offer it on past days" do
-    get plan_path(date: today - 1)
+    get root_path(date: today - 1)
     expect(response.body).not_to include("fit_to_goal/new")
   end
 
@@ -70,7 +70,7 @@ RSpec.describe "Fit to goal", type: :request do
   describe "saving" do
     it "saves the targets and goes back to the plan day" do
       post fit_to_goal_path, params: { date: today.iso8601, entry_ids: ids, apply: "1" }
-      expect(response).to redirect_to(plan_path(date: today))
+      expect(response).to redirect_to(root_path(date: today))
       expect(response).to have_http_status(:see_other)
       expect(dinner.reload.target_kcal).to eq(1200)
       expect(breakfast.reload.target_kcal).to eq(400)

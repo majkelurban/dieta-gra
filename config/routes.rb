@@ -12,8 +12,7 @@ Rails.application.routes.draw do
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # Defines the root path route ("/")
-  root "today#show"
-  get "plan", to: "plan#show", as: :plan
+  root "plan#show"
   resources :plan_entries, only: :show do
     post :eat, on: :member
     post :uneat, on: :member
