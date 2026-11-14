@@ -1,0 +1,15 @@
+<% content_for :title, @product.name %>
+<%= link_to t("studio.products.back"), studio_products_path, class: "text-sm text-muted" %>
+<h1 class="mt-1 text-2xl"><%= @product.name %></h1>
+<%= form_with model: @product, url: studio_product_path(@product), method: :patch, class: "card mt-4 space-y-3", data: { turbo: false } do |f| %>
+  <% @product.errors.full_messages.each do |m| %><p class="text-sm text-red-300" role="alert"><%= m %></p><% end %>
+  <div class="grid gap-3 sm:grid-cols-3">
+    <label class="block text-sm sm:col-span-3"><%= t("studio.recipes.name") %><%= f.text_field :name, class: "field mt-1" %></label>
+    <% { kcal_100g: "kcal / 100 g", protein_100g: t("studio.products.protein"), fat_100g: t("studio.products.fat"), carbs_100g: t("studio.products.carbs"), fiber_100g: t("studio.products.fiber"), density_g_ml: t("studio.products.density"), grams_per_piece: t("studio.products.piece") }.each do |field, label| %>
+      <label class="block text-sm"><%= label %><%= f.text_field field, inputmode: "decimal", class: "field mt-1" %></label>
+    <% end %>
+    <label class="flex items-center gap-2 text-sm"><%= f.check_box :counted_in_pieces %> <%= t("studio.products.counted") %></label>
+    <% if Current.user.admin? %><label class="block text-sm"><%= t("studio.products.quality") %><%= f.select :quality, Product::QUALITIES, {}, class: "field mt-1" %></label><% end %>
+  </div>
+  <%= f.submit t("studio.recipes.save"), class: "btn-primary px-4" %>
+<% end %>

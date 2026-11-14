@@ -1,0 +1,15 @@
+<% content_for :title, t("studio.products.suggestions_title") %>
+<%= link_to t("studio.products.back"), studio_products_path, class: "text-sm text-muted" %>
+<h1 class="mt-1 text-2xl"><%= t("studio.products.suggestions_title") %></h1>
+<% @suggestions.each do |product, list| %>
+  <section class="card mt-4" data-suggested-product="<%= product.name %>">
+    <h2 class="text-base"><%= product.name %> <span class="text-sm text-muted">(<%= t("studio.products.now") %> <%= product.grams_per_piece ? "#{product.grams_per_piece.round(1)} g" : "—" %>)</span></h2>
+    <ul class="mt-2 divide-y divide-line text-sm">
+      <% list.each do |s| %>
+        <li class="flex items-center justify-between gap-2 py-1.5"><span><%= number_with_precision(s.grams, precision: 1, strip_insignificant_zeros: true) %> g</span>
+          <span class="flex gap-2"><%= button_to t("studio.products.accept"), studio_piece_suggestion_path(s), method: :patch, class: "btn-ghost px-3" %><%= button_to t("studio.products.dismiss"), studio_piece_suggestion_path(s), method: :delete, class: "text-muted underline" %></span></li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+<% if @suggestions.empty? %><p class="card mt-4 text-muted"><%= t("studio.products.no_suggestions") %></p><% end %>
