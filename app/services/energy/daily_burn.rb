@@ -31,11 +31,15 @@ module Energy
       bmr = Met.bmr(weight_kg: weight, height_cm: goal&.height_cm, age:, sex: goal&.sex || "unspecified")
       steps_count = @user.step_logs.find_by(logged_on: @date)&.steps.to_i
       steps = Met.walking_kcal(steps: steps_count, weight_kg: weight)
-      total = bmr.nil? && steps.zero? ? nil : bmr.to_f + steps
+      workouts = @user.activity_logs.where(performed_on: @date).order(:created_at).map do |l|
+        { id: l.id, sport: l.sport, minutes: l.minutes, kcal: Sports.kcal(sport: l.sport, minutes: l.minutes, weight_kg: weight) }
+      end
+      workouts_kcal = workouts.sum { _1[:kcal] }
+      total = bmr.nil? && steps.zero? && workouts.empty? ? nil : bmr.to_f + steps + workouts_kcal
       goal_steps = goal ? Met.walking_kcal(steps: goal.steps_goal, weight_kg: weight) : 0.0
-      goal_total = bmr.nil? ? nil : bmr + goal_steps
+      goal_total = bmr.nil? ? nil : bmr + goal_steps + workouts_kcal
       eaten = FoodLog::DailySummary.call(user: @user, date: @date).totals&.kcal.to_f
-      Result.new(date: @date, bmr:, steps:, workouts: [], total:, goal_total:, eaten:, balance: bmr && total && eaten - total, missing:, error: nil)
+      Result.new(date: @date, bmr:, steps:, workouts:, total:, goal_total:, eaten:, balance: bmr && total && eaten - total, missing:, error: nil)
     end
 
     private
