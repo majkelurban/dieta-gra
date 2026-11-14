@@ -1,0 +1,51 @@
+<% content_for :title, t("supplements.title") %>
+<header class="flex items-center justify-between gap-2">
+  <%= link_to profile_path, class: "btn-ghost w-11", "aria-label": t("pantry.back") do %><span aria-hidden="true">‹</span><% end %>
+  <h1 class="text-xl"><%= t("supplements.title") %></h1>
+  <%= link_to t("supplements.add"), new_supplement_path, class: "btn-primary" %>
+</header>
+<p class="mt-2 text-xs text-muted"><%= t("supplements.disclaimer") %></p>
+
+<% lists = Current.user.shopping_lists.where(status: "open").order(created_at: :desc).limit(3).to_a %>
+<% if @status.low.any? %>
+  <section class="card mt-4 border border-accent" data-low-stock>
+    <h2 class="font-semibold text-accent"><%= t("supplements.low_title", count: @status.low.size) %></h2>
+    <ul class="mt-2 space-y-3">
+      <% @status.low.each do |s| %>
+        <li data-low-id="<%= s.id %>">
+          <p class="text-sm"><span class="font-medium"><%= s.name %></span> · <%= t("supplements.days_left", count: s.days_left) %></p>
+          <div class="mt-1 flex flex-wrap gap-2">
+            <% lists.each do |l| %>
+              <%= button_to l.name, shop_supplement_path(s, list_id: l.id), method: :post, class: "btn-ghost", aria: { label: t("pantry.expiring.shop_to", name: s.name, list: l.name) } %>
+            <% end %>
+            <%= link_to t("pantry.expiring.new_list"), shopping_lists_path, class: "btn-primary" %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<% if @status.rows.empty? %>
+  <p class="card mt-4 text-sm text-muted" data-supplements-empty><%= t("supplements.empty") %></p>
+<% else %>
+  <p class="mt-4 text-sm text-muted"><%= t("supplements.progress", done: @status.done, total: @status.rows.size) %></p>
+  <% @status.groups.each do |time, rows| %>
+    <h2 class="mt-3 text-xs uppercase tracking-wide text-muted"><%= t("supplements.times.#{time}") %></h2>
+    <ul class="mt-1 space-y-2" data-supplements-list>
+      <% rows.each do |row| %>
+        <% s = row.supplement %>
+        <li class="card !p-0" data-supplement-id="<%= s.id %>" data-taken="<%= row.taken %>">
+          <div class="flex min-h-14 items-center gap-3 px-3 py-2">
+            <%= button_to toggle_supplement_path(s), method: :post, class: "btn-ghost w-11 #{"bg-accent text-black" if row.taken}", aria: { label: t(row.taken ? "supplements.untick_named" : "supplements.tick_named", name: s.name), pressed: row.taken.to_s } do %><span aria-hidden="true"><%= row.taken ? "✓" : "○" %></span><% end %>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate font-medium <%= "line-through text-muted" if row.taken %>"><%= s.name %></span>
+              <span class="block truncate text-xs text-muted"><%= [ s.dose, (t("supplements.days_left", count: s.days_left) unless s.days_left.nil?) ].compact.join(" · ") %></span>
+            </span>
+            <%= link_to "⋯", edit_supplement_path(s), class: "btn-ghost w-11", "aria-label": t("supplements.edit_named", name: s.name) %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>
