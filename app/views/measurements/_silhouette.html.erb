@@ -1,0 +1,31 @@
+<%# Front + side silhouette; each circumference has its own line layer, shown by the silhouette Stimulus controller. %>
+<% lines = {
+  neck_cm: [ [ 50, 50, 70, 50 ], [ 162, 50, 178, 50 ] ],
+  shoulders_cm: [ [ 18, 64, 102, 64 ] ],
+  chest_cm: [ [ 28, 92, 92, 92 ], [ 156, 92, 190, 92 ] ],
+  waist_cm: [ [ 32, 140, 88, 140 ], [ 156, 140, 190, 140 ] ],
+  belly_cm: [ [ 30, 160, 90, 160 ], [ 156, 160, 196, 160 ] ],
+  hips_cm: [ [ 28, 190, 92, 190 ], [ 154, 190, 188, 190 ] ],
+  left_arm_cm: [ [ 89, 105, 107, 105 ] ],
+  right_arm_cm: [ [ 13, 105, 30, 105 ] ],
+  left_thigh_cm: [ [ 61, 230, 89, 230 ] ],
+  right_thigh_cm: [ [ 31, 230, 59, 230 ] ],
+  left_calf_cm: [ [ 62, 295, 85, 295 ] ],
+  right_calf_cm: [ [ 35, 295, 58, 295 ] ]
+} %>
+<svg viewBox="0 0 220 360" class="mx-auto h-56 text-muted" aria-hidden="true" data-silhouette>
+  <g fill="currentColor" opacity="0.35">
+    <circle cx="60" cy="26" r="18" /><rect x="53" y="42" width="14" height="14" />
+    <path d="M22,62 Q60,54 98,62 L92,120 Q86,150 88,170 L90,196 L30,196 L32,170 Q34,150 28,120 Z" />
+    <path d="M22,64 L8,148 L17,151 L32,90 Z" /><path d="M98,64 L112,148 L103,151 L88,90 Z" />
+    <path d="M30,196 L58,196 L56,350 L40,350 Z" /><path d="M62,196 L90,196 L80,350 L64,350 Z" />
+    <circle cx="170" cy="26" r="17" /><rect x="164" y="42" width="12" height="14" />
+    <path d="M156,58 Q184,60 186,96 Q198,150 188,172 L186,196 L156,196 L158,120 Z" />
+    <rect x="158" y="196" width="26" height="154" rx="6" />
+  </g>
+  <% lines.each do |field, segments| %>
+    <% segments.each do |x1, y1, x2, y2| %>
+      <line x1="<%= x1 %>" y1="<%= y1 %>" x2="<%= x2 %>" y2="<%= y2 %>" stroke="var(--color-accent)" stroke-width="3" stroke-linecap="round" style="display:none" data-silhouette-target="line" data-field="<%= field %>" />
+    <% end %>
+  <% end %>
+</svg>

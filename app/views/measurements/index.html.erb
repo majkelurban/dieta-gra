@@ -48,19 +48,32 @@
 
 <details class="card mt-3 group" data-full-form>
   <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold"><%= t("measurements.full") %><span aria-hidden="true" class="transition group-open:rotate-90">›</span></summary>
-  <%= form_with url: measurements_path, method: :post, class: "mt-2 space-y-3" do %>
-    <p class="text-xs text-muted"><%= t("measurements.full_hint") %></p>
+  <%= form_with url: measurements_path, method: :post, class: "mt-2", data: { controller: "silhouette", silhouette_fallback_value: t("measurements.tip_default") } do %>
+    <div class="sticky top-0 z-10 -mx-4 bg-surface px-4 pb-2 pt-1">
+      <%= render "silhouette" %>
+      <p class="min-h-10 text-center text-sm" data-silhouette-target="tip" aria-live="polite"><%= t("measurements.tip_default") %></p>
+    </div>
+    <div class="mt-2 flex items-center gap-2">
+      <%= label_tag :measured_on_full, t("measurements.date"), class: "text-sm" %>
+      <%= date_field_tag :measured_on, Date.current, id: "measured_on_full", max: Date.current, class: "min-h-11 rounded-xl border border-line px-2" %>
+    </div>
+    <p class="mt-2 text-xs text-muted"><%= t("measurements.full_hint") %></p>
     <% (%i[body_fat_pct] + BodyMeasurement::CIRCUMFERENCES).each do |f| %>
-      <div>
+      <% pair = f.to_s.start_with?("left_") ? f.to_s.sub("left_", "right_") : nil %>
+      <div class="mt-3">
         <%= label_tag "m_#{f}", t("measurements.fields.#{f}"), class: "text-sm" %>
         <div class="flex items-center gap-2">
-          <%= text_field_tag "m[#{f}]", measurement_input(@form_day&.public_send(f)), id: "m_#{f}", inputmode: "decimal", placeholder: measurement_input(@latest&.public_send(f)), class: "w-28" %>
+          <%= text_field_tag "m[#{f}]", measurement_input(@form_day&.public_send(f)), id: "m_#{f}", inputmode: "decimal", placeholder: measurement_input(@latest&.public_send(f)), class: "w-28",
+                data: { action: "focus->silhouette#show", silhouette_field_param: f, silhouette_tip_param: t("measurements.how.#{f}") } %>
           <span class="text-sm text-muted"><%= measurement_unit(f) %></span>
+          <% if pair %>
+            <button type="button" class="btn-ghost ml-auto" data-action="silhouette#copy" data-silhouette-from-param="m_<%= f %>" data-silhouette-to-param="m_<%= pair %>"><%= t("measurements.copy_right") %></button>
+          <% end %>
         </div>
         <p class="text-xs text-muted"><%= t("measurements.how.#{f}") %></p>
       </div>
     <% end %>
-    <%= submit_tag t("measurements.save"), class: "btn-primary w-full" %>
+    <%= submit_tag t("measurements.save"), class: "btn-primary mt-4 w-full" %>
   <% end %>
 </details>
 

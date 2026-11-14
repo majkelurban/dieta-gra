@@ -80,14 +80,32 @@ RSpec.describe "Measurements", type: :request do
 
     it "keeps each user's data private" do
       other = create_user(email_address: "z@example.com")
-      Measurements::Record.call(user: other, weight_kg: "120")
+      Measurements::Record.call(user: other, weight_kg: "137,7")
       get measurements_path
-      expect(response.body).not_to include("120")
+      expect(response.body).not_to include("137")
     end
 
     it "is linked from the profile" do
       get profile_path
       expect(response.body).to include(measurements_path)
     end
+  end
+end
+
+RSpec.describe "Measurements silhouette", type: :request do
+  it "draws a line layer for every circumference, wires the fields to it and lets you pick a past date" do
+    user = create_user
+    sign_in(user)
+    get measurements_path
+    doc = Nokogiri::HTML(response.body)
+    fields = doc.css("svg[data-silhouette] line[data-field]").map { _1["data-field"] }.uniq
+    expect(fields).to match_array(BodyMeasurement::CIRCUMFERENCES.map(&:to_s))
+    BodyMeasurement::CIRCUMFERENCES.each do |f|
+      expect(doc.at_css("#m_#{f}")["data-silhouette-field-param"]).to eq(f.to_s)
+    end
+    expect(doc.css("button[data-silhouette-from-param]").size).to eq(3)
+    expect(doc.at_css("input[name=measured_on]")["max"]).to eq(Date.current.iso8601)
+    post measurements_path, params: { measured_on: (Date.current - 3).iso8601, m: { waist_cm: "91" } }
+    expect(user.body_measurements.sole.measured_on).to eq(Date.current - 3)
   end
 end
