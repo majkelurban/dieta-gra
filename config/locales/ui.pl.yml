@@ -56,6 +56,8 @@ pl:
       title: "Kończy się ważność: %{count}"
       ideas: "Do zużycia w"
       shop: "Dopisz do zakupów"
+      new_list: "Nowa lista"
+      shop_to: "Dopisz %{name} do listy %{list}"
       shop_named: "Dopisz do zakupów: %{name}"
     title: "Spiżarnia"
     back: "Wróć do profilu"

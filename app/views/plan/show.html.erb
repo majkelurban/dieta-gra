@@ -100,7 +100,13 @@
               <p class="text-sm <%= item.expires_on < day.today ? "text-red-300" : "text-accent" %>"><%= t(item.expires_on < day.today ? "pantry.status.expired" : "pantry.status.soon") %>: <%= l(item.expires_on, format: :short_date) %></p>
               <% ideas = @use_up.fetch(item.product_id, []) %>
               <% if ideas.any? %><p class="mt-1 text-sm text-muted"><%= t("pantry.expiring.ideas") %>: <%= ideas.map(&:name).join(", ") %></p><% end %>
-              <%= button_to t("pantry.expiring.shop"), shop_pantry_item_path(item), method: :post, class: "btn-ghost mt-2", aria: { label: t("pantry.expiring.shop_named", name: item.product.name) } %>
+              <p class="mt-2 text-xs uppercase tracking-wide text-muted"><%= t("pantry.expiring.shop") %></p>
+              <div class="mt-1 flex flex-wrap gap-2" data-shop-lists>
+                <% @open_lists.each do |l| %>
+                  <%= button_to l.name, shop_pantry_item_path(item, list_id: l.id), method: :post, class: "btn-ghost", aria: { label: t("pantry.expiring.shop_to", name: item.product.name, list: l.name) } %>
+                <% end %>
+                <%= link_to t("pantry.expiring.new_list"), shopping_lists_path, class: "btn-primary", data: { new_list_link: true } %>
+              </div>
             </li>
           <% end %>
         </ul>

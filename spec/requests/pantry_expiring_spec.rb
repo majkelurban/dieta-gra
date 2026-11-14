@@ -31,3 +31,21 @@ RSpec.describe "Expiring bar on the plan", type: :request do
     expect(response).to have_http_status(:not_found)
   end
 end
+
+RSpec.describe "Expiring bar, list choice", type: :request do
+  it "offers the newest open lists and a new-list link, and adds to the chosen one" do
+    user = create_user
+    sign_in(user)
+    item = Pantry::AddItem.call(user:, product: create_product(owner: user, name: "Milk"), grams: 500, expires_on: Date.current + 1).item
+    old = user.shopping_lists.create!(name: "Old", from_date: Date.current, to_date: Date.current, created_at: 2.days.ago)
+    4.times { |i| user.shopping_lists.create!(name: "L#{i}", from_date: Date.current, to_date: Date.current) }
+    get root_path
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css("[data-shop-lists] form").size).to eq(3)
+    expect(doc.css("[data-new-list-link]")).not_to be_empty
+    post shop_pantry_item_path(item, list_id: old.id)
+    expect(old.items.sole.name).to eq("Milk")
+    post shop_pantry_item_path(item, list_id: create_user(email_address: "o@example.com").shopping_lists.create!(name: "x", from_date: Date.current, to_date: Date.current).id)
+    expect(response).to have_http_status(:not_found)
+  end
+end
