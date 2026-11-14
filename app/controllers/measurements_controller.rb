@@ -10,13 +10,13 @@ class MeasurementsController < ApplicationController
     @recent = Current.user.body_measurements.order(measured_on: :desc).limit(10)
     @latest = @recent.first
     @since_start = Measurements::Compare.call(user: Current.user)
-    @goal = Current.user.user_goal
+    @goal = Current.user.user_goal || Current.user.build_user_goal
     @form_day = Current.user.body_measurements.find_by(measured_on: Date.current)
   end
 
   def create
     date = FoodLog::Entries.parse_date(params[:measured_on]) || Date.current
-    fields = params.fetch(:m, {}).permit(*BodyMeasurement::FIELDS).to_h.symbolize_keys
+    fields = (params.permit(m: BodyMeasurement::FIELDS)[:m] || {}).to_h.symbolize_keys
     result = Measurements::Record.call(user: Current.user, date:, **fields)
     if result.success?
       redirect_to measurements_path, notice: t("measurements.saved"), status: :see_other
@@ -27,7 +27,7 @@ class MeasurementsController < ApplicationController
 
   def goals
     goal = Current.user.user_goal
-    attrs = params.fetch(:goal, {}).permit(:weight_goal_kg, :waist_goal_cm, :belly_goal_cm).to_h.transform_values { _1.to_s.strip.tr(",", ".").presence }
+    attrs = (params.permit(goal: %i[weight_goal_kg waist_goal_cm belly_goal_cm])[:goal] || {}).to_h.transform_values { _1.to_s.strip.tr(",", ".").presence }
     if goal.update(attrs)
       redirect_to measurements_path, notice: t("measurements.goals_saved"), status: :see_other
     else

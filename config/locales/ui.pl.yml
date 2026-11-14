@@ -161,6 +161,7 @@ pl:
       user_required: "Zaloguj się ponownie."
       bad_date: "Zła data."
       invalid: "Podaj liczbę kroków (0–200 000)."
+      bad_date: "Nieprawidłowa data."
   supplements:
     title: "Suplementy"
     add: "Dodaj"

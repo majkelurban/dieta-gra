@@ -38,7 +38,9 @@ module Measurements
       record.assign_attributes(values)
       record.save ? Result.new(measurement: record, error: nil) : Result.new(measurement: record, error: :invalid)
     rescue ActiveRecord::RecordNotUnique
-      retry
+      attempts = (attempts || 0) + 1
+      retry if attempts < 2
+      raise
     end
   end
 end
