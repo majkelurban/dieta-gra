@@ -1,7 +1,7 @@
 module Energy
   # Read-only estimate of the kcal burned on a day: life (BMR) + steps (+ workouts, later). Nothing is stored,
   # so a changed weight or profile works backwards. Without height or birth year the BMR is unknown (nil)
-  # and only steps are counted; `missing` lists what to fill in. Weight = the latest measurement up to that day.
+  # and only steps are counted; without any weight 80 kg is assumed (and `missing` has :weight); `missing` lists what to fill in. Weight = the latest measurement up to that day.
   # Result: bmr, steps, workouts (array, empty until trainings exist), total (nil without anything),
   # goal_total (BMR + steps at the steps goal, the target of the ring), eaten, balance (eaten - total), missing.
   class DailyBurn
@@ -24,6 +24,7 @@ module Energy
       weight = @user.body_measurements.where(measured_on: ..@date).where.not(weight_kg: nil).order(measured_on: :desc).limit(1).pick(:weight_kg)
       missing = []
       missing << :weight if weight.nil?
+      weight ||= Met::DEFAULT_WEIGHT_KG
       missing << :height if goal&.height_cm.nil?
       missing << :birth_year if goal&.birth_year.nil?
       age = goal&.birth_year && (@date.year - goal.birth_year)

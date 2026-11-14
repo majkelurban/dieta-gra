@@ -59,6 +59,15 @@ RSpec.describe Energy::DailyBurn do
     expect(r.balance).to be_nil
     expect(r.missing).to eq(%i[weight height birth_year])
   end
+
+  it "assumes 80 kg when there is no weight yet, so life and steps still show" do
+    user.user_goal.update!(height_cm: 180, birth_year: Date.current.year - 30, sex: "male")
+    Steps::Record.call(user:, steps: "6000")
+    r = described_class.call(user:)
+    expect(r.bmr).to eq(1780.0)
+    expect(r.total).to eq(2060.0)
+    expect(r.missing).to eq(%i[weight])
+  end
 end
 
 RSpec.describe "Burned kcal on the day screen and the body profile", type: :request do
