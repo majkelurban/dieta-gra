@@ -84,6 +84,17 @@
     </section>
   <% end %>
 
+  <% if entry.eaten? && entry.recipe %>
+    <section class="card mt-4" aria-labelledby="rate-title">
+      <h2 id="rate-title" class="text-sm font-semibold"><%= t("meal.rate_title") %></h2>
+      <div class="mt-3 grid grid-cols-3 gap-2">
+        <% [ [ -1, "👎", "meal.rate_dislike" ], [ 0, "👌", "meal.rate_ok" ], [ 1, "👍", "meal.rate_like" ] ].each do |score, icon, key| %>
+          <%= button_to rate_plan_entry_path(entry), params: { score: }, method: :post, class: "#{@rating&.score == score ? "btn-primary" : "btn-ghost"} w-full", aria: { label: t(key), pressed: (@rating&.score == score).to_s } do %><span aria-hidden="true"><%= icon %></span> <%= t(key) %><% end %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
   <div class="mt-4 space-y-2">
     <% if entry.eaten? %>
       <%= button_to t("plan.undo"), uneat_plan_entry_path(entry), method: :post, class: "btn-ghost w-full" %>

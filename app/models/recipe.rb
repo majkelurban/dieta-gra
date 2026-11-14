@@ -3,6 +3,7 @@ class Recipe < ApplicationRecord
   VISIBILITIES = %w[private public].freeze
 
   belongs_to :author, class_name: "User", inverse_of: :recipes
+  has_many :ratings, class_name: "RecipeRating", dependent: :destroy, inverse_of: :recipe
   has_many :ingredients, -> { order(:position, :id) }, class_name: "RecipeIngredient", dependent: :destroy, inverse_of: :recipe
 
   has_many :steps, -> { order(:position) }, class_name: "RecipeStep", dependent: :destroy, inverse_of: :recipe

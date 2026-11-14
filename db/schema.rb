@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_13_220028) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_040000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -239,6 +239,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_13_220028) do
     t.check_constraint "scale_mode::text = ANY (ARRAY['linear'::character varying, 'fixed'::character varying]::text[])", name: "recipe_ingredients_scale_mode_check"
   end
 
+  create_table "recipe_ratings", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "note", limit: 200
+    t.uuid "recipe_id", null: false
+    t.integer "score", limit: 2, null: false
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["recipe_id"], name: "index_recipe_ratings_on_recipe_id"
+    t.index ["user_id", "recipe_id"], name: "index_recipe_ratings_on_user_id_and_recipe_id", unique: true
+    t.check_constraint "score >= '-1'::integer AND score <= 1", name: "recipe_ratings_score_check"
+  end
+
   create_table "recipe_steps", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
     t.uuid "recipe_id", null: false
     t.integer "position", null: false
@@ -333,6 +345,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_13_220028) do
     t.check_constraint "role::text = ANY (ARRAY['user'::character varying, 'creator'::character varying, 'admin'::character varying]::text[])", name: "users_role_check"
   end
 
+  add_foreign_key "recipe_ratings", "recipes", on_delete: :cascade
+  add_foreign_key "recipe_ratings", "users", on_delete: :cascade
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "food_log_entries", "products", on_delete: :nullify
