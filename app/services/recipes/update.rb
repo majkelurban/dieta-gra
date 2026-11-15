@@ -2,7 +2,7 @@ module Recipes
   # Updates the basic attributes of a recipe (not visibility: use Publish / Unpublish) and optionally the photo.
   # Allowed for the author or an admin. Returns Result(recipe, error): :not_allowed, :invalid.
   class Update
-    ATTRIBUTES = %i[name meal_type batch_servings prep_minutes source_text source notes].freeze
+    ATTRIBUTES = %i[name meal_type meal_types batch_servings prep_minutes source_text source notes].freeze
 
     Result = Data.define(:recipe, :error) do
       def success? = error.nil?

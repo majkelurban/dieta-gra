@@ -1,7 +1,18 @@
 <% recipe.errors.full_messages.each do |m| %><p class="text-sm text-red-300" role="alert"><%= m %></p><% end %>
 <div class="grid gap-3 sm:grid-cols-2">
   <label class="block text-sm"><%= t("studio.recipes.name") %><%= f.text_field :name, maxlength: 255, class: "field mt-1" %></label>
-  <label class="block text-sm"><%= t("studio.recipes.meal_type") %><%= f.select :meal_type, Recipe::MEAL_TYPES.map { [ t("studio.recipes.meals.#{_1}"), _1 ] }, {}, class: "field mt-1" %></label>
+  <fieldset class="text-sm sm:col-span-2">
+    <legend><%= t("studio.recipes.meal_types") %></legend>
+    <div class="mt-1 flex flex-wrap gap-2">
+      <% Recipe::MEAL_TYPES.each do |m| %>
+        <label class="cursor-pointer">
+          <%= check_box_tag "recipe[meal_types][]", m, recipe.all_meal_types.include?(m), id: "meal_type_#{m}", class: "peer sr-only" %>
+          <span class="block rounded-full border border-line bg-surface-2 px-4 py-1.5 peer-checked:border-accent peer-checked:text-accent peer-focus-visible:ring-2"><%= t("studio.recipes.meals.#{m}") %></span>
+        </label>
+      <% end %>
+    </div>
+    <p class="mt-1 text-xs text-muted"><%= t("studio.recipes.meal_types_help") %></p>
+  </fieldset>
   <label class="block text-sm"><%= t("studio.recipes.servings") %><%= f.number_field :batch_servings, min: 1, max: 100, class: "field mt-1" %></label>
   <label class="block text-sm"><%= t("studio.recipes.prep") %><%= f.number_field :prep_minutes, min: 0, max: 10000, class: "field mt-1" %></label>
   <label class="block text-sm sm:col-span-2"><%= t("studio.recipes.source") %><%= f.text_field :source, maxlength: 255, class: "field mt-1" %></label>

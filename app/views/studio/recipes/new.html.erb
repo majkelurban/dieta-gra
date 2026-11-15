@@ -1,6 +1,16 @@
 <% content_for :title, t("studio.recipes.new") %>
 <h1 class="text-2xl"><%= t("studio.recipes.new") %></h1>
-<%= form_with model: @recipe, url: studio_recipes_path, class: "card mt-4 space-y-3", data: { turbo: false } do |f| %>
-  <%= render "basic", f:, recipe: @recipe %>
+<%= form_with model: @recipe, url: studio_recipes_path, multipart: true, class: "mt-4 space-y-4", data: { turbo: false } do |f| %>
+  <div class="card space-y-3"><%= render "basic", f:, recipe: @recipe %></div>
+  <div class="card"><%= render "photo", f:, recipe: @recipe %></div>
+  <section class="card" data-controller="steps">
+    <h2 class="text-base"><%= t("studio.recipes.steps") %></h2>
+    <div class="mt-2 space-y-2"><%= render "steps_fields", recipe: @recipe %></div>
+  </section>
+  <section class="card" data-controller="tags">
+    <h2 class="text-base"><%= t("studio.recipes.tags") %></h2>
+    <div class="mt-2 space-y-2"><%= render "tags_fields", recipe: @recipe, known_tags: @known_tags %></div>
+  </section>
+  <p class="text-sm text-muted"><%= t("studio.recipes.ingredients_after") %></p>
   <%= f.submit t("studio.recipes.create"), class: "btn-primary px-4" %>
 <% end %>

@@ -15,7 +15,10 @@ class Recipe < ApplicationRecord
   normalizes :source, with: ->(s) { s.squish.presence }
 
   validates :name, presence: true, length: { maximum: 255 }, uniqueness: { case_sensitive: false, scope: :author_id }
+  before_validation :sync_meal_types
+
   validates :meal_type, inclusion: { in: MEAL_TYPES }
+  validate :meal_types_known
   validates :batch_servings, numericality: { only_integer: true, in: 1..100 }
   validates :prep_minutes, numericality: { only_integer: true, in: 0..10_000 }, allow_nil: true
   validates :source_text, length: { maximum: 50_000 }, allow_nil: true
@@ -32,7 +35,25 @@ class Recipe < ApplicationRecord
   # Without a user (guest) only public recipes. Controllers must apply this scope last and never OR onto it.
   scope :visible_to, ->(user) { user ? public_recipes.or(where(author_id: user.id)) : public_recipes }
 
+  # All times of day this recipe suits (the first in day order is the main `meal_type`). Only a hint: a user can still
+  # plan any recipe in any slot.
+  def all_meal_types = (meal_types | [ meal_type ]).compact
+
   private
+
+  # `meal_types` is the source of truth when it was changed; otherwise it follows `meal_type`.
+  def sync_meal_types
+    self.meal_types = Array(meal_types).compact_blank.uniq
+    if meal_types_changed? && meal_types.any?
+      self.meal_type = MEAL_TYPES.find { meal_types.include?(_1) } || meal_types.first
+    elsif meal_type.present?
+      self.meal_types |= [ meal_type ]
+    end
+  end
+
+  def meal_types_known
+    errors.add(:meal_types, :invalid) unless (meal_types - MEAL_TYPES).empty?
+  end
 
   def photo_is_a_small_image
     return unless photo.attached?

@@ -806,6 +806,9 @@ pl:
         not_found: "Nie ma takiego produktu."
         exists: "Taki produkt globalny już jest."
     recipes:
+      meal_types: "Pasuje na"
+      meal_types_help: "Zaznacz kilka, jeśli pasuje na różne pory. To tylko podpowiedź: każdy i tak może wstawić przepis w dowolną porę."
+      ingredients_after: "Składniki dodasz zaraz po zapisaniu (potrzebny jest zapisany przepis, żeby wyszukać produkty)."
       add_step: "Dodaj krok"
       save_steps: "Zapisz kroki"
       step_hint: "Co robimy w tym kroku?"

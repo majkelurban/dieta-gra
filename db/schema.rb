@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_290000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_15_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -468,6 +468,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_290000) do
     t.uuid "author_id", null: false
     t.citext "name", null: false
     t.string "meal_type", null: false
+    t.string "meal_types", default: [], null: false, array: true
     t.integer "batch_servings", default: 1, null: false
     t.integer "prep_minutes"
     t.text "source_text"

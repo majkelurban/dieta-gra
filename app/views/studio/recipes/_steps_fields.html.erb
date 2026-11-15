@@ -1,0 +1,7 @@
+<div data-steps-target="list" class="space-y-2">
+  <% recipe.steps.each do |step| %>
+    <%= render "step", body: step.body, minutes: step.minutes %>
+  <% end %>
+</div>
+<template data-steps-target="template"><%= render "step", body: nil, minutes: nil %></template>
+<button type="button" data-action="steps#add" class="w-full rounded-2xl border-2 border-dashed border-line py-3 text-sm text-muted hover:border-accent hover:text-accent">+ <%= t("studio.recipes.add_step") %></button>
