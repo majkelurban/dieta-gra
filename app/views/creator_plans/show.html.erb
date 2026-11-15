@@ -5,7 +5,14 @@
 <%= form_with url: apply_creator_plan_path(@plan), class: "card mt-3 flex flex-wrap items-end gap-3", data: { turbo: false } do %>
   <label class="text-sm"><%= t("creator_plans.from") %><%= date_field_tag :from, @today, class: "field mt-1" %></label>
   <%= submit_tag t("creator_plans.apply"), class: "btn-primary px-4" %>
+  <label class="flex w-full items-start gap-2 text-sm"><%= check_box_tag :share_stats, "1", @following ? @following.share_stats : true, class: "mt-1" %> <span><%= t("creator_plans.share_stats") %></span></label>
   <p class="w-full text-xs text-muted"><%= t("creator_plans.apply_hint") %></p>
+<% end %>
+<% if @following %>
+  <%= form_with url: sharing_creator_plan_path(@plan), method: :patch, class: "card mt-3 flex items-center gap-3 text-sm", data: { turbo: false } do %>
+    <label class="flex items-center gap-2"><%= check_box_tag :share_stats, "1", @following.share_stats %> <%= t("creator_plans.share_stats_short") %></label>
+    <%= submit_tag t("studio.recipes.save"), class: "btn-ghost px-3" %>
+  <% end %>
 <% end %>
 <% (1..@plan.days_count).each do |day| %>
   <section class="card mt-3"><h2 class="text-base"><%= t("studio.plans.day", n: day) %></h2>

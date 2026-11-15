@@ -24,6 +24,7 @@
   </section>
 <% end %>
 
+<%= link_to t("studio.stats.open"), stats_studio_plan_path(@plan), class: "card mt-4 block font-semibold" %>
 <section class="card mt-4">
   <% if @plan.public? %>
     <%= button_to t("studio.recipes.unpublish"), unpublish_studio_plan_path(@plan), method: :post, class: "btn-ghost w-full" %>

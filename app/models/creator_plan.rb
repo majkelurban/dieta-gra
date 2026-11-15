@@ -3,6 +3,8 @@ class CreatorPlan < ApplicationRecord
   VISIBILITIES = %w[private public].freeze
 
   belongs_to :author, class_name: "User", inverse_of: :creator_plans
+  has_many :followings, class_name: "CreatorPlanFollowing", dependent: :destroy
+  has_many :stats, class_name: "CreatorPlanStat", dependent: :destroy
   has_many :entries, -> { order(:day_index, :position, :id) }, class_name: "CreatorPlanEntry", dependent: :destroy, inverse_of: :creator_plan
 
   normalizes :name, with: ->(n) { n.squish }
