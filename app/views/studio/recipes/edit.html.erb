@@ -9,9 +9,19 @@
   <div class="space-y-4">
     <%= form_with model: @recipe, url: studio_recipe_path(@recipe), method: :patch, multipart: true, class: "card space-y-3", data: { turbo: false } do |f| %>
       <%= render "basic", f:, recipe: @recipe %>
-      <div class="text-sm">
-        <% if @recipe.photo.attached? %><%= image_tag @recipe.photo.variant(resize_to_limit: [ 240, 240 ]), class: "mb-2 rounded-xl", alt: @recipe.name %><label class="block"><%= check_box_tag :remove_photo %> <%= t("studio.recipes.remove_photo") %></label><% end %>
-        <label class="block"><%= t("studio.recipes.photo") %> <%= f.file_field :photo, accept: "image/jpeg,image/png,image/webp", class: "mt-1 block" %></label>
+      <div class="text-sm" data-controller="photo">
+        <p><%= t("studio.recipes.photo") %></p>
+        <label class="mt-1 flex min-h-40 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl border-2 border-dashed border-line bg-surface-2 text-muted hover:border-accent">
+          <% if @recipe.photo.attached? %>
+            <%= image_tag @recipe.photo.variant(resize_to_limit: [ 480, 480 ]), class: "max-h-60 rounded-xl", alt: @recipe.name, data: { photo_target: "preview" } %>
+            <span class="pb-2"><%= t("studio.recipes.change_photo") %></span>
+          <% else %>
+            <img class="hidden max-h-60 rounded-xl" alt="" data-photo-target="preview">
+            <span class="text-3xl" data-photo-target="empty">📷</span><span data-photo-target="empty"><%= t("studio.recipes.add_photo") %></span>
+          <% end %>
+          <%= f.file_field :photo, accept: "image/jpeg,image/png,image/webp", class: "sr-only", data: { photo_target: "input", action: "photo#choose" } %>
+        </label>
+        <% if @recipe.photo.attached? %><label class="mt-1 block"><%= check_box_tag :remove_photo %> <%= t("studio.recipes.remove_photo") %></label><% end %>
       </div>
       <%= f.submit t("studio.recipes.save"), class: "btn-primary px-4" %>
     <% end %>
@@ -39,16 +49,30 @@
       <% end %>
     </section>
 
-    <section class="card">
+    <section class="card" data-controller="steps">
       <h2 class="text-base"><%= t("studio.recipes.steps") %></h2>
       <%= form_with url: replace_steps_studio_recipe_path(@recipe), method: :put, class: "mt-2 space-y-2", data: { turbo: false } do %>
-        <%= text_area_tag :steps, @recipe.steps.map(&:body).join("\n"), rows: 6, class: "field", "aria-label": t("studio.recipes.steps"), placeholder: t("studio.recipes.steps_hint") %>
-        <%= submit_tag t("studio.recipes.save"), class: "btn-ghost px-3" %>
+        <div data-steps-target="list" class="space-y-2">
+          <% @recipe.steps.each do |step| %>
+            <%= render "step", body: step.body, minutes: step.minutes %>
+          <% end %>
+        </div>
+        <template data-steps-target="template"><%= render "step", body: nil, minutes: nil %></template>
+        <button type="button" data-action="steps#add" class="w-full rounded-2xl border-2 border-dashed border-line py-3 text-sm text-muted hover:border-accent hover:text-accent">+ <%= t("studio.recipes.add_step") %></button>
+        <%= submit_tag t("studio.recipes.save_steps"), class: "btn-primary px-4" %>
       <% end %>
-      <h2 class="mt-4 text-base"><%= t("studio.recipes.tags") %></h2>
-      <%= form_with url: replace_tags_studio_recipe_path(@recipe), method: :put, class: "mt-2 flex gap-2", data: { turbo: false } do %>
-        <%= text_field_tag :tags, @recipe.tags.map(&:tag).join(", "), class: "field", "aria-label": t("studio.recipes.tags"), placeholder: t("studio.recipes.tags_hint") %>
-        <%= submit_tag t("studio.recipes.save"), class: "btn-ghost px-3" %>
+    </section>
+
+    <section class="card" data-controller="tags">
+      <h2 class="text-base"><%= t("studio.recipes.tags") %></h2>
+      <%= form_with url: replace_tags_studio_recipe_path(@recipe), method: :put, class: "mt-2 space-y-2", data: { turbo: false } do %>
+        <div data-tags-target="chips" class="flex flex-wrap gap-1"></div>
+        <%= hidden_field_tag :tags, @recipe.tags.map(&:tag).join(", "), data: { tags_target: "field" } %>
+        <input type="text" list="known-tags" autocomplete="off" placeholder="<%= t("studio.recipes.tags_hint") %>" aria-label="<%= t("studio.recipes.tags") %>" class="field"
+               data-tags-target="input" data-action="keydown->tags#keydown change->tags#commit">
+        <datalist id="known-tags"><% @known_tags.each do |t| %><option value="<%= t %>"><% end %></datalist>
+        <p class="text-xs text-muted"><%= t("studio.recipes.tags_help") %></p>
+        <%= submit_tag t("studio.recipes.save_tags"), class: "btn-primary px-4" %>
       <% end %>
     </section>
   </div>

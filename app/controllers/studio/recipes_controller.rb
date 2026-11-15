@@ -64,7 +64,10 @@ module Studio
     end
 
     def replace_steps
-      steps = params[:steps].to_s.lines.map(&:strip).compact_blank.map { { body: _1, hands_on: true } }
+      raw = params[:steps]
+      raw = raw.map { _1.respond_to?(:permit) ? _1.permit(:body, :minutes).to_h : {} } if raw.is_a?(Array)
+      raw = raw.to_s.lines.map { { "body" => _1 } } unless raw.is_a?(Array)
+      steps = raw.filter_map { |s| body = s["body"].to_s.strip; { body:, minutes: s["minutes"].presence, hands_on: true } if body.present? }
       result = ::Recipes::ReplaceSteps.call(user: Current.user, recipe: @recipe, steps:)
       redirect_back_with(result.success? ? { notice: t("studio.recipes.saved") } : { alert: t("studio.recipes.errors.steps") })
     end
@@ -90,6 +93,7 @@ module Studio
     def load_edit
       @query = params[:q].to_s.squish.first(100)
       @products = @query.empty? ? [] : Products::Search.call(user: Current.user, query: @query, limit: 10).select(&:global?)
+      @known_tags = RecipeTag.group(:tag).order(Arel.sql("COUNT(*) DESC"), :tag).limit(300).pluck(:tag)
       @recipe = Recipe.includes(:tags, :steps, ingredients: :product).with_attached_photo.find(@recipe.id)
     end
   end
