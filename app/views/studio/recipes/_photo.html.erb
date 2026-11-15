@@ -1,0 +1,14 @@
+<div class="text-sm" data-controller="photo">
+  <p><%= t("studio.recipes.photo") %></p>
+  <label class="mt-1 flex min-h-40 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl border-2 border-dashed border-line bg-surface-2 text-muted hover:border-accent">
+    <% if recipe.photo.attached? %>
+      <%= image_tag recipe.photo.variant(resize_to_limit: [ 480, 480 ]), class: "max-h-60 rounded-xl", alt: recipe.name, data: { photo_target: "preview" } %>
+      <span class="pb-2"><%= t("studio.recipes.change_photo") %></span>
+    <% else %>
+      <img class="hidden max-h-60 rounded-xl" alt="" data-photo-target="preview">
+      <span class="text-3xl" data-photo-target="empty">📷</span><span data-photo-target="empty"><%= t("studio.recipes.add_photo") %></span>
+    <% end %>
+    <%= f.file_field :photo, accept: "image/jpeg,image/png,image/webp", class: "sr-only", data: { photo_target: "input", action: "photo#choose" } %>
+  </label>
+  <% if recipe.photo.attached? %><label class="mt-1 block"><%= check_box_tag :remove_photo %> <%= t("studio.recipes.remove_photo") %></label><% end %>
+</div>

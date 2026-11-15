@@ -25,7 +25,7 @@ RSpec.describe "Studio recipes", type: :request do
 
   it "creates, edits ingredients/steps/tags, previews, publishes and unpublishes" do
     sign_in(creator)
-    post studio_recipes_path, params: { recipe: { name: "Bowl", meal_type: "lunch", batch_servings: "2" } }
+    post studio_recipes_path, params: { recipe: { name: "Bowl", meal_types: %w[lunch], batch_servings: "2" } }
     r = creator.recipes.find_by!(name: "Bowl")
     expect(response).to redirect_to(edit_studio_recipe_path(r))
     patch publish_studio_recipe_path(r)
@@ -89,5 +89,44 @@ RSpec.describe "Studio recipes", type: :request do
     sign_in(creator)
     r = make
     expect { delete studio_recipe_path(r) }.to change(Recipe, :count).by(-1)
+  end
+
+  it "saves several times of day (main one follows day order) and keeps them on edit" do
+    sign_in(creator)
+    recipe = make
+    patch studio_recipe_path(recipe), params: { recipe: { name: "Bowl", batch_servings: 2, meal_types: %w[dinner breakfast] } }
+    recipe.reload
+    expect(recipe.meal_types).to contain_exactly("dinner", "breakfast")
+    expect(recipe.meal_type).to eq("breakfast")
+    get edit_studio_recipe_path(recipe)
+    html = Nokogiri::HTML(response.body)
+    expect(html.css("input[name='recipe[meal_types][]'][checked]").map { _1["value"] }).to contain_exactly("breakfast", "dinner")
+  end
+
+  it "rejects an unknown time of day" do
+    sign_in(creator)
+    post studio_recipes_path, params: { recipe: { name: "X", batch_servings: 1, meal_types: %w[brunch] } }
+    expect(response).to have_http_status(:unprocessable_content)
+  end
+
+  it "creates a recipe with steps, tags and times of day in one go" do
+    sign_in(creator)
+    get new_studio_recipe_path
+    expect(response.body).to include("known-tags")
+    post studio_recipes_path, params: { recipe: { name: "Full", batch_servings: 2, meal_types: %w[lunch dinner] },
+                                        steps: [ { body: "Boil", minutes: "10" }, { body: "Serve", minutes: "" } ], tags: "quick, Rice" }
+    recipe = Recipe.find_by!(name: "Full")
+    expect(response).to redirect_to(edit_studio_recipe_path(recipe))
+    expect(recipe.steps.map(&:body)).to eq(%w[Boil Serve])
+    expect(recipe.tags.map(&:tag)).to contain_exactly("quick", "rice")
+    expect(recipe.meal_types).to contain_exactly("lunch", "dinner")
+  end
+
+  it "offers existing tags as suggestions" do
+    other_recipe = make(other, name: "Theirs")
+    Recipes::ReplaceTags.call(user: other, recipe: other_recipe, tags: %w[highprotein])
+    sign_in(creator)
+    get new_studio_recipe_path
+    expect(response.body).to include('value="highprotein"')
   end
 end

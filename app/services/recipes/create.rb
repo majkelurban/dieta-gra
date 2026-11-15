@@ -11,7 +11,7 @@ module Recipes
   # give a failed Result. The save uses a savepoint, so the service is safe inside a
   # larger transaction.
   class Create
-    ATTRIBUTES = %i[name meal_type batch_servings prep_minutes source_text source notes visibility].freeze
+    ATTRIBUTES = %i[name meal_type meal_types batch_servings prep_minutes source_text source notes visibility].freeze
 
     Result = Data.define(:recipe, :success) do
       def success? = success

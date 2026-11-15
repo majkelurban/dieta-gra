@@ -129,10 +129,13 @@ module MealPlans
 
     def load_pool
       scope = Recipe.visible_to(@user).where(id: RecipeIngredient.select(:recipe_id)).includes(:tags, :ingredients)
-      scope = scope.where(meal_type: @slots)
+      scope = scope.where(meal_type: @slots).or(scope.where("recipes.meal_types && ARRAY[?]::varchar[]", @slots))
+      pool = Hash.new { |h, k| h[k] = [] }
       scope.to_a.map { |r| [ r, r.tags.map { |t| t.tag.downcase }.to_set ] }
            .select { |_, tags| @require.all? { |t| tags.include?(t) } && @exclude.none? { |t| tags.include?(t) } }
-           .group_by { |r, _| r.meal_type }
+           .each { |r, tags| (r.all_meal_types & @slots).each { |slot| pool[slot] << [ r, tags ] } }
+      pool.default_proc = nil
+      pool
     end
 
     def pick(day, slot)

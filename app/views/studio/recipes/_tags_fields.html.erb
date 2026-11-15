@@ -1,0 +1,6 @@
+<div data-tags-target="chips" class="flex flex-wrap gap-1"></div>
+<%= hidden_field_tag :tags, recipe.tags.map(&:tag).join(", "), data: { tags_target: "field" } %>
+<input type="text" list="known-tags" autocomplete="off" placeholder="<%= t("studio.recipes.tags_hint") %>" aria-label="<%= t("studio.recipes.tags") %>" class="field"
+       data-tags-target="input" data-action="keydown->tags#keydown change->tags#commit">
+<datalist id="known-tags"><% known_tags.each do |t| %><option value="<%= t %>"><% end %></datalist>
+<p class="text-xs text-muted"><%= t("studio.recipes.tags_help") %></p>
