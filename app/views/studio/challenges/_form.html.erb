@@ -1,0 +1,12 @@
+<% challenge.errors.full_messages.each do |m| %><p class="text-sm text-red-300" role="alert"><%= m %></p><% end %>
+<div class="grid gap-3 sm:grid-cols-2">
+  <label class="block text-sm sm:col-span-2"><%= t("studio.recipes.name") %><%= text_field_tag "challenge[name]", challenge.name, maxlength: 120, class: "field mt-1" %></label>
+  <label class="block text-sm sm:col-span-2"><%= t("studio.plans.description") %><%= text_area_tag "challenge[description]", challenge.description, rows: 3, class: "field mt-1" %></label>
+  <label class="block text-sm"><%= t("studio.challenges.starts") %><%= date_field_tag "challenge[starts_on]", challenge.starts_on, class: "field mt-1" %></label>
+  <label class="block text-sm"><%= t("studio.challenges.ends") %><%= date_field_tag "challenge[ends_on]", challenge.ends_on, class: "field mt-1" %></label>
+  <label class="block text-sm"><%= t("studio.challenges.metric") %><%= select_tag "challenge[metric]", options_for_select(Challenge::METRICS.map { [ t("studio.challenges.metrics.#{_1}"), _1 ] }, challenge.metric), class: "field mt-1" %></label>
+  <label class="block text-sm"><%= t("studio.challenges.comparator") %><%= select_tag "challenge[comparator]", options_for_select(Challenge::COMPARATORS.map { [ t("studio.challenges.comparators.#{_1}"), _1 ] }, challenge.comparator), class: "field mt-1" %></label>
+  <label class="block text-sm"><%= t("studio.challenges.threshold") %><%= text_field_tag "challenge[threshold]", challenge.rules["threshold"], inputmode: "decimal", class: "field mt-1" %></label>
+  <label class="block text-sm"><%= t("studio.challenges.days_required") %><%= number_field_tag "challenge[days_required]", challenge.rules["days_required"], min: 1, max: 366, class: "field mt-1" %></label>
+</div>
+<p class="text-xs text-muted"><%= t("studio.challenges.anticheat") %></p>

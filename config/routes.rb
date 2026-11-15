@@ -20,6 +20,12 @@ Rails.application.routes.draw do
       post :promote, on: :collection
     end
     resources :piece_suggestions, only: %i[index update destroy]
+    resources :challenges, except: :show do
+      member do
+        post :publish
+        post :unpublish
+      end
+    end
     resources :plans, except: :show do
       member do
         post :publish
@@ -38,6 +44,9 @@ Rails.application.routes.draw do
         put :replace_tags
       end
     end
+  end
+  resources :challenges, only: :index do
+    post :join, on: :member
   end
   resources :creator_plans, only: %i[index show] do
     post :apply, on: :member

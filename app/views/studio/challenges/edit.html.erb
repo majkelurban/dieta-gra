@@ -1,0 +1,15 @@
+<% content_for :title, @challenge.name %>
+<%= link_to t("studio.challenges.back"), studio_challenges_path, class: "text-sm text-muted" %>
+<div class="mt-1 flex items-baseline justify-between"><h1 class="text-2xl"><%= @challenge.name %></h1><span class="rounded-full bg-surface-2 px-3 py-1 text-sm" data-visibility="<%= @challenge.visibility %>"><%= t("studio.recipes.vis.#{@challenge.visibility}") %></span></div>
+<%= form_with url: studio_challenge_path(@challenge), method: :patch, class: "card mt-4 space-y-3", data: { turbo: false } do |f| %>
+  <%= render "form", challenge: @challenge %>
+  <%= f.submit t("studio.recipes.save"), class: "btn-primary px-4" %>
+<% end %>
+<section class="card mt-4">
+  <% if @challenge.public? %>
+    <%= button_to t("studio.recipes.unpublish"), unpublish_studio_challenge_path(@challenge), method: :post, class: "btn-ghost w-full" %>
+  <% elsif Current.user.can_publish_recipes? %>
+    <%= button_to t("studio.recipes.publish"), publish_studio_challenge_path(@challenge), method: :post, class: "btn-primary w-full" %>
+  <% end %>
+  <%= button_to t("studio.challenges.delete"), studio_challenge_path(@challenge), method: :delete, class: "mt-3 w-full text-sm text-muted underline", form: { data: { turbo_confirm: t("studio.challenges.confirm_delete") } } %>
+</section>

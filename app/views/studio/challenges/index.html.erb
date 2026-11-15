@@ -1,0 +1,11 @@
+<% content_for :title, t("studio.nav.challenges") %>
+<div class="flex items-baseline justify-between"><h1 class="text-2xl"><%= t("studio.nav.challenges") %></h1><%= link_to t("studio.challenges.new"), new_studio_challenge_path, class: "btn-primary px-4" %></div>
+<table class="mt-4 w-full text-left text-sm">
+  <thead class="text-muted"><tr><th class="py-1"><%= t("studio.recipes.name") %></th><th><%= t("studio.challenges.period") %></th><th><%= t("studio.challenges.joined_count") %></th><th><%= t("studio.challenges.finished_count") %></th><th><%= t("studio.recipes.visibility") %></th></tr></thead>
+  <tbody>
+    <% @challenges.each do |c| %>
+      <tr class="border-t border-line" data-challenge="<%= c.name %>"><td class="py-1.5"><%= link_to c.name, edit_studio_challenge_path(c), class: "font-medium" %></td><td><%= c.starts_on %> – <%= c.ends_on %></td><td><%= @joined[c.id].to_i %></td><td><%= @finished[c.id].to_i %></td><td><%= t("studio.recipes.vis.#{c.visibility}") %></td></tr>
+    <% end %>
+    <% if @challenges.empty? %><tr><td colspan="5" class="py-3 text-muted"><%= t("studio.challenges.empty") %></td></tr><% end %>
+  </tbody>
+</table>
