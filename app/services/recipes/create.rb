@@ -28,7 +28,7 @@ module Recipes
       return failure(Recipe.new(@attributes), :author, :required) if @user.nil?
 
       recipe = Recipe.new(@attributes.merge(author_id: @user.id))
-      return failure(recipe, :visibility, :not_allowed) if recipe.visibility == "public" && !@user.can_publish_recipes?
+      return failure(recipe, :visibility, :not_allowed) if recipe.visibility != "private" && !@user.can_publish_recipes?
 
       saved = ActiveRecord::Base.transaction(requires_new: true) { recipe.save }
       Result.new(recipe:, success: saved)

@@ -806,6 +806,8 @@ pl:
         not_found: "Nie ma takiego produktu."
         exists: "Taki produkt globalny już jest."
     recipes:
+      publish_plan_only: "Opublikuj tylko w planie"
+      plan_only_hint: "Widzą go tylko osoby, które wezmą plan z tym przepisem. Dodaj go do planu i opublikuj plan."
       meal_types: "Pasuje na"
       meal_types_help: "Zaznacz kilka, jeśli pasuje na różne pory. To tylko podpowiedź: każdy i tak może wstawić przepis w dowolną porę."
       ingredients_after: "Składniki dodasz zaraz po zapisaniu (potrzebny jest zapisany przepis, żeby wyszukać produkty)."
@@ -866,10 +868,12 @@ pl:
       vis:
         private: "Prywatny"
         public: "Publiczny"
+        plan_only: "Tylko w planie"
       errors:
         not_allowed: "Brak uprawnień do publikacji."
         no_ingredients: "Dodaj najpierw składniki."
         private_products: "W przepisie są produkty prywatne. Publiczny może mieć tylko globalne."
+        invalid: "Nieprawidłowa widoczność."
         ingredient: "Nie udało się dodać składnika (gramy, produkt globalny, bez duplikatów)."
         steps: "Złe kroki."
         tags: "Złe tagi."

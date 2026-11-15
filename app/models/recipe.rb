@@ -1,6 +1,6 @@
 class Recipe < ApplicationRecord
   MEAL_TYPES = %w[breakfast lunch dinner snack].freeze
-  VISIBILITIES = %w[private public].freeze
+  VISIBILITIES = %w[private public plan_only].freeze
 
   belongs_to :author, class_name: "User", inverse_of: :recipes
   has_many :ratings, class_name: "RecipeRating", dependent: :destroy, inverse_of: :recipe
@@ -33,7 +33,13 @@ class Recipe < ApplicationRecord
   scope :public_recipes, -> { where(visibility: "public") }
   # Public recipes plus the user's own (private ones are never visible to anybody else).
   # Without a user (guest) only public recipes. Controllers must apply this scope last and never OR onto it.
-  scope :visible_to, ->(user) { user ? public_recipes.or(where(author_id: user.id)) : public_recipes }
+  # "plan_only" recipes are also visible to anyone who took a creator plan containing them.
+  scope :visible_to, lambda { |user|
+    next public_recipes unless user
+
+    in_my_plans = CreatorPlanEntry.joins(creator_plan: :followings).where(creator_plan_followings: { user_id: user.id }).select(:recipe_id)
+    public_recipes.or(where(author_id: user.id)).or(where(visibility: "plan_only", id: in_my_plans))
+  }
 
   # All times of day this recipe suits (the first in day order is the main `meal_type`). Only a hint: a user can still
   # plan any recipe in any slot.

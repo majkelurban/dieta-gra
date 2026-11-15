@@ -65,10 +65,12 @@
     </section>
 
     <section class="card">
-      <% if @recipe.visibility == "public" %>
+      <% if @recipe.visibility != "private" %>
         <%= button_to t("studio.recipes.unpublish"), unpublish_studio_recipe_path(@recipe), method: :post, class: "btn-ghost w-full" %>
       <% elsif Current.user.can_publish_recipes? %>
-        <%= button_to t("studio.recipes.publish"), publish_studio_recipe_path(@recipe), method: :post, class: "btn-primary w-full" %>
+        <%= button_to t("studio.recipes.publish_plan_only"), publish_studio_recipe_path(@recipe, visibility: "plan_only"), method: :post, class: "btn-primary w-full" %>
+        <p class="mt-1 text-xs text-muted"><%= t("studio.recipes.plan_only_hint") %></p>
+        <%= button_to t("studio.recipes.publish"), publish_studio_recipe_path(@recipe), method: :post, class: "btn-ghost mt-2 w-full" %>
         <p class="mt-1 text-xs text-muted"><%= t("studio.recipes.publish_hint") %></p>
       <% end %>
       <%= button_to t("studio.recipes.delete"), studio_recipe_path(@recipe), method: :delete, class: "mt-3 w-full text-sm text-muted underline", form: { data: { turbo_confirm: t("studio.recipes.confirm_delete") } } %>

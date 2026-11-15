@@ -30,8 +30,8 @@ module MealPlans
       result = nil
       ActiveRecord::Base.transaction(requires_new: true) do
         Support.lock_user(@user)
+        follow(plan, from) # first: it is what makes the plan-only recipes visible to this user
         result = run(plan, from)
-        follow(plan, from) if result.success?
         raise ActiveRecord::Rollback unless result.success?
       end
       result

@@ -45,7 +45,7 @@ module Studio
     end
 
     def publish
-      result = ::Recipes::Publish.call(user: Current.user, recipe: @recipe)
+      result = ::Recipes::Publish.call(user: Current.user, recipe: @recipe, visibility: params[:visibility].presence || "public")
       redirect_back_with(result.success? ? { notice: t("studio.recipes.published") } : { alert: t("studio.recipes.errors.#{result.error}") })
     end
 
