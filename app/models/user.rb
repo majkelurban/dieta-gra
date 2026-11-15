@@ -14,6 +14,8 @@ class User < ApplicationRecord
   has_many :meal_plan_entries, dependent: :destroy, inverse_of: :user
   has_many :food_log_entries, dependent: :destroy, inverse_of: :user
   has_many :recipe_ratings, dependent: :destroy, inverse_of: :user
+  has_many :challenges, foreign_key: :author_id, dependent: :destroy, inverse_of: :author
+  has_many :challenge_participations, dependent: :destroy
   has_many :creator_plans, foreign_key: :author_id, dependent: :destroy, inverse_of: :author
   has_many :recipes, foreign_key: :author_id, dependent: :destroy, inverse_of: :author
   has_many :product_variants, foreign_key: :owner_user_id, dependent: :destroy, inverse_of: :owner_user
