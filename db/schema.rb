@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_15_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_15_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -158,6 +158,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_15_110000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["creator_plan_id", "day"], name: "index_creator_plan_stats_on_creator_plan_id_and_day", unique: true
+    t.check_constraint "enough_data AND active_users >= 5 OR NOT enough_data AND active_users IS NULL AND new_users IS NULL AND dropped_users IS NULL AND meals_eaten_pct IS NULL AND streak_buckets IS NULL AND weight_change_buckets IS NULL AND top_swapped_recipes IS NULL AND worst_rated_recipes IS NULL", name: "creator_plan_stats_k_check"
   end
 
   create_table "creator_plans", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|

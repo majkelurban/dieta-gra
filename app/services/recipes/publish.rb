@@ -22,6 +22,8 @@ module Recipes
       return fail_with(:no_ingredients) if @recipe.ingredients.none?
       return fail_with(:private_products) if @recipe.ingredients.joins(:product).where.not(products: { owner_user_id: nil }).exists?
 
+      return fail_with(:in_use) if @recipe.visibility == "public" && @visibility != "public" && @recipe.in_use_by_others?
+
       @recipe.update!(visibility: @visibility)
       Result.new(@recipe, nil)
     end
@@ -35,6 +37,8 @@ module Recipes
   class Unpublish
     def self.call(user:, recipe:)
       return Publish::Result.new(recipe, :not_allowed) unless user && (user.admin? || recipe.author_id == user.id)
+
+      return Publish::Result.new(recipe, :in_use) if recipe.in_use_by_others?
 
       recipe.update!(visibility: "private")
       Publish::Result.new(recipe, nil)

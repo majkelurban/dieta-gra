@@ -38,7 +38,10 @@ RSpec.describe "Plan-only recipes" do
   end
 
   it "a plan-only recipe cannot go into a public plan unless it is published as plan-only/public (private blocks it)" do
-    Recipes::Unpublish.call(user: creator, recipe:)
+    # The plan is already public, so the recipe cannot be pulled back to private under it.
+    expect(Recipes::Unpublish.call(user: creator, recipe:).error).to eq(:in_use)
+    CreatorPlans::SetVisibility.call(user: creator, plan:, public: false)
+    expect(Recipes::Unpublish.call(user: creator, recipe:)).to be_success
     expect(CreatorPlans::SetVisibility.call(user: creator, plan:, public: true).error).to eq(:recipe_private)
   end
 
@@ -46,5 +49,36 @@ RSpec.describe "Plan-only recipes" do
     expect(Recipes::Publish.call(user: creator, recipe:, visibility: "x").error).to eq(:invalid)
     r = Recipes::Create.call(user: buyer, name: "Mine", meal_type: "lunch", batch_servings: 1).recipe
     expect(Recipes::Publish.call(user: buyer, recipe: r, visibility: "plan_only").error).to eq(:not_allowed)
+  end
+end
+
+RSpec.describe "Plan-only safeguards" do
+  let!(:a) { create_user(email_address: "a@example.com", role: "creator") }
+  let!(:b) { create_user(email_address: "b@example.com", role: "creator") }
+  let!(:buyer) { create_user(email_address: "buyer@example.com") }
+  let!(:rice) { create_product(name: "Rice") }
+  let!(:recipe) do
+    r = Recipes::Create.call(user: a, name: "Mine", meal_type: "lunch", batch_servings: 1).recipe
+    Recipes::AddIngredient.call(user: a, recipe: r, product: rice, grams: 100)
+    Recipes::Publish.call(user: a, recipe: r, visibility: "plan_only")
+    r
+  end
+
+  it "does not let another creator launder it through their own plan" do
+    plan_a = CreatorPlans::Save.call(user: a, name: "A", days_count: 2).plan
+    CreatorPlans::AddEntry.call(user: a, plan: plan_a, recipe_id: recipe.id, day_index: 1, meal_type: "lunch")
+    MealPlans::ApplyCreatorPlan.call(user: b, plan: plan_a, from: Date.current + 1) rescue nil
+    plan_b = CreatorPlans::Save.call(user: b, name: "B", days_count: 2).plan
+    expect(CreatorPlans::AddEntry.call(user: b, plan: plan_b, recipe_id: recipe.id, day_index: 1, meal_type: "lunch")).not_to be_success
+  end
+
+  it "cannot be unpublished or deleted while others use it" do
+    plan = CreatorPlans::Save.call(user: a, name: "A", days_count: 2).plan
+    CreatorPlans::AddEntry.call(user: a, plan: plan, recipe_id: recipe.id, day_index: 1, meal_type: "lunch")
+    CreatorPlans::SetVisibility.call(user: a, plan:, public: true)
+    expect(Recipes::Unpublish.call(user: a, recipe:).error).to eq(:in_use)
+    expect(recipe.reload.visibility).to eq("plan_only")
+    CreatorPlans::SetVisibility.call(user: a, plan:, public: false)
+    expect(Recipes::Unpublish.call(user: a, recipe:)).to be_success
   end
 end

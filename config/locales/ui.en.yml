@@ -695,6 +695,7 @@ en:
       values: "Bad values in the set."
   studio:
     stats:
+      weight_people: "Weight change: about %{people} people (ranges only, no single values)."
       open: "Plan statistics (anonymous)"
       title: "Plan statistics"
       anonymous: "Anonymous data, aggregates only, at least 5 active people."
@@ -882,6 +883,7 @@ en:
       errors:
         not_allowed: "Not allowed to publish."
         no_ingredients: "Add ingredients first."
+        in_use: "This recipe is in other people's plans or in a public plan. Remove it from the plan first."
         private_products: "The recipe uses private products. A public one may only use global products."
         invalid: "Invalid visibility."
         ingredient: "Could not add the ingredient (grams, global product, no duplicates)."

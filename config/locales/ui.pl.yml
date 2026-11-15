@@ -695,6 +695,7 @@ pl:
       values: "Złe wartości w serii."
   studio:
     stats:
+      weight_people: "Zmiana wagi: ok. %{people} osób (przedziały, bez pojedynczych wartości)."
       open: "Statystyki planu (anonimowe)"
       title: "Statystyki planu"
       anonymous: "Dane anonimowe, tylko agregaty, min. 5 aktywnych osób."
@@ -882,6 +883,7 @@ pl:
       errors:
         not_allowed: "Brak uprawnień do publikacji."
         no_ingredients: "Dodaj najpierw składniki."
+        in_use: "Ten przepis jest w planach innych osób albo w publicznym planie. Najpierw usuń go z planu."
         private_products: "W przepisie są produkty prywatne. Publiczny może mieć tylko globalne."
         invalid: "Nieprawidłowa widoczność."
         ingredient: "Nie udało się dodać składnika (gramy, produkt globalny, bez duplikatów)."
