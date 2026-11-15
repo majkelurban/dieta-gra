@@ -1,5 +1,9 @@
 <% content_for :title, @recipe.name %>
-<%= link_to t("studio.recipes.back"), studio_recipes_path, class: "text-sm text-muted" %>
+<% if @back_plan %>
+  <%= link_to t("studio.recipes.back_to_plan", plan: @back_plan.name), edit_studio_plan_path(@back_plan), class: "text-sm text-accent", data: { back_to_plan: true } %>
+<% else %>
+  <%= link_to t("studio.recipes.back"), studio_recipes_path, class: "text-sm text-muted" %>
+<% end %>
 <div class="mt-1 flex flex-wrap items-baseline justify-between gap-2">
   <h1 class="text-2xl"><%= @recipe.name %></h1>
   <span class="rounded-full bg-surface-2 px-3 py-1 text-sm" data-visibility="<%= @recipe.visibility %>"><%= t("studio.recipes.vis.#{@recipe.visibility}") %></span>
@@ -63,6 +67,18 @@
       <ul class="mt-2 list-disc pl-5 text-sm"><% @recipe.ingredients.each do |i| %><li><%= i.product.name %> <%= number_with_precision(i.grams, precision: 0) %> g</li><% end %></ul>
       <ol class="mt-2 list-decimal pl-5 text-sm"><% @recipe.steps.each do |s| %><li><%= s.body %></li><% end %></ol>
     </section>
+
+    <% if @my_plans.any? %>
+      <section class="card" data-add-to-plan>
+        <h2 class="text-base"><%= t("studio.recipes.add_to_plan") %></h2>
+        <%= form_with url: add_to_plan_studio_recipe_path(@recipe), class: "mt-2 flex flex-wrap gap-2 text-sm", data: { turbo: false } do %>
+          <%= select_tag :plan_id, options_for_select(@my_plans.map { [ _1.name, _1.id ] }, @back_plan&.id), class: "field w-auto", "aria-label": t("studio.recipes.plan") %>
+          <%= number_field_tag :day_index, 1, min: 1, max: 28, class: "field w-20", "aria-label": t("studio.plans.day", n: "") %>
+          <%= select_tag :meal_type, options_for_select(Recipe::MEAL_TYPES.map { [ t("studio.recipes.meals.#{_1}"), _1 ] }, @recipe.meal_type), class: "field w-auto", "aria-label": t("studio.recipes.meal_type") %>
+          <%= submit_tag t("studio.recipes.add"), class: "btn-ghost px-3" %>
+        <% end %>
+      </section>
+    <% end %>
 
     <section class="card">
       <% if @recipe.visibility != "private" %>

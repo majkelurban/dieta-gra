@@ -1,6 +1,10 @@
 <% content_for :title, t("studio.recipes.new") %>
 <h1 class="text-2xl"><%= t("studio.recipes.new") %></h1>
 <%= form_with model: @recipe, url: studio_recipes_path, multipart: true, class: "mt-4 space-y-4", data: { turbo: false } do |f| %>
+  <% if @target_plan %>
+    <%= hidden_field_tag :plan_id, @target_plan.id %><%= hidden_field_tag :day_index, params[:day_index] %><%= hidden_field_tag :meal_type, params[:meal_type] %>
+    <p class="card text-sm" data-target-plan><%= t("studio.recipes.will_be_added", plan: @target_plan.name, day: params[:day_index]) %></p>
+  <% end %>
   <div class="card space-y-3"><%= render "basic", f:, recipe: @recipe %></div>
   <div class="card"><%= render "photo", f:, recipe: @recipe %></div>
   <section class="card" data-controller="steps">

@@ -130,3 +130,41 @@ RSpec.describe "Studio recipes", type: :request do
     expect(response.body).to include('value="highprotein"')
   end
 end
+
+RSpec.describe "Studio recipe <-> plan shortcuts", type: :request do
+  let!(:creator) { create_user(email_address: "c@example.com", role: "creator") }
+  let!(:other) { create_user(email_address: "o@example.com", role: "creator") }
+  let!(:plan) { CreatorPlans::Save.call(user: creator, name: "Cut", days_count: 3).plan }
+
+  it "creates a recipe straight from a plan day and puts it into that plan" do
+    sign_in(creator)
+    get edit_studio_plan_path(plan)
+    expect(Nokogiri::HTML(response.body).css("[data-new-recipe-day]").size).to eq(3)
+    get new_studio_recipe_path(plan_id: plan.id, day_index: 2, meal_type: "dinner")
+    expect(Nokogiri::HTML(response.body).at_css("[data-target-plan]")).to be_present
+    post studio_recipes_path, params: { plan_id: plan.id, day_index: 2, meal_type: "dinner", recipe: { name: "Fresh", batch_servings: 1, meal_types: %w[dinner] } }
+    recipe = Recipe.find_by!(name: "Fresh")
+    expect(response).to redirect_to(edit_studio_recipe_path(recipe, plan_id: plan.id))
+    expect(plan.entries.map { [ _1.recipe_id, _1.day_index, _1.meal_type ] }).to eq([ [ recipe.id, 2, "dinner" ] ])
+    get edit_studio_recipe_path(recipe, plan_id: plan.id)
+    expect(Nokogiri::HTML(response.body).at_css("[data-back-to-plan]")).to be_present
+  end
+
+  it "adds an existing recipe to one's own plan, never to someone else's" do
+    r = Recipes::Create.call(user: creator, name: "Mine", meal_type: "lunch", batch_servings: 1).recipe
+    sign_in(creator)
+    post add_to_plan_studio_recipe_path(r), params: { plan_id: plan.id, day_index: 1, meal_type: "lunch" }
+    expect(plan.entries.count).to eq(1)
+    theirs = CreatorPlans::Save.call(user: other, name: "Theirs", days_count: 2).plan
+    post add_to_plan_studio_recipe_path(r), params: { plan_id: theirs.id, day_index: 1, meal_type: "lunch" }
+    expect(theirs.entries.count).to eq(0)
+  end
+
+  it "ignores someone else's plan_id when creating" do
+    theirs = CreatorPlans::Save.call(user: other, name: "Theirs", days_count: 2).plan
+    sign_in(creator)
+    post studio_recipes_path, params: { plan_id: theirs.id, day_index: 1, meal_type: "lunch", recipe: { name: "Z", batch_servings: 1, meal_types: %w[lunch] } }
+    expect(theirs.entries.count).to eq(0)
+    expect(Recipe.find_by(name: "Z")).to be_present
+  end
+end

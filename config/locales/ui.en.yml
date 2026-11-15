@@ -747,6 +747,7 @@ en:
         min: "at least"
         max: "at most"
     plans:
+      new_recipe_here: "New recipe on this day"
       new: "New plan"
       empty: "No plans yet."
       days: "Days"
@@ -806,6 +807,12 @@ en:
         not_found: "No such product."
         exists: "This global product already exists."
     recipes:
+      created_in_plan: "Recipe saved and added to plan “%{plan}”. Add the ingredients."
+      added_to_plan: "Added to plan “%{plan}”."
+      will_be_added: "After saving it goes into plan “%{plan}”, day %{day}."
+      back_to_plan: "← Back to plan “%{plan}”"
+      add_to_plan: "Add to a plan"
+      plan: "Plan"
       publish_plan_only: "Publish for plans only"
       plan_only_hint: "Only people who take a plan containing it can see it. Add it to a plan and publish the plan."
       meal_types: "Suits"
