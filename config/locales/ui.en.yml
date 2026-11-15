@@ -326,6 +326,9 @@ en:
   recipes:
     empty: "Recipes will show up here."
   profile:
+    links:
+      creator_plans: "Creator plans"
+      challenges: "Challenges"
     sign_out: "Sign out"
   sessions:
     title: "Sign in"

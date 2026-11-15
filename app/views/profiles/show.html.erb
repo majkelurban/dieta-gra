@@ -4,6 +4,17 @@
   <p class="text-muted"><%= Current.user.email_address %></p>
   <%= button_to t("profile.sign_out"), session_path, method: :delete, class: "btn-ghost mt-4" %>
 </div>
+<%= link_to creator_plans_path, class: "card mt-3 flex min-h-14 items-center justify-between gap-3", data: { creator_plans_link: true } do %>
+  <span class="font-medium"><%= t("profile.links.creator_plans") %></span><span class="text-muted" aria-hidden="true">›</span>
+<% end %>
+<%= link_to challenges_path, class: "card mt-3 flex min-h-14 items-center justify-between gap-3", data: { challenges_link: true } do %>
+  <span class="font-medium"><%= t("profile.links.challenges") %></span><span class="text-muted" aria-hidden="true">›</span>
+<% end %>
+<% if Current.user.can_edit_catalog? %>
+<%= link_to studio_root_path, class: "card mt-3 flex min-h-14 items-center justify-between gap-3", data: { studio_link: true } do %>
+  <span class="font-medium">Studio</span><span class="text-muted" aria-hidden="true">›</span>
+<% end %>
+<% end %>
 <%= link_to shopping_lists_path, class: "card mt-3 flex min-h-14 items-center justify-between gap-3", data: { shopping_link: true } do %>
   <span class="font-medium"><%= t("shopping.title") %></span><span class="text-muted" aria-hidden="true">›</span>
 <% end %>
