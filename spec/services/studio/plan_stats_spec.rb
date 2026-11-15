@@ -42,7 +42,8 @@ RSpec.describe Studio::PlanStats::Build do
     expect(stat.active_users).to eq(5)
     expect(stat.new_users).to eq(5)
     expect(stat.meals_eaten_pct).to be > 0
-    expect(stat.streak_buckets.values.sum).to eq(5)
+    expect(stat.streak_buckets.values.compact.sum).to be <= 5
+    expect(stat.streak_buckets.values.compact).to all(be >= 5)
     expect(stat.weight_change_buckets).to be_nil
     expect(stat.attributes.values.join).not_to include("f0@example.com")
   end
@@ -56,19 +57,27 @@ RSpec.describe Studio::PlanStats::Build do
     expect(stat.enough_data).to be(false)
   end
 
-  it "gives a weight distribution only with 5+ people having two weigh-ins" do
-    users = 5.times.map { |i| follower(i) }
+  it "gives weight ranges only with 10+ people having two weigh-ins, and never single values" do
+    users = 10.times.map { |i| follower(i) }
     users.each_with_index do |u, i|
       eat_all(u)
       BodyMeasurement.create!(user: u, measured_on: today - 1, weight_kg: 90)
-      BodyMeasurement.create!(user: u, measured_on: today, weight_kg: 90 - (i + 1))
+      BodyMeasurement.create!(user: u, measured_on: today, weight_kg: 90 - (i < 5 ? 1 : 3))
     end
     w = described_class.call(plan:, day: today).weight_change_buckets
-    expect(w["people"]).to eq(5)
-    expect(w["median"]).to eq(-3.0)
-    expect(w.keys).not_to include("values")
+    expect(w.keys).not_to include("median", "q1", "q3", "values")
+    expect(w["loss_0_2"]).to eq(5)
+    expect(w["loss_2_5"]).to eq(5)
     BodyMeasurement.where(user: users.first).delete_all
     expect(described_class.call(plan:, day: today).weight_change_buckets).to be_nil
+  end
+
+  it "does not count the plan author or creators as followers" do
+    5.times { |i| eat_all(follower(i)) }
+    expect(described_class.call(plan:, day: today).enough_data).to be(true)
+    MealPlans::ApplyCreatorPlan.call(user: creator, plan:, from: today - 1)
+    eat_all(creator)
+    expect(described_class.call(plan:, day: today).active_users).to eq(5)
   end
 
   it "rebuilds the same day without duplicates and serves a series" do

@@ -44,6 +44,7 @@ module CreatorPlans
       recipe = Recipe.visible_to(user).find_by(id: recipe_id.to_s)
       return Result.new(nil, :not_found) if recipe.nil?
       return Result.new(nil, :recipe_private) if plan.public? && recipe.visibility == "private"
+      return Result.new(nil, :not_found) unless recipe.visibility == "public" || recipe.author_id == plan.author_id || user.admin?
 
       day = Integer(day_index.to_s, exception: false)
       last = plan.entries.where(day_index: day, meal_type: meal_type.to_s).maximum(:position)

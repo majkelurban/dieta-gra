@@ -37,9 +37,17 @@ class Recipe < ApplicationRecord
   scope :visible_to, lambda { |user|
     next public_recipes unless user
 
-    in_my_plans = CreatorPlanEntry.joins(creator_plan: :followings).where(creator_plan_followings: { user_id: user.id }).select(:recipe_id)
+    # Only through a plan of the recipe's own author, so a recipe cannot be laundered through someone else's plan.
+    in_my_plans = CreatorPlanEntry.joins(creator_plan: :followings).where(creator_plan_followings: { user_id: user.id })
+                                  .where("creator_plans.author_id = recipes.author_id").select(:recipe_id)
     public_recipes.or(where(author_id: user.id)).or(where(visibility: "plan_only", id: in_my_plans))
   }
+
+  # Used by other people (their calendar entries or a public plan)? Then it must not vanish or turn private.
+  def in_use_by_others?
+    MealPlanEntry.where(recipe_id: id).where.not(user_id: author_id).exists? ||
+      CreatorPlanEntry.joins(:creator_plan).where(recipe_id: id, creator_plans: { visibility: "public" }).exists?
+  end
 
   # All times of day this recipe suits (the first in day order is the main `meal_type`). Only a hint: a user can still
   # plan any recipe in any slot.

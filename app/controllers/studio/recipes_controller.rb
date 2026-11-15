@@ -56,6 +56,8 @@ module Studio
     end
 
     def destroy
+      return redirect_back_with(alert: t("studio.recipes.errors.in_use")) if @recipe.in_use_by_others?
+
       @recipe.destroy
       redirect_to studio_recipes_path, status: :see_other, notice: t("studio.recipes.deleted")
     end
@@ -66,8 +68,8 @@ module Studio
     end
 
     def unpublish
-      ::Recipes::Unpublish.call(user: Current.user, recipe: @recipe)
-      redirect_back_with(notice: t("studio.recipes.unpublished"))
+      result = ::Recipes::Unpublish.call(user: Current.user, recipe: @recipe)
+      redirect_back_with(result.success? ? { notice: t("studio.recipes.unpublished") } : { alert: t("studio.recipes.errors.#{result.error}") })
     end
 
     def add_ingredient

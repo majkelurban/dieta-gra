@@ -13,24 +13,24 @@
 <% else %>
   <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" data-tiles>
     <div class="card"><p class="text-2xl"><%= @stat.active_users %></p><p class="text-xs text-muted"><%= t("studio.stats.active") %></p></div>
-    <div class="card"><p class="text-2xl"><%= @stat.new_users %></p><p class="text-xs text-muted"><%= t("studio.stats.new") %></p></div>
-    <div class="card"><p class="text-2xl"><%= @stat.dropped_users %></p><p class="text-xs text-muted"><%= t("studio.stats.dropped") %></p></div>
+    <div class="card"><p class="text-2xl"><%= @stat.new_users || "<5" %></p><p class="text-xs text-muted"><%= t("studio.stats.new") %></p></div>
+    <div class="card"><p class="text-2xl"><%= @stat.dropped_users || "<5" %></p><p class="text-xs text-muted"><%= t("studio.stats.dropped") %></p></div>
     <div class="card"><p class="text-2xl"><%= @stat.meals_eaten_pct&.round %>%</p><p class="text-xs text-muted"><%= t("studio.stats.eaten") %></p></div>
   </div>
   <section class="card mt-4"><h2 class="text-base"><%= t("studio.stats.streaks") %></h2>
-    <% total = @stat.streak_buckets.values.sum.nonzero? || 1 %>
-    <% @stat.streak_buckets.each do |k, v| %><div class="mt-1 flex items-center gap-2 text-sm"><span class="w-20"><%= t("studio.stats.streak_#{k}") %></span><div class="h-3 rounded bg-accent" style="width: <%= v * 100 / total %>%"></div><span><%= v %></span></div><% end %>
+    <% total = @stat.streak_buckets.values.compact.sum.nonzero? || 1 %>
+    <% @stat.streak_buckets.each do |k, v| %><div class="mt-1 flex items-center gap-2 text-sm"><span class="w-20"><%= t("studio.stats.streak_#{k}") %></span><div class="h-3 rounded bg-accent" style="width: <%= v.to_i * 100 / total %>%"></div><span><%= v || "<5" %></span></div><% end %>
   </section>
   <section class="card mt-4"><h2 class="text-base"><%= t("studio.stats.weight") %></h2>
     <% w = @stat.weight_change_buckets %>
-    <% if w %><p class="text-sm"><%= t("studio.stats.weight_summary", median: w["median"], q1: w["q1"], q3: w["q3"], people: w["people"]) %></p>
-      <ul class="mt-1 text-sm"><li><%= t("studio.stats.gain_or_same") %>: <%= w["gain_or_same"] %></li><li>−0–2 kg: <%= w["loss_0_2"] %></li><li>−2–5 kg: <%= w["loss_2_5"] %></li><li>−5+ kg: <%= w["loss_5_plus"] %></li></ul>
+    <% if w %><p class="text-sm"><%= t("studio.stats.weight_people", people: w["people"]) %></p>
+      <ul class="mt-1 text-sm"><li><%= t("studio.stats.gain_or_same") %>: <%= w["gain_or_same"] || "<5" %></li><li>−0–2 kg: <%= w["loss_0_2"] || "<5" %></li><li>−2–5 kg: <%= w["loss_2_5"] || "<5" %></li><li>−5+ kg: <%= w["loss_5_plus"] || "<5" %></li></ul>
     <% else %><p class="text-sm text-muted"><%= t("studio.stats.too_little") %></p><% end %>
   </section>
   <section class="card mt-4"><h2 class="text-base"><%= t("studio.stats.fix") %></h2>
     <ul class="mt-1 text-sm">
       <% (@stat.top_swapped_recipes || []).each do |r| %><li><%= r["name"] %> · <%= t("studio.stats.swapped_by", count: r["people"]) %></li><% end %>
-      <% (@stat.worst_rated_recipes || []).each do |r| %><li><%= r["name"] %> · <%= r["avg"] %>/5 (<%= r["ratings"] %>)</li><% end %>
+      <% (@stat.worst_rated_recipes || []).each do |r| %><li><%= r["name"] %> · <%= r["avg"] %> (<%= r["ratings"] %>)</li><% end %>
       <% if @stat.top_swapped_recipes.blank? && @stat.worst_rated_recipes.blank? %><li class="text-muted"><%= t("studio.stats.nothing_to_fix") %></li><% end %>
     </ul>
   </section>
