@@ -1,7 +1,7 @@
 module Studio
   # The creator's recipes: own ones (an admin sees all). Every action is scoped, so a creator never touches someone else's recipe.
   class RecipesController < BaseController
-    before_action :set_recipe, only: %i[edit update destroy publish unpublish add_ingredient remove_ingredient replace_steps replace_tags]
+    before_action :set_recipe, only: %i[edit update destroy publish unpublish add_to_plan add_ingredient remove_ingredient replace_steps replace_tags]
 
     FIELDS = [ :name, :batch_servings, :prep_minutes, :source, :notes, { meal_types: [] } ].freeze
 
@@ -10,7 +10,9 @@ module Studio
     end
 
     def new
-      @recipe = Recipe.new(meal_type: "lunch", batch_servings: 1)
+      meal = Recipe::MEAL_TYPES.include?(params[:meal_type]) ? params[:meal_type] : "lunch"
+      @recipe = Recipe.new(meal_type: meal, batch_servings: 1)
+      @target_plan = target_plan
       @known_tags = known_tags
     end
 
@@ -18,11 +20,25 @@ module Studio
       result = ::Recipes::Create.call(user: Current.user, **recipe_params.to_h.symbolize_keys)
       if result.success?
         save_extras(result.recipe)
-        redirect_to edit_studio_recipe_path(result.recipe), status: :see_other, notice: t("studio.recipes.created")
+        plan = target_plan
+        added = plan && ::CreatorPlans::AddEntry.call(user: Current.user, plan:, recipe_id: result.recipe.id, day_index: params[:day_index], meal_type: params[:meal_type].presence || result.recipe.meal_type).success?
+        redirect_to edit_studio_recipe_path(result.recipe, plan_id: (plan&.id if added)), status: :see_other,
+                    notice: added ? t("studio.recipes.created_in_plan", plan: plan.name) : t("studio.recipes.created")
       else
         @recipe = result.recipe
         @known_tags = known_tags
+        @target_plan = target_plan
         render :new, status: :unprocessable_content
+      end
+    end
+
+    def add_to_plan
+      plan = scope_plans.find_by(id: params[:plan_id])
+      result = plan && ::CreatorPlans::AddEntry.call(user: Current.user, plan:, recipe_id: @recipe.id, day_index: params[:day_index], meal_type: params[:meal_type])
+      if result&.success?
+        redirect_back_with(notice: t("studio.recipes.added_to_plan", plan: plan.name))
+      else
+        redirect_back_with(alert: t("studio.plans.errors.#{result&.error || :not_found}"))
       end
     end
 
@@ -78,6 +94,10 @@ module Studio
 
     private
 
+    def scope_plans = Current.user.admin? ? CreatorPlan.all : Current.user.creator_plans
+
+    def target_plan = scope_plans.find_by(id: params[:plan_id])
+
     def known_tags = RecipeTag.group(:tag).order(Arel.sql("COUNT(*) DESC"), :tag).limit(300).pluck(:tag)
 
     def parsed_tags = params[:tags].to_s.split(",").map(&:strip).compact_blank
@@ -108,6 +128,8 @@ module Studio
 
     def load_edit
       @query = params[:q].to_s.squish.first(100)
+      @my_plans = scope_plans.order(:name).to_a
+      @back_plan = scope_plans.find_by(id: params[:plan_id])
       @products = @query.empty? ? [] : Products::Search.call(user: Current.user, query: @query, limit: 10).select(&:global?)
       @known_tags = known_tags
       @recipe = Recipe.includes(:tags, :steps, ingredients: :product).with_attached_photo.find(@recipe.id)
