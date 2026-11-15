@@ -100,7 +100,7 @@ module Studio
 
     def target_plan = scope_plans.find_by(id: params[:plan_id])
 
-    def known_tags = RecipeTag.group(:tag).order(Arel.sql("COUNT(*) DESC"), :tag).limit(300).pluck(:tag)
+    def known_tags = RecipeTag.where(recipe_id: ::Recipe.visible_to(Current.user).select(:id)).group(:tag).order(Arel.sql("COUNT(*) DESC"), :tag).limit(300).pluck(:tag)
 
     def parsed_tags = params[:tags].to_s.split(",").map(&:strip).compact_blank
 

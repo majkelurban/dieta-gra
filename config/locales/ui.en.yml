@@ -810,6 +810,7 @@ en:
         not_allowed: "Not allowed."
         not_found: "No such product."
         exists: "This global product already exists."
+        not_candidate: "Not a candidate: at least 2 people need a product with this name."
     recipes:
       created_in_plan: "Recipe saved and added to plan “%{plan}”. Add the ingredients."
       added_to_plan: "Added to plan “%{plan}”."

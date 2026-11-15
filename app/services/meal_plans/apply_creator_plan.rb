@@ -59,7 +59,9 @@ module MealPlans
 
     def follow(plan, from)
       f = CreatorPlanFollowing.find_or_initialize_by(user: @user, creator_plan: plan)
-      f.update!(started_on: from, share_stats: f.new_record? ? @share_stats : @share_stats)
+      f.share_stats = @share_stats if f.new_record? # an existing choice is changed only through "sharing"
+      f.started_on = from
+      f.save!
     end
 
     def failure(error) = Result.new([], 0, error)

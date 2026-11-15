@@ -810,6 +810,7 @@ pl:
         not_allowed: "Brak uprawnień."
         not_found: "Nie ma takiego produktu."
         exists: "Taki produkt globalny już jest."
+        not_candidate: "Ten produkt nie jest kandydatem: potrzeba co najmniej 2 osób z tą samą nazwą."
     recipes:
       created_in_plan: "Przepis zapisany i dodany do planu „%{plan}”. Uzupełnij składniki."
       added_to_plan: "Dodano do planu „%{plan}”."
