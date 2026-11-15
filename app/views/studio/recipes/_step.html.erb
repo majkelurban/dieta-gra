@@ -1,0 +1,12 @@
+<div data-step class="flex gap-2 rounded-2xl border border-line bg-surface-2 p-3">
+  <span data-num class="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-on-accent"></span>
+  <div class="grow space-y-2">
+    <%= text_area_tag "steps[][body]", body, rows: 2, placeholder: t("studio.recipes.step_hint"), "aria-label": t("studio.recipes.step_hint"), class: "field" %>
+    <label class="flex items-center gap-2 text-xs text-muted"><%= t("studio.recipes.step_minutes") %> <%= number_field_tag "steps[][minutes]", minutes, min: 0, max: 1000, class: "field w-20" %></label>
+  </div>
+  <div class="flex flex-col gap-1 text-muted">
+    <button type="button" data-action="steps#up" aria-label="<%= t("studio.recipes.up") %>">▲</button>
+    <button type="button" data-action="steps#down" aria-label="<%= t("studio.recipes.down") %>">▼</button>
+    <button type="button" data-action="steps#remove" aria-label="<%= t("studio.recipes.remove") %>">✕</button>
+  </div>
+</div>

@@ -37,7 +37,7 @@ RSpec.describe "Studio recipes", type: :request do
     expect(doc.at_css("[data-product-result=Secret]")).to be_nil
     post add_ingredient_studio_recipe_path(r), params: { product_id: rice.id, grams: "150,5" }
     expect(r.ingredients.first.grams.to_f).to eq(150.5)
-    put replace_steps_studio_recipe_path(r), params: { steps: "Cook\n\nServe" }
+    put replace_steps_studio_recipe_path(r), params: { steps: [ { body: "Cook", minutes: "5" }, { body: " ", minutes: "" }, { body: "Serve", minutes: "" } ] }
     put replace_tags_studio_recipe_path(r), params: { tags: "Quick, quick, High protein" }
     expect(r.steps.map(&:body)).to eq(%w[Cook Serve])
     expect(r.tags.map(&:tag)).to match_array([ "quick", "high protein" ])
