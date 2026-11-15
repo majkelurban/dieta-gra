@@ -1,7 +1,7 @@
 module Recipes
   # Makes a recipe public. Needs the creator or admin role, an author or admin actor, at least one ingredient, and only
   # global products among the ingredients (other users could not see a private product).
-  # Errors: :not_allowed, :no_ingredients, :private_products.
+  # Errors: :not_allowed, :no_ingredients, :private_products, :invalid.
   class Publish
     Result = Data.define(:recipe, :error) do
       def success? = error.nil?
@@ -9,17 +9,20 @@ module Recipes
 
     def self.call(...) = new(...).call
 
-    def initialize(user:, recipe:)
+    # `visibility`: "public" (everybody) or "plan_only" (only people who took a plan containing the recipe).
+    def initialize(user:, recipe:, visibility: "public")
       @user = user
       @recipe = recipe
+      @visibility = visibility.to_s
     end
 
     def call
+      return fail_with(:invalid) unless %w[public plan_only].include?(@visibility)
       return fail_with(:not_allowed) unless @user&.can_publish_recipes? && (@user.admin? || @recipe.author_id == @user.id)
       return fail_with(:no_ingredients) if @recipe.ingredients.none?
       return fail_with(:private_products) if @recipe.ingredients.joins(:product).where.not(products: { owner_user_id: nil }).exists?
 
-      @recipe.update!(visibility: "public")
+      @recipe.update!(visibility: @visibility)
       Result.new(@recipe, nil)
     end
 

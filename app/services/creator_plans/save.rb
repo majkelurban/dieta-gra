@@ -32,7 +32,7 @@ module CreatorPlans
     end
   end
 
-  # Adds a recipe to a day/slot. A public plan accepts only public recipes. Errors: :not_allowed, :not_found, :invalid, :recipe_private.
+  # Adds a recipe to a day/slot. A public plan accepts only public or plan-only recipes. Errors: :not_allowed, :not_found, :invalid, :recipe_private.
   class AddEntry
     Result = Data.define(:entry, :error) do
       def success? = error.nil?
@@ -43,7 +43,7 @@ module CreatorPlans
 
       recipe = Recipe.visible_to(user).find_by(id: recipe_id.to_s)
       return Result.new(nil, :not_found) if recipe.nil?
-      return Result.new(nil, :recipe_private) if plan.public? && recipe.visibility != "public"
+      return Result.new(nil, :recipe_private) if plan.public? && recipe.visibility == "private"
 
       day = Integer(day_index.to_s, exception: false)
       last = plan.entries.where(day_index: day, meal_type: meal_type.to_s).maximum(:position)
@@ -63,7 +63,7 @@ module CreatorPlans
 
       if public
         return Result.new(plan, :no_entries) if plan.entries.none?
-        return Result.new(plan, :recipe_private) if plan.entries.joins(:recipe).where.not(recipes: { visibility: "public" }).exists?
+        return Result.new(plan, :recipe_private) if plan.entries.joins(:recipe).where(recipes: { visibility: "private" }).exists?
       end
       plan.update!(visibility: public ? "public" : "private")
       Result.new(plan, nil)

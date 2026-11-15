@@ -18,7 +18,7 @@
     <%= form_with url: add_entry_studio_plan_path(@plan), class: "mt-2 flex flex-wrap gap-2 text-sm", data: { turbo: false } do %>
       <%= hidden_field_tag :day_index, day %>
       <%= select_tag :meal_type, options_for_select(Recipe::MEAL_TYPES.map { [ t("studio.recipes.meals.#{_1}"), _1 ] }), class: "field w-auto", "aria-label": t("studio.recipes.meal_type") %>
-      <%= select_tag :recipe_id, options_for_select(@recipes.map { [ "#{_1.name}#{' 🔒' if _1.visibility != 'public'}", _1.id ] }), class: "field w-auto max-w-[16rem]", "aria-label": t("studio.plans.recipe") %>
+      <%= select_tag :recipe_id, options_for_select(@recipes.map { [ "#{_1.name}#{' 🔒' if _1.visibility == 'private'}", _1.id ] }), class: "field w-auto max-w-[16rem]", "aria-label": t("studio.plans.recipe") %>
       <%= submit_tag t("studio.recipes.add"), class: "btn-ghost px-3" %>
     <% end %>
   </section>

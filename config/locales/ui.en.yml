@@ -806,6 +806,8 @@ en:
         not_found: "No such product."
         exists: "This global product already exists."
     recipes:
+      publish_plan_only: "Publish for plans only"
+      plan_only_hint: "Only people who take a plan containing it can see it. Add it to a plan and publish the plan."
       meal_types: "Suits"
       meal_types_help: "Tick several if it fits different times of day. Just a hint: anyone can still plan it at any time."
       ingredients_after: "You add ingredients right after saving (the recipe must exist to search products)."
@@ -866,10 +868,12 @@ en:
       vis:
         private: "Private"
         public: "Public"
+        plan_only: "Plan only"
       errors:
         not_allowed: "Not allowed to publish."
         no_ingredients: "Add ingredients first."
         private_products: "The recipe uses private products. A public one may only use global products."
+        invalid: "Invalid visibility."
         ingredient: "Could not add the ingredient (grams, global product, no duplicates)."
         steps: "Bad steps."
         tags: "Bad tags."
