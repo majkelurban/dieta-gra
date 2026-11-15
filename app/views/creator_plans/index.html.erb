@@ -1,0 +1,9 @@
+<% content_for :title, t("creator_plans.title") %>
+<h1 class="text-2xl"><%= t("creator_plans.title") %></h1>
+<ul class="mt-3 space-y-2">
+  <% @plans.each do |p| %>
+    <li class="card" data-creator-plan="<%= p.name %>"><%= link_to p.name, creator_plan_path(p), class: "font-semibold" %>
+      <p class="text-sm text-muted"><%= t("studio.plans.days_n", count: p.days_count) %><%= " · ~#{p.kcal_base} kcal" if p.kcal_base %> · <%= p.author.display_name %></p></li>
+  <% end %>
+  <% if @plans.empty? %><li class="card text-muted"><%= t("creator_plans.empty") %></li><% end %>
+</ul>

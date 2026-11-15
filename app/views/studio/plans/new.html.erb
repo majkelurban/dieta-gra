@@ -1,0 +1,5 @@
+<h1 class="text-2xl"><%= t("studio.plans.new") %></h1>
+<%= form_with model: @plan, scope: :creator_plan, url: studio_plans_path, class: "card mt-4 space-y-3", data: { turbo: false } do |f| %>
+  <%= render "form", f:, plan: @plan %>
+  <%= f.submit t("studio.recipes.create"), class: "btn-primary px-4" %>
+<% end %>

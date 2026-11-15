@@ -1,0 +1,35 @@
+<% content_for :title, @plan.name %>
+<%= link_to t("studio.plans.back"), studio_plans_path, class: "text-sm text-muted" %>
+<div class="mt-1 flex items-baseline justify-between"><h1 class="text-2xl"><%= @plan.name %></h1><span class="rounded-full bg-surface-2 px-3 py-1 text-sm" data-visibility="<%= @plan.visibility %>"><%= t("studio.recipes.vis.#{@plan.visibility}") %></span></div>
+<%= form_with model: @plan, scope: :creator_plan, url: studio_plan_path(@plan), method: :patch, class: "card mt-4 space-y-3", data: { turbo: false } do |f| %>
+  <%= render "form", f:, plan: @plan %>
+  <%= f.submit t("studio.recipes.save"), class: "btn-primary px-4" %>
+<% end %>
+
+<% (1..@plan.days_count).each do |day| %>
+  <section class="card mt-3" data-day="<%= day %>">
+    <h2 class="text-base"><%= t("studio.plans.day", n: day) %></h2>
+    <ul class="mt-1 divide-y divide-line text-sm">
+      <% (@entries_by_day[day] || []).each do |e| %>
+        <li class="flex items-center justify-between py-1.5"><span><%= t("studio.recipes.meals.#{e.meal_type}") %>: <%= e.recipe.name %></span>
+          <%= button_to "✕", remove_entry_studio_plan_path(@plan, entry_id: e.id), method: :delete, class: "text-muted", "aria-label": t("studio.recipes.remove") %></li>
+      <% end %>
+    </ul>
+    <%= form_with url: add_entry_studio_plan_path(@plan), class: "mt-2 flex flex-wrap gap-2 text-sm", data: { turbo: false } do %>
+      <%= hidden_field_tag :day_index, day %>
+      <%= select_tag :meal_type, options_for_select(Recipe::MEAL_TYPES.map { [ t("studio.recipes.meals.#{_1}"), _1 ] }), class: "field w-auto", "aria-label": t("studio.recipes.meal_type") %>
+      <%= select_tag :recipe_id, options_for_select(@recipes.map { [ "#{_1.name}#{' 🔒' if _1.visibility != 'public'}", _1.id ] }), class: "field w-auto max-w-[16rem]", "aria-label": t("studio.plans.recipe") %>
+      <%= submit_tag t("studio.recipes.add"), class: "btn-ghost px-3" %>
+    <% end %>
+  </section>
+<% end %>
+
+<section class="card mt-4">
+  <% if @plan.public? %>
+    <%= button_to t("studio.recipes.unpublish"), unpublish_studio_plan_path(@plan), method: :post, class: "btn-ghost w-full" %>
+  <% elsif Current.user.can_publish_recipes? %>
+    <%= button_to t("studio.recipes.publish"), publish_studio_plan_path(@plan), method: :post, class: "btn-primary w-full" %>
+    <p class="mt-1 text-xs text-muted"><%= t("studio.plans.publish_hint") %></p>
+  <% end %>
+  <%= button_to t("studio.plans.delete"), studio_plan_path(@plan), method: :delete, class: "mt-3 w-full text-sm text-muted underline", form: { data: { turbo_confirm: t("studio.plans.confirm_delete") } } %>
+</section>

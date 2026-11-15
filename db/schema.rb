@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_260000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_270000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -89,6 +89,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_260000) do
     t.check_constraint "waist_cm IS NULL OR waist_cm >= 10::numeric AND waist_cm <= 300::numeric", name: "body_measurements_waist_cm_check"
     t.check_constraint "weight_kg IS NOT NULL OR body_fat_pct IS NOT NULL OR neck_cm IS NOT NULL OR shoulders_cm IS NOT NULL OR chest_cm IS NOT NULL OR waist_cm IS NOT NULL OR belly_cm IS NOT NULL OR hips_cm IS NOT NULL OR left_arm_cm IS NOT NULL OR right_arm_cm IS NOT NULL OR left_thigh_cm IS NOT NULL OR right_thigh_cm IS NOT NULL OR left_calf_cm IS NOT NULL OR right_calf_cm IS NOT NULL", name: "body_measurements_any_value_check"
     t.check_constraint "weight_kg IS NULL OR weight_kg >= 20::numeric AND weight_kg <= 400::numeric", name: "body_measurements_weight_kg_check"
+  end
+
+  create_table "creator_plan_entries", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "creator_plan_id", null: false
+    t.uuid "recipe_id", null: false
+    t.integer "day_index", null: false
+    t.string "meal_type", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["creator_plan_id", "day_index", "meal_type", "position"], name: "index_creator_plan_entries_order"
+    t.index ["recipe_id"], name: "index_creator_plan_entries_on_recipe_id"
+    t.check_constraint "day_index >= 1 AND day_index <= 28", name: "creator_plan_entries_day_index_check"
+    t.check_constraint "meal_type::text = ANY (ARRAY['breakfast'::character varying, 'lunch'::character varying, 'dinner'::character varying, 'snack'::character varying]::text[])", name: "creator_plan_entries_meal_type_check"
+  end
+
+  create_table "creator_plans", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "author_id", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.integer "days_count", default: 7, null: false
+    t.integer "kcal_base"
+    t.string "visibility", default: "private", null: false
+    t.decimal "price", precision: 8, scale: 2
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id", "name"], name: "index_creator_plans_on_author_id_and_name", unique: true
+    t.index ["author_id"], name: "index_creator_plans_on_author_id"
+    t.check_constraint "days_count >= 1 AND days_count <= 28", name: "creator_plans_days_count_check"
+    t.check_constraint "visibility::text = ANY (ARRAY['private'::character varying, 'public'::character varying]::text[])", name: "creator_plans_visibility_check"
   end
 
   create_table "exercise_records", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -608,6 +638,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_260000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "activity_logs", "users", on_delete: :cascade
   add_foreign_key "body_measurements", "users", on_delete: :cascade
+  add_foreign_key "creator_plan_entries", "creator_plans", on_delete: :cascade
+  add_foreign_key "creator_plan_entries", "recipes", on_delete: :cascade
+  add_foreign_key "creator_plans", "users", column: "author_id", on_delete: :cascade
   add_foreign_key "exercise_records", "exercises", on_delete: :cascade
   add_foreign_key "exercise_records", "users", on_delete: :cascade
   add_foreign_key "exercise_records", "workout_sets", on_delete: :nullify
