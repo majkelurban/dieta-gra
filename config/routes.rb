@@ -31,6 +31,8 @@ Rails.application.routes.draw do
         post :publish
         post :unpublish
         post :add_entry
+        get :stats
+        post :rebuild_stats
         delete :remove_entry
       end
     end
@@ -50,6 +52,7 @@ Rails.application.routes.draw do
   end
   resources :creator_plans, only: %i[index show] do
     post :apply, on: :member
+    patch :sharing, on: :member
   end
   resources :plan_entries, only: :show do
     post :eat, on: :member

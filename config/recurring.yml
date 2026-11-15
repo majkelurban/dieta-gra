@@ -1,0 +1,4 @@
+production:
+  creator_plan_stats:
+    class: CreatorPlanStatsJob
+    schedule: every day at 3am

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_280000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_290000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -115,7 +115,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_280000) do
     t.datetime "updated_at", null: false
     t.index ["author_id"], name: "index_challenges_on_author_id"
     t.check_constraint "ends_on >= starts_on", name: "challenges_dates_check"
-    t.check_constraint "visibility::text = ANY (ARRAY['private'::character varying, 'public'::character varying]::text[])", name: "challenges_visibility_check"
+    t.check_constraint "visibility::text = ANY (ARRAY['private'::character varying::text, 'public'::character varying::text])", name: "challenges_visibility_check"
   end
 
   create_table "creator_plan_entries", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -130,6 +130,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_280000) do
     t.index ["recipe_id"], name: "index_creator_plan_entries_on_recipe_id"
     t.check_constraint "day_index >= 1 AND day_index <= 28", name: "creator_plan_entries_day_index_check"
     t.check_constraint "meal_type::text = ANY (ARRAY['breakfast'::character varying::text, 'lunch'::character varying::text, 'dinner'::character varying::text, 'snack'::character varying::text])", name: "creator_plan_entries_meal_type_check"
+  end
+
+  create_table "creator_plan_followings", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "creator_plan_id", null: false
+    t.date "started_on", null: false
+    t.boolean "share_stats", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["creator_plan_id"], name: "index_creator_plan_followings_on_creator_plan_id"
+    t.index ["user_id", "creator_plan_id"], name: "index_creator_plan_followings_on_user_id_and_creator_plan_id", unique: true
+  end
+
+  create_table "creator_plan_stats", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "creator_plan_id", null: false
+    t.date "day", null: false
+    t.boolean "enough_data", default: false, null: false
+    t.integer "active_users"
+    t.integer "new_users"
+    t.integer "dropped_users"
+    t.decimal "meals_eaten_pct", precision: 5, scale: 1
+    t.jsonb "streak_buckets"
+    t.jsonb "weight_change_buckets"
+    t.jsonb "top_swapped_recipes"
+    t.jsonb "worst_rated_recipes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["creator_plan_id", "day"], name: "index_creator_plan_stats_on_creator_plan_id_and_day", unique: true
   end
 
   create_table "creator_plans", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -670,6 +698,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_280000) do
   add_foreign_key "challenges", "users", column: "author_id", on_delete: :cascade
   add_foreign_key "creator_plan_entries", "creator_plans", on_delete: :cascade
   add_foreign_key "creator_plan_entries", "recipes", on_delete: :cascade
+  add_foreign_key "creator_plan_followings", "creator_plans", on_delete: :cascade
+  add_foreign_key "creator_plan_followings", "users", on_delete: :cascade
+  add_foreign_key "creator_plan_stats", "creator_plans", on_delete: :cascade
   add_foreign_key "creator_plans", "users", column: "author_id", on_delete: :cascade
   add_foreign_key "exercise_records", "exercises", on_delete: :cascade
   add_foreign_key "exercise_records", "users", on_delete: :cascade

@@ -1,7 +1,7 @@
 module Studio
   # The creator's multi-day plans (an admin sees all).
   class PlansController < BaseController
-    before_action :set_plan, only: %i[edit update destroy publish unpublish add_entry remove_entry]
+    before_action :set_plan, only: %i[stats rebuild_stats edit update destroy publish unpublish add_entry remove_entry]
     FIELDS = %i[name description days_count kcal_base].freeze
 
     def index
@@ -34,6 +34,20 @@ module Studio
       render :edit, status: :unprocessable_content
     end
 
+    def stats
+      @stat = @plan.stats.order(:day).last
+      @series = ::Studio::PlanStats::Series.call(plan: @plan, from: Date.current - 89, to: Date.current)
+      respond_to do |format|
+        format.html
+        format.csv { send_data stats_csv(@series), filename: "plan-stats-#{@plan.id}.csv", type: "text/csv" }
+      end
+    end
+
+    def rebuild_stats
+      ::Studio::PlanStats::Build.call(plan: @plan, day: Date.current)
+      redirect_to stats_studio_plan_path(@plan), status: :see_other, notice: t("studio.stats.rebuilt")
+    end
+
     def destroy
       @plan.destroy
       redirect_to studio_plans_path, status: :see_other, notice: t("studio.plans.deleted")
@@ -60,6 +74,12 @@ module Studio
     end
 
     private
+
+    # Numbers only (no free text), so no quoting is needed.
+    def stats_csv(series)
+      rows = series.select(&:enough_data).map { |s| [ s.day, s.active_users, s.new_users, s.dropped_users, s.meals_eaten_pct ].join(",") }
+      ([ "day,active_users,new_users,dropped_users,meals_eaten_pct" ] + rows).join("\n") + "\n"
+    end
 
     def scope = Current.user.admin? ? CreatorPlan.all : Current.user.creator_plans
 

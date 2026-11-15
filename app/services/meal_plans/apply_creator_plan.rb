@@ -10,8 +10,9 @@ module MealPlans
 
     def self.call(...) = new(...).call
 
-    def initialize(user:, plan:, from:)
+    def initialize(user:, plan:, from:, share_stats: true)
       @user = user
+      @share_stats = share_stats
       @plan = plan
       @from = from
     end
@@ -30,6 +31,7 @@ module MealPlans
       ActiveRecord::Base.transaction(requires_new: true) do
         Support.lock_user(@user)
         result = run(plan, from)
+        follow(plan, from) if result.success?
         raise ActiveRecord::Rollback unless result.success?
       end
       result
@@ -53,6 +55,11 @@ module MealPlans
         entries << res.entry
       end
       Result.new(entries, skipped, nil)
+    end
+
+    def follow(plan, from)
+      f = CreatorPlanFollowing.find_or_initialize_by(user: @user, creator_plan: plan)
+      f.update!(started_on: from, share_stats: f.new_record? ? @share_stats : @share_stats)
     end
 
     def failure(error) = Result.new([], 0, error)
