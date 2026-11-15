@@ -2,15 +2,15 @@
 <%= link_to t("exercises.back_activity"), exercises_path, class: "text-sm text-muted" %>
 <h1 class="mt-2 text-2xl"><%= t("workouts.history_title") %></h1>
 <section class="card mt-4" data-weeks>
-  <% @weeks.each do |w| %>
-    <div class="flex items-center gap-2 py-1 text-sm" data-week="<%= w.starts_on.iso8601 %>">
-      <span class="w-14 text-muted"><%= l(w.starts_on, format: "%d.%m") %></span>
-      <span class="flex gap-1">
-        <% 7.times do |d| %><% day = w.starts_on + d %>
-          <span class="size-3 rounded-full <%= w.days.include?(day) ? 'bg-ok' : 'bg-surface-2' %>" title="<%= day.iso8601 %>"></span>
-        <% end %>
-      </span>
-      <span class="ml-auto text-muted"><%= w.volume %> kg</span>
+  <h2 class="text-base"><%= t("workouts.weeks_title") %></h2>
+  <% max = @weeks.map(&:volume).max.to_i.nonzero? || 1 %>
+  <% @weeks.reverse.each do |w| %>
+    <div class="py-1.5 text-sm" data-week="<%= w.starts_on.iso8601 %>">
+      <div class="flex justify-between">
+        <span class="text-muted"><%= l(w.starts_on, format: "%d.%m") %>–<%= l(w.starts_on + 6, format: "%d.%m") %></span>
+        <span><%= w.days.empty? ? "—" : t("workouts.week_line", count: w.days.size, kg: w.volume) %></span>
+      </div>
+      <div class="mt-1 h-2 rounded bg-surface-2"><div class="h-2 rounded bg-ok" style="width: <%= w.volume * 100 / max %>%"></div></div>
     </div>
   <% end %>
 </section>

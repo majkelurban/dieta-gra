@@ -625,6 +625,8 @@ pl:
       jump_rope: "Skakanka"
       other: "Inne"
   workouts:
+    weeks_title: "Tygodnie (objętość)"
+    week_line: "%{count} dni · %{kg} kg"
     history_title: "Historia treningów"
     no_workouts: "Jeszcze nie ma zakończonych treningów."
     new_records: "Nowe rekordy"
