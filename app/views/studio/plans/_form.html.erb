@@ -1,0 +1,7 @@
+<% plan.errors.full_messages.each do |m| %><p class="text-sm text-red-300" role="alert"><%= m %></p><% end %>
+<div class="grid gap-3 sm:grid-cols-3">
+  <label class="block text-sm sm:col-span-3"><%= t("studio.recipes.name") %><%= f.text_field :name, maxlength: 120, class: "field mt-1" %></label>
+  <label class="block text-sm"><%= t("studio.plans.days") %><%= f.number_field :days_count, min: 1, max: 28, class: "field mt-1" %></label>
+  <label class="block text-sm"><%= t("studio.plans.kcal_base") %><%= f.number_field :kcal_base, min: 500, max: 10000, class: "field mt-1" %></label>
+  <label class="block text-sm sm:col-span-3"><%= t("studio.plans.description") %><%= f.text_area :description, rows: 3, class: "field mt-1" %></label>
+</div>
