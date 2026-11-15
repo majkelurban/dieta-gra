@@ -38,7 +38,7 @@ class Recipe < ApplicationRecord
     next public_recipes unless user
 
     # Only through a plan of the recipe's own author, so a recipe cannot be laundered through someone else's plan.
-    in_my_plans = CreatorPlanEntry.joins(creator_plan: :followings).where(creator_plan_followings: { user_id: user.id })
+    in_my_plans = CreatorPlanEntry.joins(creator_plan: :followings).where(creator_plan_followings: { user_id: user.id }, creator_plans: { visibility: "public" })
                                   .where("creator_plans.author_id = recipes.author_id").select(:recipe_id)
     public_recipes.or(where(author_id: user.id)).or(where(visibility: "plan_only", id: in_my_plans))
   }

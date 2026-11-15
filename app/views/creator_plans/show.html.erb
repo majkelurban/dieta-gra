@@ -5,7 +5,7 @@
 <%= form_with url: apply_creator_plan_path(@plan), class: "card mt-3 flex flex-wrap items-end gap-3", data: { turbo: false } do %>
   <label class="text-sm"><%= t("creator_plans.from") %><%= date_field_tag :from, @today, class: "field mt-1" %></label>
   <%= submit_tag t("creator_plans.apply"), class: "btn-primary px-4" %>
-  <label class="flex w-full items-start gap-2 text-sm"><%= check_box_tag :share_stats, "1", @following ? @following.share_stats : true, class: "mt-1" %> <span><%= t("creator_plans.share_stats") %></span></label>
+  <label class="flex w-full items-start gap-2 text-sm"><%= check_box_tag :share_stats, "1", @following ? @following.share_stats : false, class: "mt-1" %> <span><%= t("creator_plans.share_stats") %></span></label>
   <p class="w-full text-xs text-muted"><%= t("creator_plans.apply_hint") %></p>
 <% end %>
 <% if @following %>

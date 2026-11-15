@@ -122,12 +122,15 @@ RSpec.describe "Studio recipes", type: :request do
     expect(recipe.meal_types).to contain_exactly("lunch", "dinner")
   end
 
-  it "offers existing tags as suggestions" do
-    other_recipe = make(other, name: "Theirs")
-    Recipes::ReplaceTags.call(user: other, recipe: other_recipe, tags: %w[highprotein])
+  it "offers my own tags as suggestions, but not tags from other creators' private recipes" do
+    theirs = make(other, name: "Theirs")
+    Recipes::ReplaceTags.call(user: other, recipe: theirs, tags: %w[highprotein])
+    mine = make(creator, name: "Mine")
+    Recipes::ReplaceTags.call(user: creator, recipe: mine, tags: %w[quickmeal])
     sign_in(creator)
     get new_studio_recipe_path
-    expect(response.body).to include('value="highprotein"')
+    expect(response.body).to include('value="quickmeal"')
+    expect(response.body).not_to include('value="highprotein"')
   end
 end
 

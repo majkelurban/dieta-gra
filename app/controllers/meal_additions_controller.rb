@@ -60,7 +60,7 @@ class MealAdditionsController < ApplicationController
 
   def load_list
     @query = params[:q].to_s.strip.first(100)
-    base = visible_recipes.where(meal_type: @meal_type)
+    base = visible_recipes.where(meal_type: @meal_type).or(visible_recipes.where("recipes.meal_types && ARRAY[?]::varchar[]", [ @meal_type ]))
     base = base.where("recipes.name ILIKE ?", "%#{Recipe.sanitize_sql_like(@query)}%") if @query.present?
     @available_tags = RecipeTag.where(recipe_id: base.select(:id)).distinct.order(:tag).limit(40).pluck(:tag)
     @tags = Array(params[:tags]).map { _1.to_s.squish.downcase }.select(&:present?).uniq.first(MAX_TAG_FILTERS)

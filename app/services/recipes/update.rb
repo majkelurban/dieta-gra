@@ -13,7 +13,7 @@ module Recipes
     def initialize(user:, recipe:, photo: nil, remove_photo: false, **attributes)
       @user = user
       @recipe = recipe
-      @photo = photo
+      @photo = photo.respond_to?(:content_type) ? photo : nil
       @remove_photo = remove_photo
       @attributes = attributes.slice(*ATTRIBUTES)
     end
