@@ -49,7 +49,10 @@ module Challenges
       finished = ok.size >= ch.days_required
       attrs = { progress: { "days_ok" => ok.size, "dates" => ok.map(&:iso8601) } }
       attrs[:finished_at] = Time.current if finished && participation.finished_at.nil?
-      participation.update!(attrs)
+      participation.with_lock do
+        attrs[:finished_at] = participation.finished_at if participation.finished_at
+        participation.update!(attrs) if participation.progress != attrs[:progress] || participation.finished_at != attrs[:finished_at]
+      end
       Result.new(ok.size, ch.days_required, ok, finished)
     end
   end

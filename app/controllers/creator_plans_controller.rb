@@ -15,7 +15,10 @@ class CreatorPlansController < ApplicationController
     plan = CreatorPlan.visible_to(Current.user).find(params[:id])
     f = CreatorPlanFollowing.find_by(user: Current.user, creator_plan: plan)
     f&.update!(share_stats: params[:share_stats] == "1")
-    Studio::PlanStats::Build.call(plan:, day: Date.current) if f
+    if f
+      CreatorPlanStat.where(creator_plan_id: plan.id).delete_all unless f.share_stats # history may include this person
+      Studio::PlanStats::Build.call(plan:, day: Date.current)
+    end
     redirect_to creator_plan_path(plan), status: :see_other, notice: t("creator_plans.sharing_saved")
   end
 
