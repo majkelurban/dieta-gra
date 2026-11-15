@@ -326,6 +326,9 @@ pl:
   recipes:
     empty: "Tu pojawią się przepisy."
   profile:
+    links:
+      creator_plans: "Plany od twórców"
+      challenges: "Wyzwania"
     sign_out: "Wyloguj"
   sessions:
     title: "Logowanie"
