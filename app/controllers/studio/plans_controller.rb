@@ -91,7 +91,7 @@ module Studio
 
     def load_edit
       @entries_by_day = @plan.entries.includes(:recipe).group_by(&:day_index)
-      @recipes = Recipe.visible_to(Current.user).order(:name).select(:id, :name, :meal_type, :visibility)
+      @recipes = Recipe.visible_to(Current.user).order(:name).select(:id, :name, :meal_type, :visibility).limit(300)
     end
   end
 end
