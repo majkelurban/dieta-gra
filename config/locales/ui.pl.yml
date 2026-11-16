@@ -369,6 +369,10 @@ pl:
     adjusted: "Dopasowane do %{kcal} kcal"
     open_named: "Otwórz posiłek: %{name}"
   product_logs:
+    suggest_piece: "Znasz wagę jednej sztuki tego produktu? Podaj ją (g), twórca sprawdzi."
+    suggest_send: "Zgłoś"
+    piece_suggested: "Dzięki, zgłoszone."
+    piece_invalid: "Podaj wagę w gramach, np. 60."
     title: "Dodaj produkt"
     heading: "Dodaj produkt: %{meal}"
     add_product: "Dodaj produkt"

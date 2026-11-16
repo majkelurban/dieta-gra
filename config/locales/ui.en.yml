@@ -369,6 +369,10 @@ en:
     adjusted: "Adjusted to %{kcal} kcal"
     open_named: "Open meal: %{name}"
   product_logs:
+    suggest_piece: "Know the weight of one piece? Enter it (g), a creator will review it."
+    suggest_send: "Submit"
+    piece_suggested: "Thanks, submitted."
+    piece_invalid: "Enter the weight in grams, e.g. 60."
     title: "Add product"
     heading: "Product: %{meal}"
     add_product: "Add product"
