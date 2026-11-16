@@ -52,6 +52,14 @@
     <p class="mt-1 text-xs text-muted"><%= t("product_logs.custom_hint") %></p>
     <%= submit_tag t("product_logs.submit_plan"), class: "btn-primary mt-4 w-full" %>
   <% end %>
+  <% if @product.global? %>
+    <%= form_with url: product_piece_suggestions_path, class: "card mt-4 flex flex-wrap items-center gap-2 text-sm", data: { turbo: false } do %>
+      <%= hidden_field_tag :product_id, @product.id %><%= hidden_field_tag :date, @date.iso8601 %><%= hidden_field_tag :meal_type, @meal_type %>
+      <%= label_tag :piece_grams, t("product_logs.suggest_piece"), class: "w-full text-muted" %>
+      <%= text_field_tag :piece_grams, nil, id: "piece_grams", inputmode: "decimal", placeholder: "g", autocomplete: "off", class: "field !w-24 text-right" %>
+      <%= submit_tag t("product_logs.suggest_send"), class: "btn-ghost px-3" %>
+    <% end %>
+  <% end %>
 <% else %>
   <%= form_with url: new_product_log_path, method: :get, class: "mt-4", data: { turbo: false } do %>
     <%= hidden_field_tag :date, @date.iso8601 %>

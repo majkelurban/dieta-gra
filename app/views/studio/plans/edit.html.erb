@@ -21,7 +21,11 @@
       <%= select_tag :recipe_id, options_for_select(@recipes.map { [ "#{_1.name}#{' 🔒' if _1.visibility == 'private'}", _1.id ] }), class: "field w-auto max-w-[16rem]", "aria-label": t("studio.plans.recipe") %>
       <%= submit_tag t("studio.recipes.add"), class: "btn-ghost px-3" %>
     <% end %>
-    <%= link_to "+ #{t('studio.plans.new_recipe_here')}", new_studio_recipe_path(plan_id: @plan.id, day_index: day, meal_type: "lunch"), class: "mt-2 inline-block text-sm text-accent", data: { new_recipe_day: day } %>
+    <%= form_with url: new_studio_recipe_path, method: :get, class: "mt-2 flex items-center gap-2 text-sm", data: { turbo: false, new_recipe_day: day } do %>
+      <%= hidden_field_tag :plan_id, @plan.id %><%= hidden_field_tag :day_index, day %>
+      <%= select_tag :meal_type, options_for_select(Recipe::MEAL_TYPES.map { [ t("studio.recipes.meals.#{_1}"), _1 ] }, "lunch"), class: "field w-auto", "aria-label": t("studio.recipes.meal_type") %>
+      <%= submit_tag "+ #{t('studio.plans.new_recipe_here')}", class: "text-accent" %>
+    <% end %>
   </section>
 <% end %>
 
