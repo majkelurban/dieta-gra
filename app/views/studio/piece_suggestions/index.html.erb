@@ -13,3 +13,4 @@
   </section>
 <% end %>
 <% if @suggestions.empty? %><p class="card mt-4 text-muted"><%= t("studio.products.no_suggestions") %></p><% end %>
+<%= render "studio/shared/limit_note", count: @suggestions.values.sum(&:size) %>
