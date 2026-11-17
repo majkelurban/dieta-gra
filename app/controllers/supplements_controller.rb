@@ -4,7 +4,8 @@ class SupplementsController < ApplicationController
   before_action :require_module
 
   def index
-    @status = Supplements::DayStatus.call(user: Current.user, date: Date.current)
+    @status = Supplements::DayStatus.call(user: Current.user, date: FoodLog::Entries.today_for(Current.user))
+    @open_lists = Current.user.shopping_lists.where(status: "open").order(created_at: :desc).limit(3).to_a
   end
 
   def new

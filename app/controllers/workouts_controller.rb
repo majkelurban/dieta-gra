@@ -7,6 +7,7 @@ class WorkoutsController < ApplicationController
   def show
     @workout = Current.user.workouts.find(params[:id])
     @groups = @workout.sets.includes(:exercise).group_by(&:exercise)
+    @screen = Workouts::ScreenData.call(user: Current.user, workout: @workout, exercises: @groups.keys)
     @catalog = Exercises::Search.call(user: Current.user).group_by(&:muscle_group) if @workout.open?
   end
 
