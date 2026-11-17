@@ -43,12 +43,7 @@
       <span class="text-accent" aria-hidden="true">›</span>
     </button>
 
-    <dialog data-modal-target="dialog" data-action="click->modal#backdrop" aria-labelledby="overdue-title"
-            class="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border border-accent bg-surface p-4 text-text backdrop:bg-black/70">
-      <button type="button" data-action="modal#close" aria-label="<%= t("plan.overdue.close") %>"
-              class="absolute top-2 right-2 inline-flex size-11 items-center justify-center rounded-full text-muted outline-none hover:bg-surface-2 focus-visible:outline-none">
-        <svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>
-      </button>
+    <%= render layout: "shared/modal", locals: { title_id: "overdue-title", border: "border-accent" } do %>
       <section aria-labelledby="overdue-title" data-overdue>
       <h2 id="overdue-title" class="pr-10 text-lg font-semibold text-accent"><%= t("plan.overdue.title", count: @overdue.total) %></h2>
       <p class="mt-1 text-sm text-muted"><%= t("plan.overdue.hint") %></p>
@@ -74,7 +69,7 @@
         <p class="mt-3 text-sm text-muted"><%= t("plan.overdue.more", count: @overdue.total - @overdue.entries.size) %></p>
       <% end %>
     </section>
-    </dialog>
+    <% end %>
   </div>
 <% end %>
 
@@ -85,12 +80,7 @@
       <span class="text-sm"><span class="font-semibold text-accent"><%= t("pantry.expiring.bar", count: @expiring_items.size) %></span> <span class="text-muted"><%= t("pantry.expiring.bar_cta") %></span></span>
       <span class="text-accent" aria-hidden="true">›</span>
     </button>
-    <dialog data-modal-target="dialog" data-action="click->modal#backdrop" aria-labelledby="expiring-title"
-            class="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border border-accent bg-surface p-4 text-text backdrop:bg-black/70">
-      <button type="button" data-action="modal#close" aria-label="<%= t("plan.overdue.close") %>"
-              class="absolute top-2 right-2 inline-flex size-11 items-center justify-center rounded-full text-muted outline-none hover:bg-surface-2 focus-visible:outline-none">
-        <svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>
-      </button>
+    <%= render layout: "shared/modal", locals: { title_id: "expiring-title", border: "border-accent" } do %>
       <section data-expiring>
         <h2 id="expiring-title" class="pr-10 text-lg font-semibold text-accent"><%= t("pantry.expiring.title", count: @expiring_items.size) %></h2>
         <ul class="mt-3 space-y-3">
@@ -112,7 +102,7 @@
         </ul>
         <%= button_to t("pantry.expiring.hide_today"), expiring_dismissal_path, method: :post, class: "btn-ghost mt-4 w-full", data: { expiring_hide: true } %>
       </section>
-    </dialog>
+    <% end %>
   </div>
 <% end %>
 
@@ -201,12 +191,7 @@
   </summary>
 <div data-controller="modal">
   <button type="button" data-action="modal#open" data-copy-open class="btn-ghost mt-2 w-full"><%= t("plan.copy_other") %></button>
-  <dialog data-modal-target="dialog" data-action="click->modal#backdrop" aria-labelledby="copy-title"
-          class="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border border-line bg-surface p-4 text-text backdrop:bg-black/70">
-    <button type="button" data-action="modal#close" aria-label="<%= t("plan.overdue.close") %>"
-            class="absolute top-2 right-2 inline-flex size-11 items-center justify-center rounded-full text-muted outline-none hover:bg-surface-2 focus-visible:outline-none">
-      <svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>
-    </button>
+  <%= render layout: "shared/modal", locals: { title_id: "copy-title", border: "border-line" } do %>
     <h2 id="copy-title" class="pr-10 text-lg font-semibold"><%= t("plan.copy_title") %></h2>
     <p class="mt-1 text-sm text-muted"><%= t("plan.copy_hint") %></p>
     <% if @copy_days.empty? %>
@@ -228,7 +213,7 @@
         <% end %>
       </ul>
     <% end %>
-  </dialog>
+  <% end %>
 </div>
 <% day.slots.each do |meal, items| %>
   <section class="mt-6" aria-labelledby="slot-<%= meal %>">
