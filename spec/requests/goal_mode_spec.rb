@@ -23,7 +23,7 @@ RSpec.describe "Goal mode" do
     user.body_measurements.create!(measured_on: Date.current, weight_kg: 90)
     get root_path
     expect(response.body).to include("data-energy-target").and include("data-energy-fast-warning")
-    expect(response.body).to include("spalaj dziś")
+    expect(response.body).to include("spalaj dziś").and include("0,9 kg")
   end
 
   it "shows neither without a mode, and the ring keeps the old goal" do

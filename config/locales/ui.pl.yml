@@ -67,8 +67,8 @@ pl:
     goals_saved: "Zapisano cele."
     goal_modes:
       none: "Brak"
-      lose: "Chudnięcie (0,5 kg/tydz.)"
-      lose_fast: "Szybkie chudnięcie (1 kg/tydz.)"
+      lose: "Chudnięcie (do 0,5 kg/tydz.)"
+      lose_fast: "Szybkie chudnięcie (do 1 kg/tydz.)"
       maintain: "Utrzymanie wagi"
       gain: "Masa mięśniowa"
     goal_fields:
@@ -148,12 +148,14 @@ pl:
     approx: "To szacunek (wzór Mifflina-St Jeora + kroki), nie pomiar."
     target:
       line:
-        lose: "Żeby chudnąć ok. 0,5 kg tygodniowo, spalaj dziś ~%{burn} kcal (≈ %{steps} kroków)."
-        lose_fast: "Żeby chudnąć szybko, ok. 1 kg tygodniowo, spalaj dziś ~%{burn} kcal (≈ %{steps} kroków)."
+        lose: "Żeby chudnąć ok. %{pace} kg tygodniowo, spalaj dziś ~%{burn} kcal (≈ %{steps} kroków)."
+        lose_fast: "Żeby chudnąć szybko, ok. %{pace} kg tygodniowo, spalaj dziś ~%{burn} kcal (≈ %{steps} kroków)."
         maintain: "Żeby utrzymać wagę, spalaj dziś ~%{burn} kcal (≈ %{steps} kroków)."
         gain: "Żeby budować masę, spalaj dziś ~%{burn} kcal (≈ %{steps} kroków)."
-      weeks: "Do wagi docelowej ok. %{count} tyg."
-      reached: "Waga docelowa osiągnięta. Spalanie celuje teraz w utrzymanie."
+      weeks:
+        one: "Do wagi docelowej ok. %{count} tyg."
+        other: "Do wagi docelowej ok. %{count} tyg."
+      reached: "Waga docelowa nie wymaga już tego trybu. Spalanie celuje w utrzymanie."
       fast_warning: "To agresywne tempo. Trzymaj je krótko i słuchaj organizmu. Wątpliwości zdrowotne omów z lekarzem lub dietetykiem."
       below_bmr: "Twój cel kcal jest niższy niż spoczynkowe spalanie (BMR). Rozważ podniesienie celu kcal."
   body_profile:

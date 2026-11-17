@@ -80,9 +80,9 @@
 <details class="card mt-3 group">
   <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold"><%= t("measurements.goals") %><span aria-hidden="true" class="transition group-open:rotate-90">›</span></summary>
   <%= form_with url: goals_measurements_path, method: :patch, class: "mt-2 space-y-2" do %>
-    <div class="flex items-center gap-2">
-      <%= label_tag "goal_goal_mode", t("measurements.goal_fields.goal_mode"), class: "min-w-0 flex-1 text-sm" %>
-      <%= select_tag "goal[goal_mode]", options_for_select([ [ t("measurements.goal_modes.none"), "" ] ] + UserGoal::MODES.map { [ t("measurements.goal_modes.#{_1}"), _1 ] }, @goal&.goal_mode), id: "goal_goal_mode", class: "field w-44" %>
+    <div>
+      <%= label_tag "goal_goal_mode", t("measurements.goal_fields.goal_mode"), class: "block text-sm" %>
+      <%= select_tag "goal[goal_mode]", options_for_select([ [ t("measurements.goal_modes.none"), "" ] ] + UserGoal::MODES.map { [ t("measurements.goal_modes.#{_1}"), _1 ] }, @goal&.goal_mode), id: "goal_goal_mode", class: "field mt-1 w-full" %>
     </div>
     <% { weight_goal_kg: "kg", waist_goal_cm: "cm", belly_goal_cm: "cm" }.each do |f, unit| %>
       <div class="flex items-center gap-2">

@@ -40,6 +40,13 @@ RSpec.describe Energy::Target do
     expect(res.weeks_to_goal).to eq(12)
   end
 
+  it "fast pace is capped below 1 kg for lighter users, and the weeks use the capped pace" do
+    setup_goal(mode: "lose_fast", weight: 70, goal_kg: 63)
+    res = described_class.call(user:)
+    expect(res.pace_kg_week).to eq(0.7)
+    expect(res.weeks_to_goal).to eq(10)
+  end
+
   it "maintain has no delta and no weeks" do
     setup_goal(mode: "maintain")
     res = described_class.call(user:)

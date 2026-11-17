@@ -72,7 +72,7 @@ module Energy
     def weeks_to_goal(mode, goal_kg, weight, pace)
       return nil if goal_kg.nil? || weight.nil? || pace.to_f <= 0 || mode == "maintain"
 
-      ((goal_kg.to_f - weight).abs / pace).ceil
+      ((goal_kg.to_f - weight).abs / pace).round(6).ceil
     end
 
     def blank(mode)

@@ -67,8 +67,8 @@ en:
     goals_saved: "Goals saved."
     goal_modes:
       none: "None"
-      lose: "Lose (0.5 kg/week)"
-      lose_fast: "Lose fast (1 kg/week)"
+      lose: "Lose (up to 0.5 kg/week)"
+      lose_fast: "Lose fast (up to 1 kg/week)"
       maintain: "Maintain weight"
       gain: "Build muscle"
     goal_fields:
@@ -148,12 +148,14 @@ en:
     approx: "An estimate (Mifflin-St Jeor + steps), not a measurement."
     target:
       line:
-        lose: "To lose about 0.5 kg a week, burn ~%{burn} kcal today (≈ %{steps} steps)."
-        lose_fast: "To lose fast, about 1 kg a week, burn ~%{burn} kcal today (≈ %{steps} steps)."
+        lose: "To lose about %{pace} kg a week, burn ~%{burn} kcal today (≈ %{steps} steps)."
+        lose_fast: "To lose fast, about %{pace} kg a week, burn ~%{burn} kcal today (≈ %{steps} steps)."
         maintain: "To maintain your weight, burn ~%{burn} kcal today (≈ %{steps} steps)."
         gain: "To build muscle, burn ~%{burn} kcal today (≈ %{steps} steps)."
-      weeks: "About %{count} weeks to the goal weight."
-      reached: "Goal weight reached. Burn now aims at maintenance."
+      weeks:
+        one: "About %{count} week to the goal weight."
+        other: "About %{count} weeks to the goal weight."
+      reached: "Goal weight no longer needs this mode. Burn now aims at maintenance."
       fast_warning: "This is an aggressive pace. Keep it short and listen to your body. Talk health doubts over with a doctor or dietitian."
       below_bmr: "Your calorie goal is below your resting burn (BMR). Consider raising the calorie goal."
   body_profile:
