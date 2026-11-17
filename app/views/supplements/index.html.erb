@@ -6,7 +6,6 @@
 </header>
 <p class="mt-2 text-xs text-muted"><%= t("supplements.disclaimer") %></p>
 
-<% lists = Current.user.shopping_lists.where(status: "open").order(created_at: :desc).limit(3).to_a %>
 <% if @status.low.any? %>
   <section class="card mt-4 border border-accent" data-low-stock>
     <h2 class="font-semibold text-accent"><%= t("supplements.low_title", count: @status.low.size) %></h2>
@@ -15,7 +14,7 @@
         <li data-low-id="<%= s.id %>">
           <p class="text-sm"><span class="font-medium"><%= s.name %></span> · <%= t("supplements.days_left", count: s.days_left) %></p>
           <div class="mt-1 flex flex-wrap gap-2">
-            <% lists.each do |l| %>
+            <% @open_lists.each do |l| %>
               <%= button_to l.name, shop_supplement_path(s, list_id: l.id), method: :post, class: "btn-ghost", aria: { label: t("pantry.expiring.shop_to", name: s.name, list: l.name) } %>
             <% end %>
             <%= link_to t("pantry.expiring.new_list"), shopping_lists_path, class: "btn-primary" %>

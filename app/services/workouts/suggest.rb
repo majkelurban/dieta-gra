@@ -12,8 +12,12 @@ module Workouts
                        .order("workouts.performed_on DESC, workouts.started_at DESC").first
       return nil if last.nil?
 
-      sets = WorkoutSet.where(workout_id: last.workout_id, exercise_id: exercise.id, completed: true).to_a
-      return nil unless sets.all? { _1.weight_kg.to_f.positive? && _1.reps.to_i >= TOP_REPS }
+      from_sets(WorkoutSet.where(workout_id: last.workout_id, exercise_id: exercise.id, completed: true).to_a)
+    end
+
+    # The rule itself, for callers that already hold the last session's completed sets.
+    def self.from_sets(sets)
+      return nil if sets.empty? || !sets.all? { _1.weight_kg.to_f.positive? && _1.reps.to_i >= TOP_REPS }
 
       sets.map { _1.weight_kg.to_f }.max + STEP_KG
     end
