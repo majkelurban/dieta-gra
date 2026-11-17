@@ -22,6 +22,8 @@ RUN apt-get update -qq && \
 
 # Set production environment variables and enable jemalloc for reduced memory usage and latency.
 ENV RAILS_ENV="production" \
+# Single-machine deploy: Solid Queue workers run inside Puma (config/puma.rb). Drop this and run bin/jobs separately to scale out.
+ENV SOLID_QUEUE_IN_PUMA="1"
     BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
     BUNDLE_WITHOUT="development" \
