@@ -70,7 +70,7 @@ pl:
       lose: "Chudnięcie (do 0,5 kg/tydz.)"
       lose_fast: "Szybkie chudnięcie (do 1 kg/tydz.)"
       maintain: "Utrzymanie wagi"
-      gain: "Masa mięśniowa"
+      gain: "Budowa masy mięśniowej"
     goal_fields:
       goal_mode: "Cel: tryb"
       weight_goal_kg: "Cel: waga"
@@ -151,7 +151,9 @@ pl:
         lose: "Żeby chudnąć ok. %{pace} kg tygodniowo, spalaj dziś ~%{burn} kcal (≈ %{steps} kroków)."
         lose_fast: "Żeby chudnąć szybko, ok. %{pace} kg tygodniowo, spalaj dziś ~%{burn} kcal (≈ %{steps} kroków)."
         maintain: "Żeby utrzymać wagę, spalaj dziś ~%{burn} kcal (≈ %{steps} kroków)."
-        gain: "Żeby budować masę, spalaj dziś ~%{burn} kcal (≈ %{steps} kroków)."
+        gain: "Żeby budować masę mięśniową, spalaj dziś ~%{burn} kcal (≈ %{steps} kroków)."
+      workouts_included: "w tym trening ~%{kcal} kcal, kroki liczone po jego odjęciu."
+      workouts_done: "Trening (~%{kcal} kcal) pokrywa dzisiejszy cel, kroki są już zbędne."
       weeks:
         one: "Do wagi docelowej ok. %{count} tyg."
         other: "Do wagi docelowej ok. %{count} tyg."

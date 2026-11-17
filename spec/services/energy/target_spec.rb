@@ -47,6 +47,16 @@ RSpec.describe Energy::Target do
     expect(res.weeks_to_goal).to eq(10)
   end
 
+  it "subtracts the day's logged workouts before converting the rest to steps" do
+    setup_goal(mode: "lose")
+    base = described_class.call(user:)
+    user.activity_logs.create!(performed_on: Date.current, sport: Energy::Sports::MET.keys.first, minutes: 60)
+    res = described_class.call(user:)
+    expect(res.workouts_kcal).to be_positive
+    expect(res.target_total).to eq(base.target_total)
+    expect(res.steps_needed).to be < base.steps_needed
+  end
+
   it "maintain has no delta and no weeks" do
     setup_goal(mode: "maintain")
     res = described_class.call(user:)

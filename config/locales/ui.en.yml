@@ -152,6 +152,8 @@ en:
         lose_fast: "To lose fast, about %{pace} kg a week, burn ~%{burn} kcal today (≈ %{steps} steps)."
         maintain: "To maintain your weight, burn ~%{burn} kcal today (≈ %{steps} steps)."
         gain: "To build muscle, burn ~%{burn} kcal today (≈ %{steps} steps)."
+      workouts_included: "includes ~%{kcal} kcal of training, steps counted after subtracting it."
+      workouts_done: "Training (~%{kcal} kcal) covers today's target, no extra steps needed."
       weeks:
         one: "About %{count} week to the goal weight."
         other: "About %{count} weeks to the goal weight."
