@@ -6,7 +6,7 @@ module Studio
     FIELDS = [ :name, :batch_servings, :prep_minutes, :source, :notes, { meal_types: [] } ].freeze
 
     def index
-      @recipes = scope.includes(:author).order(:name).to_a
+      @recipes = scope.includes(:author).order(:name).limit(LIST_LIMIT).to_a
     end
 
     def new

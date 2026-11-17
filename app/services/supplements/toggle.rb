@@ -6,15 +6,16 @@ module Supplements
 
     def self.call(...) = new(...).call
 
-    def initialize(user:, supplement:, date: Date.current)
+    def initialize(user:, supplement:, date: :today)
       @user = user
       @supplement = supplement
-      @date = date
+      @date = date == :today ? (user && FoodLog::Entries.today_for(user)) : date
     end
 
     def call
+      today = FoodLog::Entries.today_for(@user) if @user
       return Result.new(supplement: nil, error: :user_required) if @user.nil?
-      return Result.new(supplement: nil, error: :bad_date) unless @date.is_a?(Date) && @date <= Date.current && @date >= Date.current - WINDOW
+      return Result.new(supplement: nil, error: :bad_date) unless @date.is_a?(Date) && @date <= today && @date >= today - WINDOW
 
       record = @user.supplements.active.find_by(id: @supplement&.id)
       return Result.new(supplement: nil, error: :not_found) if record.nil?

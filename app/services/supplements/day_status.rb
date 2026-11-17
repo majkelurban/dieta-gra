@@ -8,9 +8,9 @@ module Supplements
 
     def self.call(...) = new(...).call
 
-    def initialize(user:, date: Date.current)
+    def initialize(user:, date: :today)
       @user = user
-      @date = date
+      @date = date == :today ? (user && FoodLog::Entries.today_for(user)) : date
     end
 
     def call

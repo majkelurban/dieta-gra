@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_15_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_17_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -565,6 +565,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_15_130000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["supplement_id", "taken_on"], name: "index_supplement_logs_on_supplement_id_and_taken_on", unique: true
+    t.index ["user_id", "taken_on"], name: "index_supplement_logs_on_user_id_and_taken_on"
     t.index ["user_id"], name: "index_supplement_logs_on_user_id"
     t.check_constraint "amount >= 0::numeric", name: "supplement_logs_amount_check"
   end
@@ -738,7 +739,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_15_130000) do
   add_foreign_key "recipe_steps", "recipes", on_delete: :cascade
   add_foreign_key "recipe_tags", "recipes", on_delete: :cascade
   add_foreign_key "recipes", "users", column: "author_id", on_delete: :cascade
-  add_foreign_key "sessions", "users"
+  add_foreign_key "sessions", "users", on_delete: :cascade
   add_foreign_key "shopping_list_item_sources", "meal_plan_entries", on_delete: :cascade
   add_foreign_key "shopping_list_item_sources", "shopping_list_items", on_delete: :cascade
   add_foreign_key "shopping_list_items", "products", on_delete: :nullify

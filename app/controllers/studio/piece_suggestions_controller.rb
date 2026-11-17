@@ -1,7 +1,7 @@
 module Studio
   class PieceSuggestionsController < BaseController
     def index
-      @suggestions = ProductPieceSuggestion.includes(:product).order(:product_id, :created_at).to_a.group_by(&:product)
+      @suggestions = ProductPieceSuggestion.includes(:product).order(:product_id, :created_at).limit(LIST_LIMIT).to_a.group_by(&:product)
     end
 
     def update

@@ -7,11 +7,11 @@ module Activities
 
     def self.call(...) = new(...).call
 
-    def initialize(user:, sport:, minutes:, date: Date.current)
+    def initialize(user:, sport:, minutes:, date: :today)
       @user = user
       @sport = sport.to_s
       @minutes = minutes.to_s.strip
-      @date = date
+      @date = date == :today ? (user && FoodLog::Entries.today_for(user)) : date
     end
 
     def call

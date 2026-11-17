@@ -8,16 +8,17 @@ module Supplements
 
     def self.call(...) = new(...).call
 
-    def initialize(user:, time_of_day:, date: Date.current)
+    def initialize(user:, time_of_day:, date: :today)
       @user = user
       @time_of_day = time_of_day
-      @date = date
+      @date = date == :today ? (user && FoodLog::Entries.today_for(user)) : date
     end
 
     def call
+      today = FoodLog::Entries.today_for(@user) if @user
       return Outcome.new(error: :user_required) if @user.nil?
       return Outcome.new(error: :bad_time) unless Supplement::TIMES.include?(@time_of_day)
-      return Outcome.new(error: :bad_date) unless @date.is_a?(Date) && @date <= Date.current && @date >= Date.current - Toggle::WINDOW
+      return Outcome.new(error: :bad_date) unless @date.is_a?(Date) && @date <= today && @date >= today - Toggle::WINDOW
 
       supplements = @user.supplements.active.where(time_of_day: @time_of_day).to_a
       taken = SupplementLog.where(supplement_id: supplements.map(&:id), taken_on: @date).pluck(:supplement_id).to_set

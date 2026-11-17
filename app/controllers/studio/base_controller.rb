@@ -4,6 +4,9 @@ module Studio
     layout "studio"
     before_action :require_creator
 
+    # Hard cap for Studio index screens; a real pager comes when a list gets near it.
+    LIST_LIMIT = 500
+
     private
 
     def require_creator

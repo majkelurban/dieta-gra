@@ -8,16 +8,16 @@ module Steps
 
     def self.call(...) = new(...).call
 
-    def initialize(user:, steps:, date: Date.current, source: "manual")
+    def initialize(user:, steps:, date: :today, source: "manual")
       @user = user
       @steps = steps
-      @date = date
+      @date = date == :today ? (user && FoodLog::Entries.today_for(user)) : date
       @source = source
     end
 
     def call
       return Result.new(log: nil, error: :user_required) if @user.nil?
-      return Result.new(log: nil, error: :bad_date) unless @date.is_a?(Date) && @date <= Date.current
+      return Result.new(log: nil, error: :bad_date) unless @date.is_a?(Date) && @date <= FoodLog::Entries.today_for(@user)
 
       text = @steps.to_s.gsub(/[\s\u00a0]/, "")
       return Result.new(log: nil, error: :invalid) unless text.match?(/\A\d{1,6}\z/)

@@ -73,7 +73,7 @@ class SupplementsController < ApplicationController
   private
 
   def parse_date(raw)
-    raw.present? ? Date.iso8601(raw.to_s) : Date.current
+    raw.present? ? Date.iso8601(raw.to_s) : FoodLog::Entries.today_for(Current.user)
   rescue Date::Error
     nil
   end

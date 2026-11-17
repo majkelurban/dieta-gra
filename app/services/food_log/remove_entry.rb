@@ -20,6 +20,7 @@ module FoodLog
         next Entries.failure(found, :base, :linked_to_plan) if MealPlanEntry.exists?(food_log_entry_id: found.id)
 
         found.destroy!
+        Challenges::Refresh.call(user: @user)
         Result.new(entry: found, success: true)
       end
     end

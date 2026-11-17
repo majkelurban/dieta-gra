@@ -115,17 +115,18 @@ RSpec.describe "Supplements on the day view", type: :request do
   it "ticks on the plan, not on the supplements tab" do
     user = create_user
     sign_in(user)
+    today = FoodLog::Entries.today_for(user)
     s = Supplements::Save.call(user:, name: "Omega", stock: "5").supplement
     get supplements_path
     expect(response.body).not_to include(toggle_supplement_path(s))
     get root_path
     doc = Nokogiri::HTML(response.body)
     expect(doc.css("[data-supplements-day] [data-supplement-id]").size).to eq(1)
-    get root_path(date: Date.current - 1)
+    get root_path(date: today - 1)
     expect(Nokogiri::HTML(response.body).css("[data-supplements-day] [data-supplement-id]").size).to eq(1)
-    post toggle_supplement_path(s, date: Date.current.iso8601)
+    post toggle_supplement_path(s, date: today.iso8601)
     expect(s.reload.stock).to eq(4)
-    get root_path(date: Date.current - 30)
+    get root_path(date: today - 30)
     expect(Nokogiri::HTML(response.body).css("[data-supplements-day]")).to be_empty
     post toggle_supplement_path(s, date: "junk")
     expect(s.reload.stock).to eq(4)
@@ -139,13 +140,14 @@ RSpec.describe "Supplements by time of day on the day view", type: :request do
     a = Supplements::Save.call(user:, name: "A", time_of_day: "morning", stock: "5").supplement
     b = Supplements::Save.call(user:, name: "B", time_of_day: "morning", stock: "5").supplement
     c = Supplements::Save.call(user:, name: "C", time_of_day: "evening").supplement
-    get root_path(date: Date.current - 1)
+    today = FoodLog::Entries.today_for(user)
+    get root_path(date: today - 1)
     doc = Nokogiri::HTML(response.body)
     expect(doc.at_css("details[data-supplements-day]")).to be_present
     expect(response.body.index("data-supplements-day")).to be > response.body.index("data-food-section")
     expect(doc.css("[data-supplement-group]").map { _1["data-supplement-group"] }).to eq(%w[morning evening])
     post toggle_supplement_path(a)
-    post take_group_supplements_path(time_of_day: "morning", date: Date.current.iso8601)
+    post take_group_supplements_path(time_of_day: "morning", date: today.iso8601)
     expect([ a.reload.stock, b.reload.stock ]).to eq([ 4, 4 ])
     expect(SupplementLog.count).to eq(2)
     post take_group_supplements_path(time_of_day: "morning")
