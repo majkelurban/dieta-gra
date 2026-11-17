@@ -35,7 +35,7 @@
       <% @recipes.each do |recipe| %>
         <li>
           <%= link_to new_meal_addition_path(recipe_id: recipe.id, date: @date.iso8601, meal_type: @meal_type), class: "card flex min-h-11 items-center gap-3 !p-2" do %>
-            <%= render "meal_additions/photo", recipe:, classes: "size-16 shrink-0 rounded-xl" %>
+            <%= render "meal_additions/photo", recipe:, classes: "size-16 shrink-0 rounded-xl", variant: :thumb %>
             <span class="min-w-0">
               <span class="block font-medium"><%= recipe.name %></span>
               <% if recipe.tags.any? %>

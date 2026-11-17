@@ -9,7 +9,10 @@ class Recipe < ApplicationRecord
   has_many :steps, -> { order(:position) }, class_name: "RecipeStep", dependent: :destroy, inverse_of: :recipe
   has_many :tags, -> { order(:tag) }, class_name: "RecipeTag", dependent: :destroy, inverse_of: :recipe
 
-  has_one_attached :photo
+  has_one_attached :photo do |attachable|
+    attachable.variant :thumb, resize_to_fill: [ 160, 160 ]
+    attachable.variant :card, resize_to_limit: [ 960, 960 ]
+  end
 
   normalizes :name, with: ->(n) { n.squish }
   normalizes :source, with: ->(s) { s.squish.presence }

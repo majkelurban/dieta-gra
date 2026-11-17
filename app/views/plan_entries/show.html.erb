@@ -17,7 +17,7 @@
   <% recipe = d.recipe %>
   <% minutes = recipe.prep_minutes %>
   <div class="relative mt-4 overflow-hidden rounded-2xl">
-    <%= render "meal_additions/photo", recipe:, classes: "aspect-video w-full" %>
+    <%= render "meal_additions/photo", recipe:, classes: "aspect-video w-full", variant: :card %>
     <% if minutes %>
       <p class="absolute right-3 bottom-3 rounded-full bg-black/60 px-2.5 py-0.5 text-xs text-white"><%= t("additions.minutes", count: minutes) %></p>
     <% end %>
