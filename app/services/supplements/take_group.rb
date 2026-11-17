@@ -15,9 +15,10 @@ module Supplements
     end
 
     def call
+      today = FoodLog::Entries.today_for(@user) if @user
       return Outcome.new(error: :user_required) if @user.nil?
       return Outcome.new(error: :bad_time) unless Supplement::TIMES.include?(@time_of_day)
-      return Outcome.new(error: :bad_date) unless @date.is_a?(Date) && @date <= FoodLog::Entries.today_for(@user) && @date >= FoodLog::Entries.today_for(@user) - Toggle::WINDOW
+      return Outcome.new(error: :bad_date) unless @date.is_a?(Date) && @date <= today && @date >= today - Toggle::WINDOW
 
       supplements = @user.supplements.active.where(time_of_day: @time_of_day).to_a
       taken = SupplementLog.where(supplement_id: supplements.map(&:id), taken_on: @date).pluck(:supplement_id).to_set

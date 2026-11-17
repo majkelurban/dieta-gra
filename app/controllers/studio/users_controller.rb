@@ -4,7 +4,7 @@ module Studio
     before_action :require_admin
 
     def index
-      @users = User.order(:created_at).limit(LIST_LIMIT).to_a
+      @users = User.order(created_at: :desc).limit(LIST_LIMIT).to_a
     end
 
     def update

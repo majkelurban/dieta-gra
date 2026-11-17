@@ -13,8 +13,9 @@ module Supplements
     end
 
     def call
+      today = FoodLog::Entries.today_for(@user) if @user
       return Result.new(supplement: nil, error: :user_required) if @user.nil?
-      return Result.new(supplement: nil, error: :bad_date) unless @date.is_a?(Date) && @date <= FoodLog::Entries.today_for(@user) && @date >= FoodLog::Entries.today_for(@user) - WINDOW
+      return Result.new(supplement: nil, error: :bad_date) unless @date.is_a?(Date) && @date <= today && @date >= today - WINDOW
 
       record = @user.supplements.active.find_by(id: @supplement&.id)
       return Result.new(supplement: nil, error: :not_found) if record.nil?

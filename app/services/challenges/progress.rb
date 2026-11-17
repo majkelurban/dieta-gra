@@ -30,8 +30,9 @@ module Challenges
 
     # What Refresh stored last time: no queries beyond the participation itself.
     def self.stored(participation)
-      dates = Array(participation.progress["dates"]).filter_map { Date.iso8601(_1) rescue nil }
-      Result.new(participation.progress["days_ok"].to_i, participation.challenge.days_required, dates, participation.finished?)
+      stored = participation.progress.is_a?(Hash) ? participation.progress : {}
+      dates = Array(stored["dates"]).filter_map { |s| Date.iso8601(s) if s.is_a?(String) }
+      Result.new(dates.size, participation.challenge.days_required, dates, participation.finished?)
     end
   end
 end

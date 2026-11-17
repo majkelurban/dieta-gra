@@ -12,7 +12,7 @@ class PlanController < ApplicationController
     @expiring = Pantry::Expiring.call(user: Current.user)
     @expiring_items = @expiring.expired + @expiring.expiring_soon
     today = FoodLog::Entries.today_for(Current.user)
-    @expiring_hidden = cookies[ExpiringDismissalsController::COOKIE] == FoodLog::Entries.today_for(Current.user).iso8601
+    @expiring_hidden = cookies[ExpiringDismissalsController::COOKIE] == today.iso8601
     @open_lists = Current.user.shopping_lists.where(status: "open").order(created_at: :desc).limit(3).to_a
     if Current.user.module_enabled?(:supplements) && @day.date <= today && @day.date >= today - Supplements::Toggle::WINDOW
       @supplements = Supplements::DayStatus.call(user: Current.user, date: @day.date)
