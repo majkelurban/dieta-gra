@@ -1,0 +1,19 @@
+<%# locals: day, date, eaten, goals, kcal_goal, eaten_kcal, percent %>
+<section class="card mt-4" data-energy aria-label="<%= t("energy.title") %>">
+  <% if @burn.total %>
+    <p class="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+      <span><span class="text-eaten">●</span> <%= t("energy.eaten") %> <b class="text-eaten"><%= @burn.eaten.round %></b></span>
+      <span><span class="text-burned">●</span> <%= t("energy.burned") %> <b class="text-burned">~<%= @burn.total.round %></b></span>
+      <% if @burn.balance %><span data-energy-balance class="rounded-full bg-surface-2 px-2 py-0.5"><%= t("energy.balance") %> <b><%= number_with_delimiter(@burn.balance.round, delimiter: " ").sub("-", "−") %></b></span><% end %>
+    </p>
+    <% parts = [ [ "life", @burn.bmr.to_f ], [ "steps", @burn.steps ], [ "workouts", @burn.workouts.sum { _1[:kcal] } ] ].select { _2.positive? } %>
+    <div class="mt-2 flex h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+      <% parts.each do |key, v| %><div class="<%= key == "life" ? "bg-burned" : (key == "steps" ? "bg-steps" : "bg-protein") %>" style="width: <%= (v * 100 / @burn.total).round(1) %>%" data-energy-part="<%= key %>"></div><% end %>
+    </div>
+    <p class="mt-1 text-xs text-muted"><% parts.each do |k, v| %><span class="mr-3"><span class="<%= k == "life" ? "text-burned" : (k == "steps" ? "text-steps" : "text-protein") %>">■</span> <%= t("energy.parts.#{k}") %> ~<%= v.round %></span><% end %></p>
+  <% end %>
+  <% if @burn.missing.any? %>
+    <p class="mt-1 text-xs text-muted" data-energy-missing><%= t("energy.missing") %> <%= link_to t("energy.fill_profile"), profile_path, class: "underline" %></p>
+  <% end %>
+  <p class="mt-1 text-xs text-muted"><%= t("energy.approx") %></p>
+</section>

@@ -1,0 +1,33 @@
+<%# locals: day, date, eaten, goals, kcal_goal, eaten_kcal, percent %>
+<% if @expiring_items.any? && date >= day.today && !@expiring_hidden %>
+  <div data-controller="modal">
+    <button type="button" data-action="modal#open" data-expiring-open
+            class="mt-4 flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl border border-accent bg-surface px-4 py-2 text-left">
+      <span class="text-sm"><span class="font-semibold text-accent"><%= t("pantry.expiring.bar", count: @expiring_items.size) %></span> <span class="text-muted"><%= t("pantry.expiring.bar_cta") %></span></span>
+      <span class="text-accent" aria-hidden="true">›</span>
+    </button>
+    <%= render layout: "shared/modal", locals: { title_id: "expiring-title", border: "border-accent" } do %>
+      <section data-expiring>
+        <h2 id="expiring-title" class="pr-10 text-lg font-semibold text-accent"><%= t("pantry.expiring.title", count: @expiring_items.size) %></h2>
+        <ul class="mt-3 space-y-3">
+          <% @expiring_items.each do |item| %>
+            <li class="border-t border-line pt-3" data-expiring-id="<%= item.id %>">
+              <p class="font-medium"><%= item.product.name %> · <%= number_with_precision(item.quantity, precision: 2, strip_insignificant_zeros: true) %> <%= t("pantry.units.#{item.unit}") %></p>
+              <p class="text-sm <%= item.expires_on < day.today ? "text-red-300" : "text-accent" %>"><%= t(item.expires_on < day.today ? "pantry.status.expired" : "pantry.status.soon") %>: <%= l(item.expires_on, format: :short_date) %></p>
+              <% ideas = @use_up.fetch(item.product_id, []) %>
+              <% if ideas.any? %><p class="mt-1 text-sm text-muted"><%= t("pantry.expiring.ideas") %>: <%= ideas.map(&:name).join(", ") %></p><% end %>
+              <p class="mt-2 text-xs uppercase tracking-wide text-muted"><%= t("pantry.expiring.shop") %></p>
+              <div class="mt-1 flex flex-wrap gap-2" data-shop-lists>
+                <% @open_lists.each do |l| %>
+                  <%= button_to l.name, shop_pantry_item_path(item, list_id: l.id), method: :post, class: "btn-ghost", aria: { label: t("pantry.expiring.shop_to", name: item.product.name, list: l.name) } %>
+                <% end %>
+                <%= link_to t("pantry.expiring.new_list"), shopping_lists_path, class: "btn-primary", data: { new_list_link: true } %>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+        <%= button_to t("pantry.expiring.hide_today"), expiring_dismissal_path, method: :post, class: "btn-ghost mt-4 w-full", data: { expiring_hide: true } %>
+      </section>
+    <% end %>
+  </div>
+<% end %>

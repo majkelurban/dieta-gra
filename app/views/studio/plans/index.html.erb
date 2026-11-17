@@ -10,3 +10,4 @@
     <% if @plans.empty? %><tr><td colspan="3" class="py-3 text-muted"><%= t("studio.plans.empty") %></td></tr><% end %>
   </tbody>
 </table>
+<%= render "studio/shared/limit_note", count: @plans.size %>

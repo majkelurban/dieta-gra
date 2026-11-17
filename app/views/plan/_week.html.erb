@@ -1,0 +1,12 @@
+<%# locals: day, date, eaten, goals, kcal_goal, eaten_kcal, percent %>
+<% if @week.success? %>
+  <div role="group" class="mt-3 flex justify-between gap-1" aria-label="<%= t("plan.week.label") %>">
+    <% @week.days.each do |wd| %>
+      <% current = wd.date == date %>
+      <%= link_to root_path(date: wd.date), class: "flex min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-xs #{current ? "bg-surface-2 font-semibold" : "text-muted"}", aria: { current: (current ? "date" : nil), label: t("plan.week.day_status", day: l(wd.date, format: :short_date), status: t("plan.week.status.#{wd.status}")) } do %>
+        <span aria-hidden="true"><%= t("plan.week.short_days")[wd.date.wday] %></span>
+        <span aria-hidden="true" class="size-3 rounded-full border <%= { empty: "border-line", partial: "border-accent bg-accent/40", no_goal: "border-muted bg-muted/40", on_target: "border-ok bg-ok", over: "border-red-300 bg-red-300" }.fetch(wd.status) %>"></span>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

@@ -698,6 +698,7 @@ pl:
       set: "Nie ma takiej serii albo trening jest zakończony."
       values: "Złe wartości w serii."
   studio:
+    limit_note: "Wyświetlono do %{count} pozycji. Zawęź listę, żeby zobaczyć resztę."
     stats:
       weight_people: "Zmiana wagi: ok. %{people} osób (przedziały, bez pojedynczych wartości)."
       open: "Statystyki planu (anonimowe)"

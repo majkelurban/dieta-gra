@@ -15,4 +15,11 @@ module ApplicationHelper
 
   # The same tag always gets the same colour (derived from its text).
   def tag_color(tag) = TAG_COLORS[Zlib.crc32(tag.to_s.downcase) % TAG_COLORS.size]
+
+  TAG_CHIP_SIZES = { md: "px-2.5 py-0.5 text-xs", sm: "px-2 py-px text-[11px]" }.freeze
+
+  # A coloured tag pill; `element` is :li inside a list, :span inline.
+  def tag_chip(tag, size: :md, element: :span)
+    content_tag(element, tag.tag, class: "rounded-full border #{TAG_CHIP_SIZES.fetch(size)} #{tag_color(tag.tag)}")
+  end
 end

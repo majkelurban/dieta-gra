@@ -40,7 +40,7 @@
               <span class="block font-medium"><%= recipe.name %></span>
               <% if recipe.tags.any? %>
                 <span class="mt-1 flex flex-wrap gap-1">
-                  <% recipe.tags.each do |tag| %><span class="rounded-full border px-2 py-px text-[11px] <%= tag_color(tag.tag) %>"><%= tag.tag %></span><% end %>
+                  <% recipe.tags.each do |tag| %><%= tag_chip(tag, size: :sm) %><% end %>
                 </span>
               <% end %>
             </span>

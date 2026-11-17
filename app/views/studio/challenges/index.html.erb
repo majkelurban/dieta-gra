@@ -9,3 +9,4 @@
     <% if @challenges.empty? %><tr><td colspan="5" class="py-3 text-muted"><%= t("studio.challenges.empty") %></td></tr><% end %>
   </tbody>
 </table>
+<%= render "studio/shared/limit_note", count: @challenges.size %>
