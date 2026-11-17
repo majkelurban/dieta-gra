@@ -71,6 +71,7 @@ RSpec.describe "Challenges", type: :request do
     old.update_columns(created_at: part.joined_at - 1.hour)
     expect(Challenges::Progress.call(part).days_ok).to eq(1)
     part.update_columns(joined_at: part.joined_at - 2.days)
+    old.update_columns(created_at: part.joined_at - 1.hour) # keep it created before joining, whatever the time of day
     log(plain, today - 1, 100, created_at: Time.current)
     res = Challenges::Progress.call(part)
     expect(res.days_ok).to eq(1)
