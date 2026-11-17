@@ -1,0 +1,16 @@
+<%# locals: day, date, eaten, goals, kcal_goal, eaten_kcal, percent %>
+<% steps = @steps.to_i %>
+<% ring_pct = ->(v, g) { g.to_f.positive? ? [ (v.to_f * 100 / g).round, 100 ].min : 0 } %>
+<section class="card mt-4 flex gap-2" data-rings aria-label="<%= t("today.rings") %>">
+  <%= render "ring", key: "kcal", color: "eaten", value: eaten_kcal.to_f, goal: kcal_goal, percent: ring_pct.(eaten_kcal, kcal_goal), label: t("today.kcal"), unit: "" %>
+  <%= render "ring", key: "burned", color: "burned", value: @burn.total.to_f, goal: @burn.goal_total&.round, percent: ring_pct.(@burn.total, @burn.goal_total), label: t("energy.burned"), unit: "", approx: true %>
+  <%= render "ring", key: "steps", color: "steps", value: steps, goal: @steps_goal, percent: ring_pct.(steps, @steps_goal), label: t("steps.title"), unit: "" %>
+</section>
+<% if date <= day.today %>
+  <%= form_with url: steps_path, method: :post, class: "mt-2 flex flex-wrap items-center gap-2", data: { steps: true } do %>
+    <%= hidden_field_tag :date, date.iso8601 %>
+    <%= label_tag :steps, t("today.steps_hint"), class: "text-sm text-muted" %>
+    <%= text_field_tag :steps, @steps, id: "steps", inputmode: "numeric", placeholder: t("steps.placeholder"), class: "field w-32" %>
+    <%= submit_tag t("steps.save"), class: "btn-ghost" %>
+  <% end %>
+<% end %>
