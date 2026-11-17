@@ -7,11 +7,11 @@ module Measurements
 
     def self.call(...) = new(...).call
 
-    def initialize(user:, field:, days: 30, today: Date.current)
+    def initialize(user:, field:, days: 30, today: nil)
       @user = user
       @field = field.to_s.to_sym
       @days = days.to_i.clamp(1, 3650)
-      @today = today
+      @today = today || (user && FoodLog::Entries.today_for(user))
     end
 
     def call

@@ -19,41 +19,4 @@ module Challenges
       Result.new(ChallengeParticipation.find_by(user:, challenge:), nil)
     end
   end
-
-  # Counts the qualifying days. Anti-cheat lives here, not in the log: an entry counts only when it was created on the
-  # day it is dated for (user's time zone) and not before joining, so back-dated entries never help.
-  # Stores progress and sets finished_at the first time the goal is reached. Returns a Progress.
-  class Progress
-    Result = Data.define(:days_ok, :days_required, :days, :finished) do
-      def percent = [ (days_ok * 100.0 / days_required).floor, 100 ].min
-    end
-
-    def self.call(participation)
-      ch = participation.challenge
-      user = participation.user
-      zone = ActiveSupport::TimeZone[user.time_zone] || Time.find_zone!("UTC")
-      today = FoodLog::Entries.today_for(user)
-      joined = participation.joined_at.in_time_zone(zone).to_date
-      from = [ ch.starts_on, joined ].max
-      to = [ ch.ends_on, today ].min
-      days = {}
-      if from <= to
-        rows = FoodLogEntry.where(user_id: user.id, eaten_on: from..to).where(created_at: participation.joined_at..).pluck(:eaten_on, :created_at, ch.metric.to_sym)
-        rows.each do |eaten_on, created_at, value|
-          next unless created_at.in_time_zone(zone).to_date == eaten_on
-
-          days[eaten_on] = (days[eaten_on] || 0) + value
-        end
-      end
-      ok = days.select { |_, total| ch.comparator == "min" ? total >= ch.threshold : (total <= ch.threshold && total.positive?) }.keys.sort
-      finished = ok.size >= ch.days_required
-      attrs = { progress: { "days_ok" => ok.size, "dates" => ok.map(&:iso8601) } }
-      attrs[:finished_at] = Time.current if finished && participation.finished_at.nil?
-      participation.with_lock do
-        attrs[:finished_at] = participation.finished_at if participation.finished_at
-        participation.update!(attrs) if participation.progress != attrs[:progress] || participation.finished_at != attrs[:finished_at]
-      end
-      Result.new(ok.size, ch.days_required, ok, finished)
-    end
-  end
 end

@@ -5,10 +5,10 @@ module Measurements
   class Compare
     def self.call(...) = new(...).call
 
-    def initialize(user:, from: nil, to: Date.current)
+    def initialize(user:, from: nil, to: nil)
       @user = user
       @from = from
-      @to = to
+      @to = to || (user && FoodLog::Entries.today_for(user))
     end
 
     def call

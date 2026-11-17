@@ -11,15 +11,15 @@ module Measurements
 
     def self.call(...) = new(...).call
 
-    def initialize(user:, date: Date.current, **fields)
+    def initialize(user:, date: :today, **fields)
       @user = user
-      @date = date
+      @date = date == :today ? (user && FoodLog::Entries.today_for(user)) : date
       @fields = fields
     end
 
     def call
       return Result.new(measurement: nil, error: :user_required) if @user.nil?
-      return Result.new(measurement: nil, error: :bad_date) unless @date.is_a?(Date) && @date <= Date.current
+      return Result.new(measurement: nil, error: :bad_date) unless @date.is_a?(Date) && @date <= FoodLog::Entries.today_for(@user)
 
       values = {}
       @fields.each do |key, raw|

@@ -84,6 +84,24 @@ RSpec.describe "Challenges", type: :request do
     FoodLogEntry.create!(user: plain, eaten_on: today, meal_type: "lunch", kind: "product", name: "x", grams: 100, kcal: 100, protein: 0, fat: 40, carbs: 0)
     res = Challenges::Progress.call(part)
     expect(res.finished).to be(true)
+    expect(part.reload.finished_at).to be_nil
+    Challenges::Refresh.call(user: plain)
     expect(part.reload.finished_at).to be_present
+  end
+
+  it "stores progress when a product is logged and when it is removed, and a GET never writes" do
+    c = Challenges::Save.call(user: creator, name: "Protein", starts_on: today, ends_on: today + 5, metric: "protein", comparator: "min", threshold: "100", days_required: "1").challenge
+    Challenges::SetVisibility.call(user: creator, challenge: c, public: true)
+    part = Challenges::Join.call(user: plain, challenge_id: c.id).participation
+    product = create_product(name: "Whey", protein_100g: 80, kcal_100g: 400)
+    entry = FoodLog::LogProduct.call(user: plain, product:, grams: 200, meal_type: "lunch").entry
+    expect(part.reload.progress["days_ok"]).to eq(1)
+    expect(part.finished_at).to be_present
+    sign_in(plain)
+    expect { get challenges_path }.not_to(change { part.reload.updated_at })
+    expect(response.body).to include("1 / 1")
+    FoodLog::RemoveEntry.call(user: plain, entry:)
+    expect(part.reload.progress["days_ok"]).to eq(0)
+    expect(part.finished_at).to be_present
   end
 end

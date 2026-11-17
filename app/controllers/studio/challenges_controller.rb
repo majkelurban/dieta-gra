@@ -4,7 +4,7 @@ module Studio
     FIELDS = %i[name description starts_on ends_on metric comparator threshold days_required].freeze
 
     def index
-      @challenges = scope.order(starts_on: :desc).to_a
+      @challenges = scope.order(starts_on: :desc).limit(LIST_LIMIT).to_a
       @joined = ChallengeParticipation.where(challenge_id: @challenges.map(&:id)).group(:challenge_id).count
       @finished = ChallengeParticipation.where(challenge_id: @challenges.map(&:id)).where.not(finished_at: nil).group(:challenge_id).count
     end

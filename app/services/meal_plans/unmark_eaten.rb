@@ -33,6 +33,7 @@ module MealPlans
         log = found.food_log_entry
         found.update!(food_log_entry: nil)
         log.destroy!
+        Challenges::Refresh.call(user: @user)
         Pantry::Allocate.call(user: @user, from: found.planned_on, to: found.planned_on) if found.planned_on >= FoodLog::Entries.today_for(@user)
         Result.new(entry: found, success: true)
       end

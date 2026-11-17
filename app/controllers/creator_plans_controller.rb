@@ -1,7 +1,7 @@
 # What a user sees: public plans from creators, with a button to lay one over the calendar.
 class CreatorPlansController < ApplicationController
   def index
-    @plans = CreatorPlan.public_plans.includes(:author).order(:name).to_a
+    @plans = CreatorPlan.public_plans.includes(:author).order(:name).limit(100).to_a
   end
 
   def show

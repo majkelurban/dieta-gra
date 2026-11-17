@@ -5,7 +5,7 @@ module Studio
     FIELDS = %i[name description days_count kcal_base].freeze
 
     def index
-      @plans = scope.order(:name).to_a
+      @plans = scope.order(:name).limit(LIST_LIMIT).to_a
     end
 
     def new

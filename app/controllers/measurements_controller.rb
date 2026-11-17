@@ -11,11 +11,11 @@ class MeasurementsController < ApplicationController
     @latest = @recent.first
     @since_start = Measurements::Compare.call(user: Current.user)
     @goal = Current.user.user_goal || Current.user.build_user_goal
-    @form_day = Current.user.body_measurements.find_by(measured_on: Date.current)
+    @form_day = Current.user.body_measurements.find_by(measured_on: FoodLog::Entries.today_for(Current.user))
   end
 
   def create
-    date = FoodLog::Entries.parse_date(params[:measured_on]) || Date.current
+    date = FoodLog::Entries.parse_date(params[:measured_on]) || FoodLog::Entries.today_for(Current.user)
     fields = (params.permit(m: BodyMeasurement::FIELDS)[:m] || {}).to_h.symbolize_keys
     result = Measurements::Record.call(user: Current.user, date:, **fields)
     if result.success?
