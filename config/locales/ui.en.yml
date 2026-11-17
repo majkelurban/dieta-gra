@@ -698,7 +698,7 @@ en:
       set: "No such set, or the workout is finished."
       values: "Bad values in the set."
   studio:
-    limit_note: "Showing the first %{count} items. Narrow the list to see the rest."
+    limit_note: "Showing up to %{count} items. Narrow the list to see the rest."
     stats:
       weight_people: "Weight change: about %{people} people (ranges only, no single values)."
       open: "Plan statistics (anonymous)"
