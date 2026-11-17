@@ -1,4 +1,5 @@
-<%# Locals: recipe, classes, variant (:thumb or :card). Resized by libvips, still cropped by CSS. %>
+<%# Locals: recipe, classes, variant (:thumb or :card, default :card). Resized by libvips, still cropped by CSS. %>
+<% variant = local_assigns.fetch(:variant, :card) %>
 <% if recipe.photo.attached? %>
   <%= image_tag recipe.photo.variant(variant), alt: "", loading: "lazy", class: "#{classes} object-cover" %>
 <% else %>
