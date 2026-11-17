@@ -65,7 +65,14 @@ en:
     saved: "Measurement saved."
     goals: "Goals"
     goals_saved: "Goals saved."
+    goal_modes:
+      none: "None"
+      lose: "Lose (0.5 kg/week)"
+      lose_fast: "Lose fast (1 kg/week)"
+      maintain: "Maintain weight"
+      gain: "Build muscle"
     goal_fields:
+      goal_mode: "Goal: mode"
       weight_goal_kg: "Goal: weight"
       waist_goal_cm: "Goal: waist"
       belly_goal_cm: "Goal: belly"
@@ -139,6 +146,16 @@ en:
     missing: "To estimate the burn, fill in your height, birth year and a weight."
     fill_profile: "Fill in"
     approx: "An estimate (Mifflin-St Jeor + steps), not a measurement."
+    target:
+      line:
+        lose: "To lose about 0.5 kg a week, burn ~%{burn} kcal today (≈ %{steps} steps)."
+        lose_fast: "To lose fast, about 1 kg a week, burn ~%{burn} kcal today (≈ %{steps} steps)."
+        maintain: "To maintain your weight, burn ~%{burn} kcal today (≈ %{steps} steps)."
+        gain: "To build muscle, burn ~%{burn} kcal today (≈ %{steps} steps)."
+      weeks: "About %{count} weeks to the goal weight."
+      reached: "Goal weight reached. Burn now aims at maintenance."
+      fast_warning: "This is an aggressive pace. Keep it short and listen to your body. Talk health doubts over with a doctor or dietitian."
+      below_bmr: "Your calorie goal is below your resting burn (BMR). Consider raising the calorie goal."
   body_profile:
     title: "Data for the burn estimate"
     why: "Height, birth year and sex are only used to estimate resting kcal. They stay with you."

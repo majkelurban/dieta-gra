@@ -27,7 +27,7 @@ class MeasurementsController < ApplicationController
 
   def goals
     goal = Current.user.user_goal
-    attrs = (params.permit(goal: %i[weight_goal_kg waist_goal_cm belly_goal_cm])[:goal] || {}).to_h.transform_values { _1.to_s.strip.tr(",", ".").presence }
+    attrs = (params.permit(goal: %i[weight_goal_kg waist_goal_cm belly_goal_cm goal_mode])[:goal] || {}).to_h.transform_values { _1.to_s.strip.tr(",", ".").presence }
     if goal.update(attrs)
       redirect_to measurements_path, notice: t("measurements.goals_saved"), status: :see_other
     else

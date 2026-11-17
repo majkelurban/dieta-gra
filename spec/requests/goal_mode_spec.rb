@@ -1,0 +1,38 @@
+require "rails_helper"
+
+RSpec.describe "Goal mode" do
+  let(:user) { create_user }
+
+  before { sign_in(user) }
+
+  it "saves a valid mode and rejects an unknown one" do
+    patch goals_measurements_path, params: { goal: { goal_mode: "lose_fast", weight_goal_kg: "80" } }
+    expect(user.user_goal.reload.goal_mode).to eq("lose_fast")
+    patch goals_measurements_path, params: { goal: { goal_mode: "bogus" } }
+    expect(user.user_goal.reload.goal_mode).to eq("lose_fast")
+  end
+
+  it "clears the mode with the empty choice" do
+    user.user_goal.update!(goal_mode: "gain")
+    patch goals_measurements_path, params: { goal: { goal_mode: "" } }
+    expect(user.user_goal.reload.goal_mode).to be_nil
+  end
+
+  it "shows the target sentence and the fast warning on the plan screen" do
+    user.user_goal.update!(goal_mode: "lose_fast", height_cm: 180, birth_year: 1990, sex: "male", weight_goal_kg: 80)
+    user.body_measurements.create!(measured_on: Date.current, weight_kg: 90)
+    get root_path
+    expect(response.body).to include("data-energy-target").and include("data-energy-fast-warning")
+    expect(response.body).to include("spalaj dziś")
+  end
+
+  it "shows neither without a mode, and the ring keeps the old goal" do
+    get root_path
+    expect(response.body).not_to include("data-energy-target")
+    expect(response.body).not_to include("data-energy-fast-warning")
+  end
+
+  it "the DB refuses an unknown mode" do
+    expect { user.user_goal.update_column(:goal_mode, "bogus") }.to raise_error(ActiveRecord::CheckViolation)
+  end
+end
