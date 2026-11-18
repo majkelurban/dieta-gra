@@ -119,6 +119,7 @@ en:
       left_calf_cm: "At the widest point of the calf."
       right_calf_cm: "At the widest point of the calf."
     errors:
+      goals_invalid: "Nothing was saved. Fix these fields: %{fields}. Enter plain numbers; spaces and a comma are fine."
       user_required: "Please sign in again."
       bad_date: "Bad date."
       nothing_given: "Enter at least one value."

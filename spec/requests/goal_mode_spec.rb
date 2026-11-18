@@ -49,6 +49,20 @@ RSpec.describe "Goal mode" do
     expect(user.user_goal.reload.steps_goal).to eq(12_000)
   end
 
+  it "accepts spaces as thousands separators in the steps goal" do
+    patch goals_measurements_path, params: { goal: { steps_goal: "12 000" } }
+    expect(user.user_goal.reload.steps_goal).to eq(12_000)
+    patch goals_measurements_path, params: { goal: { steps_goal: "12\u00A0500" } }
+    expect(user.user_goal.reload.steps_goal).to eq(12_500)
+  end
+
+  it "names the bad field and saves nothing when one value is wrong" do
+    patch goals_measurements_path, params: { goal: { weight_goal_kg: "80", steps_goal: "abc" } }
+    expect(user.user_goal.reload.weight_goal_kg).to be_nil
+    follow_redirect!
+    expect(response.body).to include("Nic nie zapisano").and include("Cel: kroki dziennie")
+  end
+
   it "does not call the usual steps extra burn" do
     user.user_goal.update!(goal_mode: "lose", height_cm: 180, birth_year: 1990, sex: "male", steps_goal: 40_000)
     user.body_measurements.create!(measured_on: Date.current, weight_kg: 90)

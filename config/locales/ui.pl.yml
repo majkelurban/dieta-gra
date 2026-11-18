@@ -119,6 +119,7 @@ pl:
       left_calf_cm: "W najszerszym miejscu łydki."
       right_calf_cm: "W najszerszym miejscu łydki."
     errors:
+      goals_invalid: "Nic nie zapisano. Popraw pola: %{fields}. Liczby wpisuj bez liter, spacje i przecinek są OK."
       user_required: "Zaloguj się ponownie."
       bad_date: "Zła data."
       nothing_given: "Wpisz przynajmniej jedną wartość."
