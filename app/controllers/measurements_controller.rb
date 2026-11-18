@@ -27,11 +27,12 @@ class MeasurementsController < ApplicationController
 
   def goals
     goal = Current.user.user_goal
-    attrs = (params.permit(goal: %i[weight_goal_kg waist_goal_cm belly_goal_cm goal_mode])[:goal] || {}).to_h.transform_values { _1.to_s.strip.tr(",", ".").presence }
+    attrs = (params.permit(goal: %i[weight_goal_kg waist_goal_cm belly_goal_cm goal_mode steps_goal])[:goal] || {}).to_h.transform_values { _1.to_s.gsub(/[[:space:]]/, "").tr(",", ".").presence }
     if goal.update(attrs)
       redirect_to measurements_path, notice: t("measurements.goals_saved"), status: :see_other
     else
-      redirect_to measurements_path, alert: t("measurements.errors.invalid"), status: :see_other
+      fields = goal.errors.attribute_names.map { |a| t("measurements.goal_fields.#{a}", default: a.to_s) }.join(", ")
+      redirect_to measurements_path, alert: t("measurements.errors.goals_invalid", fields:), status: :see_other
     end
   end
 end
