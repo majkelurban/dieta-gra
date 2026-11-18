@@ -154,6 +154,7 @@ en:
         gain: "To build muscle, burn ~%{burn} kcal today (≈ %{steps} steps)."
       workouts_included: "includes ~%{kcal} kcal of training, steps counted after subtracting it."
       workouts_done: "Training (~%{kcal} kcal) covers today's target, no extra steps needed."
+      extra_burn: "You burned ~%{kcal} kcal above today's target. You can eat that much more."
       weeks:
         one: "About %{count} week to the goal weight."
         other: "About %{count} weeks to the goal weight."

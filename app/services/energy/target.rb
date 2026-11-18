@@ -3,7 +3,7 @@ module Energy
   # Daily change = pace x 7700 kcal/kg / 7 (minus = deficit). The fast pace is capped at 1% of body weight per week.
   # Intake is the user's calorie goal, so the total burn to aim for is `calorie_goal - daily_delta` (never below the BMR);
   # what the BMR does not cover has to come from movement, shown as steps. Without a mode, goal or profile data: nil values.
-  # Result: mode, daily_delta (kcal, minus = deficit), pace_kg_week, target_total, activity_kcal, workouts_kcal (logged that day,
+  # Result: mode, daily_delta (kcal, minus = deficit), pace_kg_week, target_total, activity_kcal, extra_kcal (burned above the target total: room to eat more), workouts_kcal (logged that day,
   # already taken off before steps_needed), steps_needed,
   # weeks_to_goal (nil without a weight goal), aggressive (fast mode), below_bmr (calorie goal under the BMR),
   # goal_reached, missing, error.
@@ -12,7 +12,7 @@ module Energy
     PACE_KG_WEEK = { "lose" => 0.5, "lose_fast" => 1.0, "gain" => 0.25 }.freeze
     MAX_WEEKLY_FRACTION = 0.01 # of body weight
 
-    Result = Data.define(:mode, :daily_delta, :pace_kg_week, :target_total, :activity_kcal, :workouts_kcal, :steps_needed, :weeks_to_goal,
+    Result = Data.define(:mode, :daily_delta, :pace_kg_week, :target_total, :activity_kcal, :workouts_kcal, :extra_kcal, :steps_needed, :weeks_to_goal,
                          :aggressive, :below_bmr, :goal_reached, :missing, :error) do
       def success? = error.nil?
       def target? = !target_total.nil?
@@ -49,8 +49,9 @@ module Energy
       per_step = Met.walking_kcal(steps: 1000, weight_kg: kg) / 1000.0
       workouts = burn.workouts.sum { _1[:kcal] }.round
       remaining = [ activity - workouts, 0 ].max
+      extra = burn.total && !reached ? [ (burn.total - total).round, 0 ].max : 0
       steps = per_step.positive? ? ((remaining / per_step) / 100.0).round * 100 : nil
-      Result.new(mode:, daily_delta: delta, pace_kg_week: pace, target_total: total, activity_kcal: activity, workouts_kcal: workouts, steps_needed: steps,
+      Result.new(mode:, daily_delta: delta, pace_kg_week: pace, target_total: total, activity_kcal: activity, workouts_kcal: workouts, extra_kcal: extra, steps_needed: steps,
                  weeks_to_goal: weeks_to_goal(mode, goal.weight_goal_kg, weight, pace), aggressive: mode == "lose_fast" && !reached,
                  below_bmr: goal.calorie_goal < burn.bmr, goal_reached: reached, missing: burn.missing, error: nil)
     end
@@ -79,7 +80,7 @@ module Energy
     end
 
     def blank(mode)
-      { mode:, daily_delta: nil, pace_kg_week: nil, target_total: nil, activity_kcal: nil, workouts_kcal: 0, steps_needed: nil, weeks_to_goal: nil, error: nil }
+      { mode:, daily_delta: nil, pace_kg_week: nil, target_total: nil, activity_kcal: nil, workouts_kcal: 0, extra_kcal: 0, steps_needed: nil, weeks_to_goal: nil, error: nil }
     end
 
     def failure(error, mode: nil)

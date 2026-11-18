@@ -57,6 +57,13 @@ RSpec.describe Energy::Target do
     expect(res.steps_needed).to be < base.steps_needed
   end
 
+  it "reports the burn above the target as room to eat more" do
+    setup_goal(mode: "lose")
+    expect(described_class.call(user:).extra_kcal).to eq(0)
+    user.step_logs.create!(logged_on: Date.current, steps: 40_000)
+    expect(described_class.call(user:).extra_kcal).to be_positive
+  end
+
   it "maintain has no delta and no weeks" do
     setup_goal(mode: "maintain")
     res = described_class.call(user:)

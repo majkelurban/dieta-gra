@@ -154,6 +154,7 @@ pl:
         gain: "Żeby budować masę mięśniową, spalaj dziś ~%{burn} kcal (≈ %{steps} kroków)."
       workouts_included: "w tym trening ~%{kcal} kcal, kroki liczone po jego odjęciu."
       workouts_done: "Trening (~%{kcal} kcal) pokrywa dzisiejszy cel, kroki są już zbędne."
+      extra_burn: "Spaliłeś ~%{kcal} kcal ponad dzisiejszy cel. Możesz zjeść o tyle więcej."
       weeks:
         one: "Do wagi docelowej ok. %{count} tyg."
         other: "Do wagi docelowej ok. %{count} tyg."
