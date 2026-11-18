@@ -12,6 +12,19 @@
     </div>
     <p class="mt-1 text-xs text-muted"><% parts.each do |k, v| %><span class="mr-3"><span class="<%= k == "life" ? "text-burned" : (k == "steps" ? "text-steps" : "text-protein") %>">■</span> <%= t("energy.parts.#{k}") %> ~<%= v.round %></span><% end %></p>
   <% end %>
+  <% if @target.mode && @target.target? %>
+    <p class="mt-2 text-sm" data-energy-target>
+      <% if @target.goal_reached %>
+        <%= t("energy.target.reached") %>
+      <% else %>
+        <%= t("energy.target.line.#{@target.mode}", pace: number_with_precision(@target.pace_kg_week, precision: 2, strip_insignificant_zeros: true).tr(".", I18n.locale == :pl ? "," : "."), burn: @target.target_total, steps: number_with_delimiter(@target.steps_needed, delimiter: " ")) %>
+        <% if @target.workouts_kcal.positive? %><span class="text-muted" data-energy-workouts><%= t(@target.steps_needed.to_i.zero? ? "energy.target.workouts_done" : "energy.target.workouts_included", kcal: @target.workouts_kcal) %></span><% end %>
+        <% if @target.weeks_to_goal %><span class="text-muted"><%= t("energy.target.weeks", count: @target.weeks_to_goal) %></span><% end %>
+      <% end %>
+    </p>
+    <% if @target.aggressive %><p class="mt-1 text-xs text-muted" data-energy-fast-warning><%= t("energy.target.fast_warning") %></p><% end %>
+    <% if @target.below_bmr %><p class="mt-1 text-xs text-muted" data-energy-below-bmr><%= t("energy.target.below_bmr") %></p><% end %>
+  <% end %>
   <% if @burn.missing.any? %>
     <p class="mt-1 text-xs text-muted" data-energy-missing><%= t("energy.missing") %> <%= link_to t("energy.fill_profile"), profile_path, class: "underline" %></p>
   <% end %>

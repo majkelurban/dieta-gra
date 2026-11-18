@@ -12,6 +12,9 @@ class UserGoal < ApplicationRecord
   validates :height_cm, numericality: { only_integer: true, in: 80..250 }, allow_nil: true
   validates :birth_year, numericality: { only_integer: true, in: 1900..2100 }, allow_nil: true
   validate :birth_year_not_in_future
+  MODES = %w[lose lose_fast maintain gain].freeze
+
+  validates :goal_mode, inclusion: { in: MODES }, allow_nil: true
   validates :sex, inclusion: { in: %w[male female unspecified] }
   validates :waist_goal_cm, :belly_goal_cm, numericality: { greater_than_or_equal_to: 10, less_than_or_equal_to: 300 }, allow_nil: true
 

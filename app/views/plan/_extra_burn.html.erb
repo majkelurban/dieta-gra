@@ -1,0 +1,4 @@
+<%# locals: day, date, eaten, goals, kcal_goal, eaten_kcal, percent %>
+<% if @target.target? && !@target.goal_reached && @target.extra_kcal >= 100 && date <= day.today %>
+  <p class="mt-3 rounded-xl border border-burned/40 bg-burned/10 px-3 py-2 text-sm" data-extra-burn><%= t("energy.target.extra_burn", kcal: @target.extra_kcal) %></p>
+<% end %>

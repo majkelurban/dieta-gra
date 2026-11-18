@@ -21,6 +21,7 @@ class PlanController < ApplicationController
     @steps_goal = Current.user.user_goal&.steps_goal
     @weight = Current.user.body_measurements.where.not(weight_kg: nil).order(measured_on: :desc).limit(1).pick(:weight_kg, :measured_on)
     @burn = Energy::DailyBurn.call(user: Current.user, date: @day.date)
+    @target = Energy::Target.call(user: Current.user, date: @day.date, burn: @burn)
     @use_up = Pantry::UseUpIdeas.call(user: Current.user, items: @expiring_items)
   end
 end
