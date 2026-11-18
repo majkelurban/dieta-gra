@@ -42,6 +42,21 @@ RSpec.describe "Goal mode" do
     expect(response.body).to include("data-extra-burn").and include("ponad dzisiejszy cel")
   end
 
+  it "saves the steps goal and rejects an absurd one" do
+    patch goals_measurements_path, params: { goal: { steps_goal: "12000" } }
+    expect(user.user_goal.reload.steps_goal).to eq(12_000)
+    patch goals_measurements_path, params: { goal: { steps_goal: "999999" } }
+    expect(user.user_goal.reload.steps_goal).to eq(12_000)
+  end
+
+  it "does not call the usual steps extra burn" do
+    user.user_goal.update!(goal_mode: "lose", height_cm: 180, birth_year: 1990, sex: "male", steps_goal: 40_000)
+    user.body_measurements.create!(measured_on: Date.current, weight_kg: 90)
+    user.step_logs.create!(logged_on: Date.current, steps: 40_000)
+    get root_path
+    expect(response.body).not_to include("data-extra-burn")
+  end
+
   it "the DB refuses an unknown mode" do
     expect { user.user_goal.update_column(:goal_mode, "bogus") }.to raise_error(ActiveRecord::CheckViolation)
   end

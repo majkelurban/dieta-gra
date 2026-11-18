@@ -75,6 +75,7 @@ pl:
       goal_mode: "Cel: tryb"
       weight_goal_kg: "Cel: waga"
       waist_goal_cm: "Cel: talia"
+      steps_goal: "Cel: kroki dziennie (Twój zwykły poziom)"
       belly_goal_cm: "Cel: brzuch"
     full: "Pełny pomiar"
     full_hint: "Wypełnij tylko to, co zmierzyłeś. Puste pola nie kasują wcześniejszych wartości z tego dnia."

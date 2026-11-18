@@ -84,7 +84,7 @@
       <%= label_tag "goal_goal_mode", t("measurements.goal_fields.goal_mode"), class: "block text-sm" %>
       <%= select_tag "goal[goal_mode]", options_for_select([ [ t("measurements.goal_modes.none"), "" ] ] + UserGoal::MODES.map { [ t("measurements.goal_modes.#{_1}"), _1 ] }, @goal&.goal_mode), id: "goal_goal_mode", class: "field mt-1 w-full" %>
     </div>
-    <% { weight_goal_kg: "kg", waist_goal_cm: "cm", belly_goal_cm: "cm" }.each do |f, unit| %>
+    <% { weight_goal_kg: "kg", waist_goal_cm: "cm", belly_goal_cm: "cm", steps_goal: "" }.each do |f, unit| %>
       <div class="flex items-center gap-2">
         <%= label_tag "goal_#{f}", t("measurements.goal_fields.#{f}"), class: "min-w-0 flex-1 text-sm" %>
         <%= text_field_tag "goal[#{f}]", measurement_input(@goal&.public_send(f)), id: "goal_#{f}", inputmode: "decimal", class: "field w-24" %>

@@ -75,6 +75,7 @@ en:
       goal_mode: "Goal: mode"
       weight_goal_kg: "Goal: weight"
       waist_goal_cm: "Goal: waist"
+      steps_goal: "Goal: steps a day (your usual level)"
       belly_goal_cm: "Goal: belly"
     full: "Full measurement"
     full_hint: "Fill in only what you measured. Empty fields never wipe earlier values from that day."

@@ -49,7 +49,8 @@ module Energy
       per_step = Met.walking_kcal(steps: 1000, weight_kg: kg) / 1000.0
       workouts = burn.workouts.sum { _1[:kcal] }.round
       remaining = [ activity - workouts, 0 ].max
-      extra = burn.total && !reached ? [ (burn.total - total).round, 0 ].max : 0
+      usual = burn.goal_total.to_f # resting + the user's usual steps (steps goal): not "extra" for someone who always walks that much
+      extra = burn.total && !reached ? [ (burn.total - [ total, usual ].max).round, 0 ].max : 0
       steps = per_step.positive? ? ((remaining / per_step) / 100.0).round * 100 : nil
       Result.new(mode:, daily_delta: delta, pace_kg_week: pace, target_total: total, activity_kcal: activity, workouts_kcal: workouts, extra_kcal: extra, steps_needed: steps,
                  weeks_to_goal: weeks_to_goal(mode, goal.weight_goal_kg, weight, pace), aggressive: mode == "lose_fast" && !reached,
