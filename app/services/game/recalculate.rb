@@ -8,9 +8,11 @@ module Game
     end
 
     def call
-      total = @user.game_events.sum(:xp)
       profile = UserGameProfile.create_or_find_by!(user_id: @user.id)
-      profile.update!(xp_total: total, level: Level.for_xp(total))
+      profile.with_lock do
+        total = @user.game_events.sum(:xp)
+        profile.update!(xp_total: total, level: Level.for_xp(total))
+      end
       profile
     end
   end

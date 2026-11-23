@@ -12,7 +12,10 @@ class GamesController < ApplicationController
     Users::SetModule.call(user: Current.user, name: "gamification", enabled: params[:enabled] == "1") if params.key?(:enabled)
     if params.key?(:sound) || params.key?(:vibration)
       profile = Game::Recalculate.call(user: Current.user)
-      profile.update!(sound: params[:sound] == "1", vibration: params[:vibration] == "1")
+      attrs = {}
+      attrs[:sound] = params[:sound] == "1" if params.key?(:sound)
+      attrs[:vibration] = params[:vibration] == "1" if params.key?(:vibration)
+      profile.update!(attrs)
     end
     redirect_to game_path, notice: t("game.saved"), status: :see_other
   end

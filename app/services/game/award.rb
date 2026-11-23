@@ -19,7 +19,7 @@ module Game
       return 0 unless @user&.module_enabled?(:gamification)
       return -Revoke.call(user: @user, key: @key) if @xp.zero?
 
-      before = @user.game_profile&.level || 1
+      before = @user.reload_game_profile&.level || 1
       delta = 0
       GameEvent.transaction(requires_new: true) do
         event = @user.game_events.find_by(key: @key)

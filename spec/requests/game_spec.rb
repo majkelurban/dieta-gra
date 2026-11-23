@@ -35,6 +35,19 @@ RSpec.describe "Game screen" do
     expect(response.body).not_to include("data-xp-toast")
   end
 
+  it "does not leave a toast behind after a response that is not a redirect" do
+    Current.reset
+    get game_path
+    get root_path
+    expect(response.body).not_to include("data-xp-toast")
+  end
+
+  it "changes only the switch that was sent" do
+    Game::Recalculate.call(user:)
+    patch game_path, params: { sound: "0" }
+    expect(user.reload.game_profile).to have_attributes(sound: false, vibration: true)
+  end
+
   it "shows no toast when the module is off" do
     patch game_path, params: { enabled: "0" }
     user.user_goal.update!(steps_goal: 10_000)

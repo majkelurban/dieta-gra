@@ -22,6 +22,8 @@ module Game
         set.completed ? award(user, :set_logged, key, set.workout.performed_on) : revoke(user, key)
       end
 
+      def set_removed(user, set) = revoke(user, "set:#{set.id}")
+
       def workout_finished(workout) = award(workout.user, :workout_finished, "workout:#{workout.id}", workout.performed_on)
 
       def personal_record(user, record, workout) = award(user, :personal_record, "record:#{record.id}:#{workout.id}", workout.performed_on)
