@@ -33,6 +33,7 @@ module Shopping
           (item.bought_quantity_changed? || item.expires_on_changed? ? item.save : true) && SyncPantry.call(user: @user, item:)
         end || raise(ActiveRecord::Rollback)
       end
+      Game::Hooks.list_finished(@user, list) if ok && list.items.where(bought: true).exists?
       Result.new(list:, error: ok ? nil : :pantry_failed)
     end
   end

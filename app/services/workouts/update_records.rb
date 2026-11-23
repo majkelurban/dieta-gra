@@ -38,6 +38,7 @@ module Workouts
 
       record.previous_value = record.value if record.persisted?
       record.update!(value:, workout_set: set, achieved_on: @workout.performed_on)
+      Game::Hooks.personal_record(@user, record, @workout) if record.previous_value
     end
   end
 end

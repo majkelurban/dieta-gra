@@ -47,7 +47,10 @@ module Workouts
       elsif @add.present?
         AddSet.call(user: @user, exercise_id: @add)&.exercise_id
       elsif @remove_last.present?
-        @workout.sets.where(exercise_id: @remove_last).order(:set_number).last&.destroy
+        last = @workout.sets.where(exercise_id: @remove_last).order(:set_number).last
+        if last&.destroy
+          Game::Hooks.set_removed(@user, last)
+        end
         nil
       end
     end

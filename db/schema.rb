@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_17_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_23_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -240,6 +240,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_130000) do
     t.check_constraint "kind::text = ANY (ARRAY['recipe'::character varying, 'product'::character varying]::text[])", name: "food_log_entries_kind_check"
     t.check_constraint "meal_type::text = ANY (ARRAY['breakfast'::character varying, 'lunch'::character varying, 'dinner'::character varying, 'snack'::character varying]::text[])", name: "food_log_entries_meal_type_check"
     t.check_constraint "protein >= 0::numeric AND protein <= 100000::numeric", name: "food_log_entries_protein_check"
+  end
+
+  create_table "game_events", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "kind", null: false
+    t.string "key", null: false
+    t.integer "xp", null: false
+    t.date "occurred_on", null: false
+    t.jsonb "meta", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "key"], name: "index_game_events_on_user_id_and_key", unique: true
+    t.index ["user_id", "occurred_on"], name: "index_game_events_on_user_id_and_occurred_on"
+    t.check_constraint "xp > 0", name: "game_events_xp_check"
   end
 
   create_table "meal_plan_entries", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -590,6 +604,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_130000) do
     t.check_constraint "units_per_day > 0::numeric AND units_per_day <= 100::numeric", name: "supplements_units_per_day_check"
   end
 
+  create_table "user_game_profiles", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.integer "xp_total", default: 0, null: false
+    t.integer "level", default: 1, null: false
+    t.boolean "sound", default: true, null: false
+    t.boolean "vibration", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_user_game_profiles_on_user_id", unique: true
+    t.check_constraint "level >= 1 AND level <= 50", name: "user_game_profiles_level_check"
+    t.check_constraint "xp_total >= 0", name: "user_game_profiles_xp_check"
+  end
+
   create_table "user_goals", primary_key: "user_id", id: :uuid, default: nil, force: :cascade do |t|
     t.integer "calorie_goal", default: 2000, null: false
     t.integer "protein_goal_g", default: 130, null: false
@@ -715,6 +742,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_130000) do
   add_foreign_key "food_log_entries", "products", on_delete: :nullify
   add_foreign_key "food_log_entries", "recipes", on_delete: :nullify
   add_foreign_key "food_log_entries", "users", on_delete: :cascade
+  add_foreign_key "game_events", "users", on_delete: :cascade
   add_foreign_key "meal_plan_entries", "food_log_entries", on_delete: :nullify
   add_foreign_key "meal_plan_entries", "products", on_delete: :cascade
   add_foreign_key "meal_plan_entries", "recipes", on_delete: :cascade
@@ -750,6 +778,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_130000) do
   add_foreign_key "supplement_logs", "supplements", on_delete: :cascade
   add_foreign_key "supplement_logs", "users", on_delete: :cascade
   add_foreign_key "supplements", "users", on_delete: :cascade
+  add_foreign_key "user_game_profiles", "users", on_delete: :cascade
   add_foreign_key "user_goals", "users", on_delete: :cascade
   add_foreign_key "user_modules", "users", on_delete: :cascade
   add_foreign_key "workout_sets", "exercises", on_delete: :cascade

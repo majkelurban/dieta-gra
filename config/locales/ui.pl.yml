@@ -147,6 +147,7 @@ pl:
       steps: "kroki"
     missing: "Żeby policzyć spalanie, uzupełnij wzrost, rok urodzenia i wagę."
     fill_profile: "Uzupełnij"
+    info: "Jak to liczymy"
     approx: "To szacunek (wzór Mifflina-St Jeora + kroki), nie pomiar."
     target:
       line:
@@ -349,6 +350,36 @@ pl:
       snack: "Przekąska"
   recipes:
     empty: "Tu pojawią się przepisy."
+  game:
+    back: "Wróć do profilu"
+    title: "Kroniki"
+    level: "Poziom %{level}"
+    level_short: "Poz. %{level}"
+    progress: "%{into} / %{needed} XP do następnego poziomu (razem %{xp} XP)"
+    max_level: "Maksymalny poziom (razem %{xp} XP)"
+    recent: "Ostatnie punkty"
+    empty: "Jeszcze nic. Zjedz posiłek albo zrób trening."
+    sound: "Dźwięk przy XP"
+    vibration: "Wibracja przy XP"
+    save: "Zapisz"
+    saved: "Zapisano."
+    turn_off: "Wyłącz Kroniki"
+    turn_off_hint: "Wyłączenie chowa poziom z ekranu Dziś i zatrzymuje naliczanie. Zebrane XP zostaje."
+    turn_on: "Włącz Kroniki"
+    disabled: "Kroniki są wyłączone. Nie widzisz jej nigdzie poza tym ekranem."
+    level_up: "Nowy poziom %{level}: %{title}!"
+    titles: ["Giermek", "Wędrowiec", "Łowca", "Zwiadowca", "Wojownik", "Weteran", "Mistrz Miecza", "Rycerz", "Mistrz Gildii", "Legenda"]
+    kinds:
+      meal_eaten: "Zjedzony posiłek"
+      product_logged: "Dodany produkt"
+      meal_rated: "Ocena posiłku"
+      supplement_taken: "Suplement"
+      set_logged: "Seria treningowa"
+      workout_finished: "Skończony trening"
+      measurement: "Pomiar ciała"
+      steps_goal: "Kroki"
+      list_finished: "Zakończone zakupy"
+      personal_record: "Rekord życiowy"
   profile:
     links:
       creator_plans: "Plany od twórców"

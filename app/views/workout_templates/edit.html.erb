@@ -1,5 +1,5 @@
 <% content_for :title, @template.name %>
-<%= link_to t("workouts.templates.back"), workout_templates_path, class: "text-sm text-muted" %>
+<%= render "shared/back_header", path: workout_templates_path, label: t("workouts.templates.back"), title: t("workouts.templates.title") %>
 <%= form_with url: workout_template_path(@template), method: :patch, class: "mt-2", data: { turbo: false } do %>
   <%= text_field_tag :name, @template.name, maxlength: 60, "aria-label": t("workouts.templates.name_ph"), class: "field text-xl font-semibold" %>
   <% @template.items.includes(:exercise).each_with_index do |item, i| %>

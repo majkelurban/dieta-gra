@@ -1,6 +1,5 @@
 <% content_for :title, @exercise.display_name %>
-<%= link_to t("exercises.back"), catalog_exercises_path, class: "text-sm text-muted" %>
-<h1 class="mt-2 text-2xl"><%= @exercise.display_name %></h1>
+<%= render "shared/back_header", path: catalog_exercises_path, label: t("exercises.back"), title: @exercise.display_name %>
 <p class="text-sm text-muted"><%= t("exercises.groups.#{@exercise.muscle_group}") %> · <%= t("exercises.kinds.#{@exercise.kind}") %><%= " · #{@exercise.equipment}" if @exercise.equipment %></p>
 
 <%= button_to (@open ? t("workouts.add_to_open") : t("workouts.start_with")), workout_sets_path(exercise_id: @exercise.id), class: "btn-primary mt-4 w-full", data: { add_set: true } %>

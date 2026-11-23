@@ -1,5 +1,5 @@
 <% content_for :title, t("challenges.title") %>
-<h1 class="text-2xl"><%= t("challenges.title") %></h1>
+<%= render "shared/back_header", path: profile_path, label: t("pantry.back"), title: t("challenges.title") %>
 <% if @mine.any? %>
   <h2 class="mt-4 text-base"><%= t("challenges.mine") %></h2>
   <% @mine.each do |p| %>

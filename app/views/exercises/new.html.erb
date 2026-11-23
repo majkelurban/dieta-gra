@@ -1,6 +1,5 @@
 <% content_for :title, t("exercises.new_title") %>
-<%= link_to t("exercises.back"), catalog_exercises_path, class: "text-sm text-muted" %>
-<h1 class="mt-2 text-2xl"><%= t("exercises.new_title") %></h1>
+<%= render "shared/back_header", path: catalog_exercises_path, label: t("exercises.back"), title: t("exercises.new_title") %>
 <p class="text-sm text-muted"><%= t("exercises.hint") %></p>
 
 <% if @exercise.errors.any? %>

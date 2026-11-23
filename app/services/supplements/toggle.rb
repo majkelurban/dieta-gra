@@ -25,9 +25,11 @@ module Supplements
         if log
           record.update!(stock: record.stock + log.amount) if record.stock
           log.destroy!
+          Game::Hooks.supplement_undone(@user, log)
         else
           taken = record.stock ? [ record.stock, record.units_per_day ].min : 0
-          record.logs.create!(user: @user, taken_on: @date, amount: taken)
+          created = record.logs.create!(user: @user, taken_on: @date, amount: taken)
+          Game::Hooks.supplement_taken(@user, created)
           record.update!(stock: record.stock - taken) if record.stock
         end
       end

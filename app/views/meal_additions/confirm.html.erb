@@ -1,5 +1,5 @@
 <% content_for :title, t("additions.confirm_title") %>
-<h1 class="text-2xl"><%= t("additions.confirm_title") %></h1>
+<%= render "shared/back_header", path: new_meal_addition_path(date: @date.iso8601, meal_type: @meal_type), label: t("additions.back_to_list"), title: t("additions.confirm_title") %>
 <p class="mt-2 text-sm text-muted"><%= t("additions.confirm_hint", recipe: @recipe.name) %></p>
 <ul class="mt-4 space-y-2" data-conflicts>
   <% @conflicts.each do |day, entries| %>

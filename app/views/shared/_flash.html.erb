@@ -1,2 +1,9 @@
 <% if flash[:alert] %><div class="flash-alert mb-3" role="alert" data-turbo-temporary><%= flash[:alert] %></div><% end %>
 <% if flash[:notice] %><div class="flash-notice mb-3" role="status" data-turbo-temporary><%= flash[:notice] %></div><% end %>
+<% if flash[:xp].present? && (game = Current.user&.game_profile) %>
+  <div class="mb-3 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-sm text-accent" role="status" data-turbo-temporary data-xp-toast
+       data-controller="game-feedback" data-game-feedback-sound-value="<%= game.sound %>" data-game-feedback-vibration-value="<%= game.vibration %>" data-game-feedback-level-up-value="<%= flash[:xp]["level"].present? %>">
+    <strong>+<%= flash[:xp]["xp"] %> XP</strong>
+    <% if flash[:xp]["level"].present? %> · <%= t("game.level_up", level: flash[:xp]["level"], title: t("game.titles")[Game::Level.title_index(flash[:xp]["level"].to_i)]) %><% end %>
+  </div>
+<% end %>

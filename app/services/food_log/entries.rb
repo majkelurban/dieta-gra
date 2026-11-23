@@ -49,7 +49,12 @@ module FoodLog
 
     def save(entry)
       saved = ActiveRecord::Base.transaction(requires_new: true) do
-        entry.save.tap { Challenges::Refresh.call(user: entry.user) if _1 }
+        entry.save.tap do |ok|
+          next unless ok
+
+          Challenges::Refresh.call(user: entry.user)
+          Game::Hooks.meal_logged(entry)
+        end
       end
       Result.new(entry:, success: saved)
     rescue ActiveRecord::InvalidForeignKey

@@ -1,0 +1,10 @@
+<%# One small element for the whole game on this screen. Nothing at all when the module is off. %>
+<% if Current.user.module_enabled?(:gamification) %>
+  <% xp = Current.user.game_profile&.xp_total.to_i %>
+  <% progress = Game::Level.progress(xp) %>
+  <%= link_to game_path, class: "mt-3 flex min-h-11 items-center gap-3 rounded-xl border border-line bg-surface px-3 text-sm", data: { game_chip: true } do %>
+    <span class="font-semibold text-accent"><%= t("game.level_short", level: progress[:level]) %></span>
+    <span class="min-w-0 flex-1 truncate"><%= t("game.titles")[Game::Level.title_index(progress[:level])] %></span>
+    <span class="text-xs text-muted"><%= xp %> XP</span>
+  <% end %>
+<% end %>

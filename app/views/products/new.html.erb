@@ -1,6 +1,5 @@
 <% content_for :title, t("products.title") %>
-<a href="<%= new_product_log_path(date: @date.iso8601, meal_type: @meal_type) %>" class="text-sm text-muted"><%= t("additions.back_to_list") %></a>
-<h1 class="mt-2 text-2xl"><%= t("products.title") %></h1>
+<%= render "shared/back_header", path: new_product_log_path(date: @date.iso8601, meal_type: @meal_type), label: t("additions.back_to_list"), title: t("products.title") %>
 <p class="text-sm text-muted"><%= t("products.hint") %></p>
 
 <% if @product.errors.any? %>
