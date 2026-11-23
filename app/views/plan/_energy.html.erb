@@ -1,5 +1,9 @@
 <%# locals: day, date, eaten, goals, kcal_goal, eaten_kcal, percent %>
-<section class="card mt-4" data-energy aria-label="<%= t("energy.title") %>">
+<section class="card relative mt-4" data-energy aria-label="<%= t("energy.title") %>">
+  <details class="absolute right-2 top-2 z-[1]" data-energy-info>
+    <summary class="flex size-7 cursor-pointer list-none items-center justify-center rounded-full text-sm text-muted" title="<%= t("energy.approx") %>" aria-label="<%= t("energy.info") %>">ⓘ</summary>
+    <p class="absolute right-0 mt-1 w-64 rounded-xl border border-line bg-surface p-3 text-xs text-muted shadow-lg"><%= t("energy.approx") %></p>
+  </details>
   <% if @burn.total %>
     <p class="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
       <span><span class="text-eaten">●</span> <%= t("energy.eaten") %> <b class="text-eaten"><%= @burn.eaten.round %></b></span>
@@ -28,5 +32,4 @@
   <% if @burn.missing.any? %>
     <p class="mt-1 text-xs text-muted" data-energy-missing><%= t("energy.missing") %> <%= link_to t("energy.fill_profile"), profile_path, class: "underline" %></p>
   <% end %>
-  <p class="mt-1 text-xs text-muted"><%= t("energy.approx") %></p>
 </section>

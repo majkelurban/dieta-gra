@@ -1,5 +1,5 @@
 <% content_for :title, t("creator_plans.title") %>
-<h1 class="text-2xl"><%= t("creator_plans.title") %></h1>
+<%= render "shared/back_header", path: profile_path, label: t("pantry.back"), title: t("creator_plans.title") %>
 <ul class="mt-3 space-y-2">
   <% @plans.each do |p| %>
     <li class="card" data-creator-plan="<%= p.name %>"><%= link_to p.name, creator_plan_path(p), class: "font-semibold" %>

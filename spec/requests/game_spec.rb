@@ -20,6 +20,13 @@ RSpec.describe "Game screen" do
     expect(response.body).to include("data-game-disabled")
   end
 
+  it "has a back arrow to the profile and an info tooltip on the energy card" do
+    get game_path
+    expect(response.body).to include("data-back-link")
+    get root_path
+    expect(response.body).to include("data-energy-info")
+  end
+
   it "saves the sound and vibration switches" do
     Game::Recalculate.call(user:)
     patch game_path, params: { sound: "0", vibration: "1" }

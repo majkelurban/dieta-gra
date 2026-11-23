@@ -147,6 +147,7 @@ en:
       steps: "steps"
     missing: "To estimate the burn, fill in your height, birth year and a weight."
     fill_profile: "Fill in"
+    info: "How this is calculated"
     approx: "An estimate (Mifflin-St Jeor + steps), not a measurement."
     target:
       line:
@@ -350,7 +351,8 @@ en:
   recipes:
     empty: "Recipes will show up here."
   game:
-    title: "Game"
+    back: "Back to profile"
+    title: "Chronicles"
     level: "Level %{level}"
     level_short: "Lv. %{level}"
     progress: "%{into} / %{needed} XP to the next level (%{xp} XP total)"
@@ -361,10 +363,10 @@ en:
     vibration: "Vibration on XP"
     save: "Save"
     saved: "Saved."
-    turn_off: "Turn the game off"
+    turn_off: "Turn Chronicles off"
     turn_off_hint: "Turning it off hides the level from the Today screen and stops counting. Earned XP stays."
-    turn_on: "Turn the game on"
-    disabled: "The game is off. You see it nowhere but on this screen."
+    turn_on: "Turn Chronicles on"
+    disabled: "Chronicles are off. You see it nowhere but on this screen."
     level_up: "New level %{level}: %{title}!"
     titles: ["Squire", "Wanderer", "Hunter", "Scout", "Warrior", "Veteran", "Swordmaster", "Knight", "Guildmaster", "Legend"]
     kinds:

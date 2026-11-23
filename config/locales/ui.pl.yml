@@ -147,6 +147,7 @@ pl:
       steps: "kroki"
     missing: "Żeby policzyć spalanie, uzupełnij wzrost, rok urodzenia i wagę."
     fill_profile: "Uzupełnij"
+    info: "Jak to liczymy"
     approx: "To szacunek (wzór Mifflina-St Jeora + kroki), nie pomiar."
     target:
       line:
@@ -350,7 +351,8 @@ pl:
   recipes:
     empty: "Tu pojawią się przepisy."
   game:
-    title: "Grywalizacja"
+    back: "Wróć do profilu"
+    title: "Kroniki"
     level: "Poziom %{level}"
     level_short: "Poz. %{level}"
     progress: "%{into} / %{needed} XP do następnego poziomu (razem %{xp} XP)"
@@ -361,10 +363,10 @@ pl:
     vibration: "Wibracja przy XP"
     save: "Zapisz"
     saved: "Zapisano."
-    turn_off: "Wyłącz grywalizację"
+    turn_off: "Wyłącz Kroniki"
     turn_off_hint: "Wyłączenie chowa poziom z ekranu Dziś i zatrzymuje naliczanie. Zebrane XP zostaje."
-    turn_on: "Włącz grywalizację"
-    disabled: "Grywalizacja jest wyłączona. Nie widzisz jej nigdzie poza tym ekranem."
+    turn_on: "Włącz Kroniki"
+    disabled: "Kroniki są wyłączone. Nie widzisz jej nigdzie poza tym ekranem."
     level_up: "Nowy poziom %{level}: %{title}!"
     titles: ["Giermek", "Wędrowiec", "Łowca", "Zwiadowca", "Wojownik", "Weteran", "Mistrz Miecza", "Rycerz", "Mistrz Gildii", "Legenda"]
     kinds:

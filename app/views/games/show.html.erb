@@ -1,5 +1,5 @@
 <% content_for :title, t("game.title") %>
-<h1 class="text-2xl"><%= t("game.title") %></h1>
+<%= render "shared/back_header", path: profile_path, label: t("game.back"), title: t("game.title") %>
 <% if @enabled %>
   <div class="card mt-4" data-game-level>
     <p class="text-xs text-muted"><%= t("game.level", level: @progress[:level]) %></p>
