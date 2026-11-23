@@ -1,8 +1,23 @@
 <%# locals: day, date, eaten, goals, kcal_goal, eaten_kcal, percent %>
 <section class="card relative mt-4" data-energy aria-label="<%= t("energy.title") %>">
-  <details class="absolute right-2 top-2 z-[1]" data-energy-info>
-    <summary class="flex size-7 cursor-pointer list-none items-center justify-center rounded-full text-sm text-muted" title="<%= t("energy.approx") %>" aria-label="<%= t("energy.info") %>">ⓘ</summary>
-    <p class="absolute right-0 mt-1 w-64 rounded-xl border border-line bg-surface p-3 text-xs text-muted shadow-lg"><%= t("energy.approx") %></p>
+  <details class="static" data-energy-info>
+    <summary class="absolute right-2 top-2 flex size-8 cursor-pointer list-none items-center justify-center rounded-full text-base text-muted" aria-label="<%= t("energy.info") %>">ⓘ</summary>
+    <div class="absolute inset-x-2 top-11 z-10 space-y-2 rounded-xl border border-line bg-surface p-3 text-sm shadow-lg" data-energy-info-panel>
+  <% if @target.mode && @target.target? %>
+    <p class="text-sm" data-energy-target>
+      <% if @target.goal_reached %>
+        <%= t("energy.target.reached") %>
+      <% else %>
+        <%= t("energy.target.line.#{@target.mode}", pace: number_with_precision(@target.pace_kg_week, precision: 2, strip_insignificant_zeros: true).tr(".", I18n.locale == :pl ? "," : "."), burn: @target.target_total, steps: number_with_delimiter(@target.steps_needed, delimiter: " ")) %>
+        <% if @target.workouts_kcal.positive? %><span class="text-muted" data-energy-workouts><%= t(@target.steps_needed.to_i.zero? ? "energy.target.workouts_done" : "energy.target.workouts_included", kcal: @target.workouts_kcal) %></span><% end %>
+        <% if @target.weeks_to_goal %><span class="text-muted"><%= t("energy.target.weeks", count: @target.weeks_to_goal) %></span><% end %>
+      <% end %>
+    </p>
+    <% if @target.aggressive %><p class="text-xs text-muted" data-energy-fast-warning><%= t("energy.target.fast_warning") %></p><% end %>
+    <% if @target.below_bmr %><p class="text-xs text-muted" data-energy-below-bmr><%= t("energy.target.below_bmr") %></p><% end %>
+  <% end %>
+      <p class="text-xs text-muted"><%= t("energy.approx") %></p>
+    </div>
   </details>
   <% if @burn.total %>
     <p class="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
@@ -15,19 +30,6 @@
       <% parts.each do |key, v| %><div class="<%= key == "life" ? "bg-burned" : (key == "steps" ? "bg-steps" : "bg-protein") %>" style="width: <%= (v * 100 / @burn.total).round(1) %>%" data-energy-part="<%= key %>"></div><% end %>
     </div>
     <p class="mt-1 text-xs text-muted"><% parts.each do |k, v| %><span class="mr-3"><span class="<%= k == "life" ? "text-burned" : (k == "steps" ? "text-steps" : "text-protein") %>">■</span> <%= t("energy.parts.#{k}") %> ~<%= v.round %></span><% end %></p>
-  <% end %>
-  <% if @target.mode && @target.target? %>
-    <p class="mt-2 text-sm" data-energy-target>
-      <% if @target.goal_reached %>
-        <%= t("energy.target.reached") %>
-      <% else %>
-        <%= t("energy.target.line.#{@target.mode}", pace: number_with_precision(@target.pace_kg_week, precision: 2, strip_insignificant_zeros: true).tr(".", I18n.locale == :pl ? "," : "."), burn: @target.target_total, steps: number_with_delimiter(@target.steps_needed, delimiter: " ")) %>
-        <% if @target.workouts_kcal.positive? %><span class="text-muted" data-energy-workouts><%= t(@target.steps_needed.to_i.zero? ? "energy.target.workouts_done" : "energy.target.workouts_included", kcal: @target.workouts_kcal) %></span><% end %>
-        <% if @target.weeks_to_goal %><span class="text-muted"><%= t("energy.target.weeks", count: @target.weeks_to_goal) %></span><% end %>
-      <% end %>
-    </p>
-    <% if @target.aggressive %><p class="mt-1 text-xs text-muted" data-energy-fast-warning><%= t("energy.target.fast_warning") %></p><% end %>
-    <% if @target.below_bmr %><p class="mt-1 text-xs text-muted" data-energy-below-bmr><%= t("energy.target.below_bmr") %></p><% end %>
   <% end %>
   <% if @burn.missing.any? %>
     <p class="mt-1 text-xs text-muted" data-energy-missing><%= t("energy.missing") %> <%= link_to t("energy.fill_profile"), profile_path, class: "underline" %></p>

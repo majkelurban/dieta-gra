@@ -1,7 +1,6 @@
 <% content_for :title, t("additions.title") %>
 <% back = @recipe ? new_meal_addition_path(date: @date.iso8601, meal_type: @meal_type) : root_path(date: @date) %>
-<a href="<%= back %>" class="text-sm text-muted"><%= @recipe ? t("additions.back_to_list") : t("additions.back") %></a>
-<h1 class="mt-2 text-2xl"><%= t("additions.heading", meal: t("plan.meals.#{@meal_type}")) %></h1>
+<%= render "shared/back_header", path: back, label: @recipe ? t("additions.back_to_list") : t("additions.back"), title: t("additions.heading", meal: t("plan.meals.#{@meal_type}")) %>
 <p class="text-sm text-muted"><%= t("date.day_names")[@date.wday] %>, <%= l(@date, format: :short_date) %></p>
 
 <% if @recipe %>

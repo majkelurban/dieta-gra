@@ -1,6 +1,5 @@
 <% content_for :title, @plan.name %>
-<%= link_to t("creator_plans.back"), creator_plans_path, class: "text-sm text-muted" %>
-<h1 class="mt-1 text-2xl"><%= @plan.name %></h1>
+<%= render "shared/back_header", path: creator_plans_path, label: t("creator_plans.back"), title: @plan.name %>
 <p class="text-sm text-muted"><%= @plan.description %></p>
 <%= form_with url: apply_creator_plan_path(@plan), class: "card mt-3 flex flex-wrap items-end gap-3", data: { turbo: false } do %>
   <label class="text-sm"><%= t("creator_plans.from") %><%= date_field_tag :from, @today, class: "field mt-1" %></label>

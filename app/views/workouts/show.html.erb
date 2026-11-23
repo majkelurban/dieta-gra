@@ -1,6 +1,5 @@
 <% content_for :title, t("workouts.title") %>
-<%= link_to t("workouts.back"), exercises_path, class: "text-sm text-muted" %>
-<h1 class="mt-2 text-2xl"><%= t("workouts.title") %></h1>
+<%= render "shared/back_header", path: exercises_path, label: t("workouts.back"), title: t("workouts.title") %>
 <p class="text-sm text-muted"><%= l(@workout.performed_on, format: :long) %><% unless @workout.open? %> · <%= @workout.minutes %> min · <%= @workout.volume.round %> kg<% end %></p>
 
 <% open = @workout.open? %>

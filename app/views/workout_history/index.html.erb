@@ -1,6 +1,5 @@
 <% content_for :title, t("workouts.history_title") %>
-<%= link_to t("exercises.back_activity"), exercises_path, class: "text-sm text-muted" %>
-<h1 class="mt-2 text-2xl"><%= t("workouts.history_title") %></h1>
+<%= render "shared/back_header", path: exercises_path, label: t("exercises.back_activity"), title: t("workouts.history_title") %>
 <section class="card mt-4" data-weeks>
   <h2 class="text-base"><%= t("workouts.weeks_title") %></h2>
   <% max = @weeks.map(&:volume).max.to_i.nonzero? || 1 %>

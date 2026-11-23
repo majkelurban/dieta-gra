@@ -1,6 +1,5 @@
 <% content_for :title, t("workouts.templates.title") %>
-<%= link_to t("exercises.back_activity"), exercises_path, class: "text-sm text-muted" %>
-<h1 class="mt-2 text-2xl"><%= t("workouts.templates.title") %></h1>
+<%= render "shared/back_header", path: exercises_path, label: t("exercises.back_activity"), title: t("workouts.templates.title") %>
 <% @templates.each do |tpl| %>
   <section class="card mt-4" data-template="<%= tpl.name %>">
     <div class="flex items-baseline justify-between">

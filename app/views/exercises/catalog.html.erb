@@ -1,6 +1,5 @@
 <% content_for :title, t("exercises.title") %>
-<%= link_to t("exercises.back_activity"), exercises_path, class: "text-sm text-muted" %>
-<h1 class="mt-2 text-2xl"><%= t("workouts.catalog_link") %></h1>
+<%= render "shared/back_header", path: exercises_path, label: t("exercises.back_activity"), title: t("workouts.catalog_link") %>
 <p class="text-sm text-muted"><%= t("workouts.catalog_hint") %></p>
 
 <%= form_with url: catalog_exercises_path, method: :get, class: "mt-4" do %>
