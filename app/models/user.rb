@@ -5,6 +5,8 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_one :user_goal, dependent: :destroy, inverse_of: :user
   has_many :user_modules, dependent: :destroy, inverse_of: :user
+  has_many :game_events, dependent: :destroy
+  has_one :game_profile, class_name: "UserGameProfile", dependent: :destroy, inverse_of: :user
   has_many :pantry_items, dependent: :destroy, inverse_of: :user
   has_many :supplements, dependent: :destroy, inverse_of: :user
   has_many :supplement_logs, dependent: :destroy

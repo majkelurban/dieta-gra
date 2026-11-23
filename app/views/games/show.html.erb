@@ -1,0 +1,40 @@
+<% content_for :title, t("game.title") %>
+<h1 class="text-2xl"><%= t("game.title") %></h1>
+<% if @enabled %>
+  <div class="card mt-4" data-game-level>
+    <p class="text-xs text-muted"><%= t("game.level", level: @progress[:level]) %></p>
+    <p class="text-xl font-bold"><%= t("game.titles")[Game::Level.title_index(@progress[:level])] %></p>
+    <div class="mt-3 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow="<%= @progress[:percent] %>" aria-valuemin="0" aria-valuemax="100">
+      <div class="h-full bg-accent" style="width: <%= @progress[:percent] %>%"></div>
+    </div>
+    <p class="mt-2 text-sm text-muted">
+      <%= @progress[:max] ? t("game.max_level", xp: @profile.xp_total) : t("game.progress", into: @progress[:into], needed: @progress[:needed], xp: @profile.xp_total) %>
+    </p>
+  </div>
+  <div class="card mt-3" data-game-events>
+    <h2 class="font-semibold"><%= t("game.recent") %></h2>
+    <% if @events.empty? %>
+      <p class="mt-2 text-sm text-muted"><%= t("game.empty") %></p>
+    <% else %>
+      <ul class="mt-2 divide-y divide-line">
+        <% @events.each do |event| %>
+          <li class="flex items-center justify-between gap-3 py-2 text-sm"><span><%= t("game.kinds.#{event.kind}") %></span><span class="font-semibold text-accent">+<%= event.xp %> XP</span></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+  <%= form_with url: game_path, method: :patch, class: "card mt-3 space-y-3", data: { game_settings: true } do %>
+    <label class="flex min-h-11 items-center justify-between gap-3 text-sm"><%= t("game.sound") %>
+      <%= hidden_field_tag :sound, "0", id: nil %><%= check_box_tag :sound, "1", @profile.sound? || @profile.new_record?, class: "size-5" %></label>
+    <label class="flex min-h-11 items-center justify-between gap-3 text-sm"><%= t("game.vibration") %>
+      <%= hidden_field_tag :vibration, "0", id: nil %><%= check_box_tag :vibration, "1", @profile.vibration? || @profile.new_record?, class: "size-5" %></label>
+    <%= submit_tag t("game.save"), class: "btn-primary w-full" %>
+  <% end %>
+  <%= button_to t("game.turn_off"), game_path, method: :patch, params: { enabled: "0" }, class: "btn-ghost mt-3 w-full", data: { game_off: true } %>
+  <p class="mt-2 text-xs text-muted"><%= t("game.turn_off_hint") %></p>
+<% else %>
+  <div class="card mt-4" data-game-disabled>
+    <p class="text-sm"><%= t("game.disabled") %></p>
+    <%= button_to t("game.turn_on"), game_path, method: :patch, params: { enabled: "1" }, class: "btn-primary mt-3 w-full", data: { game_on: true } %>
+  </div>
+<% end %>

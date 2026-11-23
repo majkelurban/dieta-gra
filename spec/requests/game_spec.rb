@@ -1,0 +1,45 @@
+require "rails_helper"
+
+RSpec.describe "Game screen" do
+  let(:user) { create_user }
+
+  before { sign_in(user) }
+
+  it "shows level, title and the empty state" do
+    get game_path
+    expect(response.body).to include("data-game-level").and include("Giermek").and include("Jeszcze nic")
+  end
+
+  it "adds one small chip to the Plan screen, and nothing when the module is off" do
+    get root_path
+    expect(response.body).to include("data-game-chip")
+    patch game_path, params: { enabled: "0" }
+    get root_path
+    expect(response.body).not_to include("data-game-chip")
+    get game_path
+    expect(response.body).to include("data-game-disabled")
+  end
+
+  it "saves the sound and vibration switches" do
+    Game::Recalculate.call(user:)
+    patch game_path, params: { sound: "0", vibration: "1" }
+    expect(user.reload.game_profile).to have_attributes(sound: false, vibration: true)
+  end
+
+  it "shows the XP toast on the page after the action and only once" do
+    user.user_goal.update!(steps_goal: 10_000)
+    post steps_path, params: { steps: "10000" }
+    follow_redirect!
+    expect(response.body).to include("data-xp-toast").and include("+20 XP")
+    get root_path
+    expect(response.body).not_to include("data-xp-toast")
+  end
+
+  it "shows no toast when the module is off" do
+    patch game_path, params: { enabled: "0" }
+    user.user_goal.update!(steps_goal: 10_000)
+    post steps_path, params: { steps: "10000" }
+    follow_redirect!
+    expect(response.body).not_to include("data-xp-toast")
+  end
+end

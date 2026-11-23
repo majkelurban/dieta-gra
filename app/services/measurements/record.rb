@@ -36,7 +36,10 @@ module Measurements
 
       record = @user.body_measurements.find_or_initialize_by(measured_on: @date)
       record.assign_attributes(values)
-      record.save ? Result.new(measurement: record, error: nil) : Result.new(measurement: record, error: :invalid)
+      return Result.new(measurement: record, error: :invalid) unless record.save
+
+      Game::Hooks.measurement(@user, record)
+      Result.new(measurement: record, error: nil)
     rescue ActiveRecord::RecordNotUnique
       attempts = (attempts || 0) + 1
       retry if attempts < 2

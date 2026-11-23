@@ -24,7 +24,10 @@ module Steps
 
       log = @user.step_logs.find_or_initialize_by(logged_on: @date)
       log.assign_attributes(steps: text.to_i, source: @source)
-      log.save ? Result.new(log:, error: nil) : Result.new(log:, error: :invalid)
+      return Result.new(log:, error: :invalid) unless log.save
+
+      Game::Hooks.steps(@user, log)
+      Result.new(log:, error: nil)
     rescue ActiveRecord::RecordNotUnique
       attempts = (attempts || 0) + 1
       retry if attempts < 2

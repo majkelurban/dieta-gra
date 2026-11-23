@@ -349,6 +349,35 @@ en:
       snack: "Snack"
   recipes:
     empty: "Recipes will show up here."
+  game:
+    title: "Game"
+    level: "Level %{level}"
+    level_short: "Lv. %{level}"
+    progress: "%{into} / %{needed} XP to the next level (%{xp} XP total)"
+    max_level: "Max level (%{xp} XP total)"
+    recent: "Recent points"
+    empty: "Nothing yet. Eat a meal or do a workout."
+    sound: "Sound on XP"
+    vibration: "Vibration on XP"
+    save: "Save"
+    saved: "Saved."
+    turn_off: "Turn the game off"
+    turn_off_hint: "Turning it off hides the level from the Today screen and stops counting. Earned XP stays."
+    turn_on: "Turn the game on"
+    disabled: "The game is off. You see it nowhere but on this screen."
+    level_up: "New level %{level}: %{title}!"
+    titles: ["Squire", "Wanderer", "Hunter", "Scout", "Warrior", "Veteran", "Swordmaster", "Knight", "Guildmaster", "Legend"]
+    kinds:
+      meal_eaten: "Meal eaten"
+      product_logged: "Product logged"
+      meal_rated: "Meal rated"
+      supplement_taken: "Supplement"
+      set_logged: "Workout set"
+      workout_finished: "Workout finished"
+      measurement: "Body measurement"
+      steps_goal: "Steps"
+      list_finished: "Shopping done"
+      personal_record: "Personal record"
   profile:
     links:
       creator_plans: "Creator plans"

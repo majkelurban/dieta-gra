@@ -349,6 +349,35 @@ pl:
       snack: "Przekąska"
   recipes:
     empty: "Tu pojawią się przepisy."
+  game:
+    title: "Grywalizacja"
+    level: "Poziom %{level}"
+    level_short: "Poz. %{level}"
+    progress: "%{into} / %{needed} XP do następnego poziomu (razem %{xp} XP)"
+    max_level: "Maksymalny poziom (razem %{xp} XP)"
+    recent: "Ostatnie punkty"
+    empty: "Jeszcze nic. Zjedz posiłek albo zrób trening."
+    sound: "Dźwięk przy XP"
+    vibration: "Wibracja przy XP"
+    save: "Zapisz"
+    saved: "Zapisano."
+    turn_off: "Wyłącz grywalizację"
+    turn_off_hint: "Wyłączenie chowa poziom z ekranu Dziś i zatrzymuje naliczanie. Zebrane XP zostaje."
+    turn_on: "Włącz grywalizację"
+    disabled: "Grywalizacja jest wyłączona. Nie widzisz jej nigdzie poza tym ekranem."
+    level_up: "Nowy poziom %{level}: %{title}!"
+    titles: ["Giermek", "Wędrowiec", "Łowca", "Zwiadowca", "Wojownik", "Weteran", "Mistrz Miecza", "Rycerz", "Mistrz Gildii", "Legenda"]
+    kinds:
+      meal_eaten: "Zjedzony posiłek"
+      product_logged: "Dodany produkt"
+      meal_rated: "Ocena posiłku"
+      supplement_taken: "Suplement"
+      set_logged: "Seria treningowa"
+      workout_finished: "Skończony trening"
+      measurement: "Pomiar ciała"
+      steps_goal: "Kroki"
+      list_finished: "Zakończone zakupy"
+      personal_record: "Rekord życiowy"
   profile:
     links:
       creator_plans: "Plany od twórców"

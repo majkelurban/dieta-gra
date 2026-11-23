@@ -41,6 +41,7 @@ module Recipes
         rating.score = @score
         rating.note = @note.to_s.strip.presence unless @note.equal?(NOT_PASSED)
         RecipeRating.transaction(requires_new: true) { rating.save }
+        Game::Hooks.rated(@user, rating) if rating.errors.empty?
         Result.new(rating:, success: rating.errors.empty?)
       rescue ActiveRecord::RecordNotUnique
         retry if attempts < ATTEMPTS

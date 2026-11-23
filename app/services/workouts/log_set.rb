@@ -19,7 +19,8 @@ module Workouts
         set.completed = ActiveModel::Type::Boolean.new.cast(@completed)
         set.completed_at = set.completed ? Time.current : nil
       end
-      set.save
+      saved = set.save
+      Game::Hooks.set_logged(@user, set) if saved && !@completed.nil?
       set
     end
   end
