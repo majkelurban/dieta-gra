@@ -1,8 +1,10 @@
 <%# locals: day, date, eaten, goals, kcal_goal, eaten_kcal, percent %>
-<section class="card relative mt-4" data-energy aria-label="<%= t("energy.title") %>">
-  <details class="static" data-energy-info>
-    <summary class="absolute right-2 top-2 flex size-8 cursor-pointer list-none items-center justify-center rounded-full text-base text-muted" aria-label="<%= t("energy.info") %>">ⓘ</summary>
-    <div class="absolute inset-x-2 top-11 z-10 space-y-2 rounded-xl border border-line bg-surface p-3 text-sm shadow-lg" data-energy-info-panel>
+<section class="card mt-4" data-energy aria-label="<%= t("energy.title") %>">
+  <details class="mb-2" data-energy-info>
+    <summary class="flex min-h-8 cursor-pointer list-none items-center justify-between gap-2 text-xs text-muted" aria-label="<%= t("energy.info") %>">
+      <span><%= t("energy.title") %></span><span class="text-base" aria-hidden="true">ⓘ</span>
+    </summary>
+    <div class="mt-2 space-y-2 rounded-xl border border-line bg-surface-2 p-3 text-sm" data-energy-info-panel>
   <% if @target.mode && @target.target? %>
     <p class="text-sm" data-energy-target>
       <% if @target.goal_reached %>
