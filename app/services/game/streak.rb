@@ -21,7 +21,7 @@ module Game
     def call
       events = @user.game_events.where(kind: "quest_daily")
       done = events.group(:occurred_on).count
-      meals = events.where("key LIKE ?", "%:meals").group(:occurred_on).count
+      meals = events.where("key LIKE ?", "quest:daily:%:meals").group(:occurred_on).count
       required = [ MIN_QUESTS, Quests.daily(@user, @today).size ].min
       qualifies = ->(day) { meals.key?(day) && done[day].to_i >= required }
       first = done.keys.min

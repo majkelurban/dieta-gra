@@ -355,7 +355,7 @@ pl:
       title: "Seria"
       best: "Rekord: %{count}"
       today_done: "Dzisiejszy dzień zaliczony."
-      today_todo: "Żeby zaliczyć dzień: zapisz posiłki i zrób razem min. %{count} questy dnia. Zamrożenie ratuje serię, gdy odpuścisz dzień."
+      today_todo: "Żeby zaliczyć dzień: zapisz posiłki i zrób razem min. questów dnia: %{count}. Zamrożenie ratuje serię, gdy odpuścisz dzień."
       days:
         one: "%{count} dzień"
         few: "%{count} dni"
