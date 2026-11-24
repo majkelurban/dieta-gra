@@ -11,6 +11,15 @@
       <%= @progress[:max] ? t("game.max_level", xp: @profile.xp_total) : t("game.progress", into: @progress[:into], needed: @progress[:needed], xp: @profile.xp_total) %>
     </p>
   </div>
+  <div class="card mt-3" data-game-streak>
+    <div class="flex items-baseline justify-between gap-3">
+      <h2 class="font-semibold"><%= t("game.streak.title") %></h2>
+      <span class="text-xs text-muted"><%= t("game.streak.best", count: @streak.best) %></span>
+    </div>
+    <p class="mt-1 text-2xl font-bold" data-streak-current><%= t("game.streak.days", count: @streak.current) %></p>
+    <p class="mt-1 text-sm text-muted" data-streak-freezes>❄ <%= t("game.streak.freezes", count: @streak.freezes, max: Game::Streak::MAX_FREEZES) %></p>
+    <p class="mt-2 text-xs text-muted"><%= @streak.today_done ? t("game.streak.today_done") : t("game.streak.today_todo", count: @streak.required) %></p>
+  </div>
   <% [ [ :daily, "game.quests_daily" ], [ :weekly, "game.quests_weekly" ] ].each do |scope, title| %>
     <div class="card mt-3" data-game-quests="<%= scope %>">
       <h2 class="font-semibold"><%= t(title) %></h2>

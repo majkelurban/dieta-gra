@@ -351,6 +351,19 @@ pl:
   recipes:
     empty: "Tu pojawią się przepisy."
   game:
+    streak:
+      title: "Seria"
+      best: "Rekord: %{count}"
+      today_done: "Dzisiejszy dzień zaliczony."
+      today_todo: "Żeby zaliczyć dzień: zapisz posiłki i zrób razem min. %{count} questy dnia. Zamrożenie ratuje serię, gdy odpuścisz dzień."
+      days:
+        one: "%{count} dzień"
+        few: "%{count} dni"
+        many: "%{count} dni"
+        other: "%{count} dni"
+      freezes:
+        one: "Zamrożenia: %{count} z %{max}"
+        other: "Zamrożenia: %{count} z %{max}"
     quests_daily: "Questy dnia"
     quests_weekly: "Questy tygodnia"
     training_days: "Dni treningowe"
