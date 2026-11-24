@@ -2,7 +2,8 @@ require "rails_helper"
 
 RSpec.describe "XP from real actions" do
   let(:user) { create_user }
-  let(:xp) { -> { user.reload.game_profile&.xp_total.to_i } }
+  # Quests pay on top of single actions (see quests_spec), so these examples count the action XP only.
+  let(:xp) { -> { user.game_events.where.not(kind: %w[quest_daily quest_weekly]).sum(:xp) } }
 
   it "pays a product and takes it back when the entry is removed" do
     product = create_product(owner: nil)

@@ -351,6 +351,19 @@ en:
   recipes:
     empty: "Recipes will show up here."
   game:
+    quests_daily: "Daily quests"
+    quests_weekly: "Weekly quests"
+    training_days: "Training days"
+    training_days_hint: "Pick the days you train. The weekly quest is that many workouts. With none picked there is no workout quest."
+    weekdays: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+    quests:
+      meals: "Log %{target} entries in the diary"
+      steps_half: "Walk half of your steps goal (%{target})"
+      steps_full: "Walk your whole steps goal (%{target})"
+      supplements: "Take all supplements"
+      protein: "Hit your protein goal (%{target} g)"
+      measure: "Measure yourself this week"
+      workouts: "Train this week (%{target}x)"
     back: "Back to profile"
     title: "Chronicles"
     level: "Level %{level}"
@@ -370,6 +383,8 @@ en:
     level_up: "New level %{level}: %{title}!"
     titles: ["Squire", "Wanderer", "Hunter", "Scout", "Warrior", "Veteran", "Swordmaster", "Knight", "Guildmaster", "Legend"]
     kinds:
+      quest_daily: "Daily quest"
+      quest_weekly: "Weekly quest"
       meal_eaten: "Meal eaten"
       product_logged: "Product logged"
       meal_rated: "Meal rated"
