@@ -31,10 +31,15 @@ RSpec.describe "Game screen" do
     get game_path
     expect(response.body).to include('data-game-quests="daily"').and include('data-game-quests="weekly"')
     expect(response.body).not_to include('data-quest="workouts"')
-    patch game_path, params: { training_days_form: "1", training_days: [ "3", "1", "9", "1" ] }
+    patch game_path, params: { training_days_form: "1", training_days: [ "3", "1", "9", "x", "1" ] }
     expect(user.user_goal.reload.training_days).to eq([ 1, 3 ])
     get game_path
     expect(response.body).to include('data-quest="workouts"')
+  end
+
+  it "survives a junk training_days param" do
+    patch game_path, params: { training_days_form: "1", training_days: { "a" => "b" } }
+    expect(response).to have_http_status(:see_other)
   end
 
   it "saves the sound and vibration switches" do

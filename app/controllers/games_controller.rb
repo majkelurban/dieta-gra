@@ -14,8 +14,13 @@ class GamesController < ApplicationController
     Users::SetModule.call(user: Current.user, name: "gamification", enabled: params[:enabled] == "1") if params.key?(:enabled)
     if params.key?(:training_days_form)
       goal = Current.user.user_goal || Current.user.create_user_goal!
-      goal.update!(training_days: Array(params[:training_days]).map(&:to_i).select { _1.between?(0, 6) }.uniq.sort)
-      Game::SyncQuests.call(user: Current.user, date: FoodLog::Entries.today_for(Current.user))
+      days = params.permit(training_days: [])[:training_days].to_a.filter_map { Integer(_1, exception: false) }
+      goal.update!(training_days: days.select { _1.between?(0, 6) }.uniq.sort)
+      begin
+        Game::SyncQuests.call(user: Current.user, date: FoodLog::Entries.today_for(Current.user))
+      rescue StandardError => e
+        Rails.error.report(e, handled: true, context: { source: "game" })
+      end
     end
     if params.key?(:sound) || params.key?(:vibration)
       profile = Game::Recalculate.call(user: Current.user)

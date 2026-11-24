@@ -9,20 +9,20 @@ module Game
         award(entry.user, kind, "food:#{entry.id}", entry.eaten_on)
       end
 
-      def food_removed(entry) = revoke(entry.user, "food:#{entry.id}")
+      def food_removed(entry) = revoke(entry.user, "food:#{entry.id}", entry.eaten_on)
 
       def rated(user, rating) = award(user, :meal_rated, "rating:#{rating.id}", today(user))
 
       def supplement_taken(user, log) = award(user, :supplement_taken, "supplement:#{log.id}", log.taken_on)
 
-      def supplement_undone(user, log) = revoke(user, "supplement:#{log.id}")
+      def supplement_undone(user, log) = revoke(user, "supplement:#{log.id}", log.taken_on)
 
       def set_logged(user, set)
         key = "set:#{set.id}"
-        set.completed ? award(user, :set_logged, key, set.workout.performed_on) : revoke(user, key)
+        set.completed ? award(user, :set_logged, key, set.workout.performed_on) : revoke(user, key, set.workout.performed_on)
       end
 
-      def set_removed(user, set) = revoke(user, "set:#{set.id}")
+      def set_removed(user, set) = revoke(user, "set:#{set.id}", set.workout.performed_on)
 
       def workout_finished(workout) = award(workout.user, :workout_finished, "workout:#{workout.id}", workout.performed_on)
 
@@ -50,15 +50,20 @@ module Game
       def award(user, kind, key, date, **opts)
         safely do
           Award.call(user:, kind:, key:, date:, **opts)
-          SyncQuests.call(user:, date: today(user))
+          sync(user, date)
         end
       end
 
-      def revoke(user, key)
+      def revoke(user, key, date = nil)
         safely do
           Revoke.call(user:, key:)
-          SyncQuests.call(user:, date: today(user))
+          sync(user, date)
         end
+      end
+
+      # Quests of the day the change belongs to and of today (a past-day edit must not leave stale quest XP).
+      def sync(user, date)
+        [ date, today(user) ].compact.uniq.each { SyncQuests.call(user:, date: _1) }
       end
 
       def safely

@@ -7,15 +7,15 @@ RSpec.describe Game::Quests do
   def ids(scope) = described_class.public_send(scope, user, date).map(&:id)
 
   it "gives the same daily quests for everybody: meals, steps and supplements only when they apply" do
-    expect(ids(:daily)).to eq(%i[meals steps_half])
+    expect(ids(:daily)).to eq(%i[meals steps])
   end
 
   it "asks for the full steps goal when losing weight and half of it otherwise" do
     user.user_goal.update!(goal_mode: "lose", steps_goal: 8000)
-    quest = described_class.daily(user, date).find { _1.id == :steps_full }
-    expect(quest.target).to eq(8000)
+    quest = described_class.daily(user, date).find { _1.id == :steps }
+    expect(quest).to have_attributes(target: 8000, label: :steps_full)
     user.user_goal.update!(goal_mode: "maintain")
-    expect(described_class.daily(user, date).find { _1.id == :steps_half }.target).to eq(4000)
+    expect(described_class.daily(user, date).find { _1.id == :steps }).to have_attributes(target: 4000, label: :steps_half)
   end
 
   it "adds a protein quest only when building muscle" do
@@ -37,7 +37,7 @@ RSpec.describe Game::Quests do
   end
 
   it "marks a quest done at its target" do
-    quest = described_class::Quest.new(:meals, :daily, 3, 3, date)
+    quest = described_class::Quest.new(:meals, :daily, 3, 3, date, :meals)
     expect(quest).to be_done
     expect(quest.key).to eq("quest:daily:#{date}:meals")
   end
@@ -65,6 +65,34 @@ RSpec.describe Game::SyncQuests do
     Measurements::Record.call(user:, weight_kg: "80")
     expect(user.game_events.where(kind: "quest_weekly").count).to eq(1)
     expect(xp).to eq(10 + 50)
+  end
+
+  it "does not pay the steps quest twice when the goal mode changes mid-day" do
+    user.user_goal.update!(goal_mode: "maintain", steps_goal: 8000)
+    Steps::Record.call(user:, steps: 4000)
+    user.user_goal.update!(goal_mode: "lose")
+    Steps::Record.call(user:, steps: 8000)
+    expect(user.game_events.where("key LIKE ?", "quest:daily:%:steps").count).to eq(1)
+  end
+
+  it "takes back a quest that no longer exists (protein after leaving the gain mode)" do
+    user.user_goal.update!(goal_mode: "gain", protein_goal_g: 10)
+    product = create_product(owner: nil)
+    FoodLog::LogProduct.call(user:, product:, grams: 500, meal_type: "lunch")
+    expect(user.game_events.where("key LIKE ?", "%:protein")).to exist
+    user.user_goal.update!(goal_mode: "lose")
+    described_class.call(user:, date:)
+    expect(user.game_events.where("key LIKE ?", "%:protein")).to be_empty
+  end
+
+  it "revokes the quest of a past day when its entry is removed" do
+    product = create_product(owner: nil)
+    past = date - 2
+    entries = 3.times.map { FoodLog::LogProduct.call(user:, product:, grams: 100, meal_type: "lunch", eaten_on: past).entry }
+    described_class.call(user:, date: past)
+    expect(user.game_events.where(kind: "quest_daily").count).to eq(1)
+    FoodLog::RemoveEntry.call(user:, entry: entries.first)
+    expect(user.game_events.where(kind: "quest_daily")).to be_empty
   end
 
   it "pays nothing when the module is off" do

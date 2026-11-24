@@ -18,7 +18,7 @@
         <% @quests.select { _1.scope == scope }.each do |quest| %>
           <li data-quest="<%= quest.id %>" data-done="<%= quest.done? %>">
             <div class="flex items-center justify-between gap-3 text-sm">
-              <span><%= quest.done? ? "✓" : "○" %> <%= t("game.quests.#{quest.id}", target: number_with_delimiter(quest.target, delimiter: " ")) %></span>
+              <span><%= quest.done? ? "✓" : "○" %> <%= t("game.quests.#{quest.label}", target: number_with_delimiter(quest.target, delimiter: " ")) %></span>
               <span class="text-xs text-muted"><%= number_with_delimiter([ quest.progress, quest.target ].min, delimiter: " ") %> / <%= number_with_delimiter(quest.target, delimiter: " ") %> · +<%= Game::Rules::XP[quest.kind] %> XP</span>
             </div>
             <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2"><div class="h-full bg-accent" style="width: <%= quest.percent %>%"></div></div>
