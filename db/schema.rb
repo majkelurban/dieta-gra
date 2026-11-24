@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_24_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -632,6 +632,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_100000) do
     t.integer "birth_year"
     t.string "sex", default: "unspecified", null: false
     t.string "goal_mode"
+    t.integer "training_days", default: [], null: false, array: true
     t.check_constraint "belly_goal_cm IS NULL OR belly_goal_cm >= 10::numeric AND belly_goal_cm <= 300::numeric", name: "user_goals_belly_goal_cm_check"
     t.check_constraint "birth_year IS NULL OR birth_year >= 1900 AND birth_year <= 2100", name: "user_goals_birth_year_check"
     t.check_constraint "calorie_goal >= 1 AND calorie_goal <= 20000", name: "user_goals_calorie_goal_check"

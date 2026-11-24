@@ -27,6 +27,16 @@ RSpec.describe "Game screen" do
     expect(response.body).to include("data-energy-info")
   end
 
+  it "lists daily and weekly quests and saves the training days" do
+    get game_path
+    expect(response.body).to include('data-game-quests="daily"').and include('data-game-quests="weekly"')
+    expect(response.body).not_to include('data-quest="workouts"')
+    patch game_path, params: { training_days_form: "1", training_days: [ "3", "1", "9", "1" ] }
+    expect(user.user_goal.reload.training_days).to eq([ 1, 3 ])
+    get game_path
+    expect(response.body).to include('data-quest="workouts"')
+  end
+
   it "saves the sound and vibration switches" do
     Game::Recalculate.call(user:)
     patch game_path, params: { sound: "0", vibration: "1" }
@@ -37,7 +47,7 @@ RSpec.describe "Game screen" do
     user.user_goal.update!(steps_goal: 10_000)
     post steps_path, params: { steps: "10000" }
     follow_redirect!
-    expect(response.body).to include("data-xp-toast").and include("+20 XP")
+    expect(response.body).to include("data-xp-toast").and include("+35 XP")
     get root_path
     expect(response.body).not_to include("data-xp-toast")
   end

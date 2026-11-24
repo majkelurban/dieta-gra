@@ -47,9 +47,19 @@ module Game
 
       def today(user) = FoodLog::Entries.today_for(user)
 
-      def award(user, kind, key, date, **opts) = safely { Award.call(user:, kind:, key:, date:, **opts) }
+      def award(user, kind, key, date, **opts)
+        safely do
+          Award.call(user:, kind:, key:, date:, **opts)
+          SyncQuests.call(user:, date: today(user))
+        end
+      end
 
-      def revoke(user, key) = safely { Revoke.call(user:, key:) }
+      def revoke(user, key)
+        safely do
+          Revoke.call(user:, key:)
+          SyncQuests.call(user:, date: today(user))
+        end
+      end
 
       def safely
         yield

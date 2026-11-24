@@ -11,6 +11,35 @@
       <%= @progress[:max] ? t("game.max_level", xp: @profile.xp_total) : t("game.progress", into: @progress[:into], needed: @progress[:needed], xp: @profile.xp_total) %>
     </p>
   </div>
+  <% [ [ :daily, "game.quests_daily" ], [ :weekly, "game.quests_weekly" ] ].each do |scope, title| %>
+    <div class="card mt-3" data-game-quests="<%= scope %>">
+      <h2 class="font-semibold"><%= t(title) %></h2>
+      <ul class="mt-2 space-y-3">
+        <% @quests.select { _1.scope == scope }.each do |quest| %>
+          <li data-quest="<%= quest.id %>" data-done="<%= quest.done? %>">
+            <div class="flex items-center justify-between gap-3 text-sm">
+              <span><%= quest.done? ? "✓" : "○" %> <%= t("game.quests.#{quest.id}", target: number_with_delimiter(quest.target, delimiter: " ")) %></span>
+              <span class="text-xs text-muted"><%= number_with_delimiter([ quest.progress, quest.target ].min, delimiter: " ") %> / <%= number_with_delimiter(quest.target, delimiter: " ") %> · +<%= Game::Rules::XP[quest.kind] %> XP</span>
+            </div>
+            <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2"><div class="h-full bg-accent" style="width: <%= quest.percent %>%"></div></div>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+  <%= form_with url: game_path, method: :patch, class: "card mt-3", data: { training_days_form: true } do %>
+    <%= hidden_field_tag :training_days_form, "1", id: nil %>
+    <h2 class="font-semibold"><%= t("game.training_days") %></h2>
+    <p class="mt-1 text-xs text-muted"><%= t("game.training_days_hint") %></p>
+    <div class="mt-2 flex flex-wrap gap-2">
+      <% [ 1, 2, 3, 4, 5, 6, 0 ].each do |wday| %>
+        <label class="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-xl border border-line px-3 text-sm has-[:checked]:border-accent has-[:checked]:text-accent">
+          <%= check_box_tag "training_days[]", wday, @training_days.include?(wday), id: "training_day_#{wday}", class: "sr-only" %><%= t("game.weekdays")[wday] %>
+        </label>
+      <% end %>
+    </div>
+    <%= submit_tag t("game.save"), class: "btn-primary mt-3 w-full" %>
+  <% end %>
   <div class="card mt-3" data-game-events>
     <h2 class="font-semibold"><%= t("game.recent") %></h2>
     <% if @events.empty? %>

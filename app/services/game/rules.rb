@@ -4,7 +4,7 @@ module Game
   module Rules
     XP = {
       meal_eaten: 10, product_logged: 5, meal_rated: 5, supplement_taken: 3, set_logged: 2, workout_finished: 40,
-      measurement: 10, steps_goal: 20, list_finished: 20, personal_record: 25
+      measurement: 10, steps_goal: 20, list_finished: 20, personal_record: 25, quest_daily: 15, quest_weekly: 50
     }.freeze
 
     # Events of this kind per day that still pay. A later one is simply not rewarded.

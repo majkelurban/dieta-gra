@@ -6,10 +6,17 @@ class GamesController < ApplicationController
     @profile = Current.user.game_profile || UserGameProfile.new
     @progress = Game::Level.progress(@profile.xp_total)
     @events = Current.user.game_events.order(created_at: :desc).limit(15)
+    @quests = Game::Quests.for(Current.user, FoodLog::Entries.today_for(Current.user))
+    @training_days = Current.user.user_goal&.training_days.to_a
   end
 
   def update
     Users::SetModule.call(user: Current.user, name: "gamification", enabled: params[:enabled] == "1") if params.key?(:enabled)
+    if params.key?(:training_days_form)
+      goal = Current.user.user_goal || Current.user.create_user_goal!
+      goal.update!(training_days: Array(params[:training_days]).map(&:to_i).select { _1.between?(0, 6) }.uniq.sort)
+      Game::SyncQuests.call(user: Current.user, date: FoodLog::Entries.today_for(Current.user))
+    end
     if params.key?(:sound) || params.key?(:vibration)
       profile = Game::Recalculate.call(user: Current.user)
       attrs = {}

@@ -351,6 +351,19 @@ pl:
   recipes:
     empty: "Tu pojawią się przepisy."
   game:
+    quests_daily: "Questy dnia"
+    quests_weekly: "Questy tygodnia"
+    training_days: "Dni treningowe"
+    training_days_hint: "Wybierz dni, w które trenujesz. Quest tygodnia to tyle treningów, ile dni zaznaczysz. Bez zaznaczenia nie ma questa treningowego."
+    weekdays: ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "So"]
+    quests:
+      meals: "Zapisz %{target} wpisy w dzienniku"
+      steps_half: "Przejdź połowę celu kroków (%{target})"
+      steps_full: "Przejdź cały cel kroków (%{target})"
+      supplements: "Weź wszystkie suplementy"
+      protein: "Zjedz cel białka (%{target} g)"
+      measure: "Zmierz się w tym tygodniu"
+      workouts: "Trenuj w tym tygodniu (%{target}×)"
     back: "Wróć do profilu"
     title: "Kroniki"
     level: "Poziom %{level}"
@@ -370,6 +383,8 @@ pl:
     level_up: "Nowy poziom %{level}: %{title}!"
     titles: ["Giermek", "Wędrowiec", "Łowca", "Zwiadowca", "Wojownik", "Weteran", "Mistrz Miecza", "Rycerz", "Mistrz Gildii", "Legenda"]
     kinds:
+      quest_daily: "Quest dnia"
+      quest_weekly: "Quest tygodnia"
       meal_eaten: "Zjedzony posiłek"
       product_logged: "Dodany produkt"
       meal_rated: "Ocena posiłku"
