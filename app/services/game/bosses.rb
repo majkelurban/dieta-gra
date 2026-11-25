@@ -76,7 +76,8 @@ module Game
       from = since
       return 0.0 unless from
 
-      mode == "lose" ? lose_bonus(from) : gain_bonus(from)
+      @bonus ||= {}
+      @bonus[mode] ||= mode == "lose" ? lose_bonus(from) : gain_bonus(from)
     end
 
     def measured(from)
@@ -89,10 +90,13 @@ module Game
       return 0.0 unless first && last && first != last
 
       cm = fields.filter_map { |f| first[f] && last[f] && sign * (first[f] - last[f]) }.max.to_f
-      [ cm / CM_PER_KG, CM_CAP_KG ].min.clamp(0, CM_CAP_KG)
+      (cm / CM_PER_KG).clamp(0.0, CM_CAP_KG)
     end
 
-    def days_since(from) = (([ from, Date.current - LOOKBACK_DAYS ].max)..FoodLog::Entries.today_for(@user)).to_a
+    def days_since(from)
+      today = FoodLog::Entries.today_for(@user)
+      ([ from, today - LOOKBACK_DAYS ].max..today).to_a
+    end
 
     def lose_bonus(from)
       burned = days_since(from).sum do |d|
@@ -104,6 +108,8 @@ module Game
 
     def gain_bonus(from)
       days = days_since(from)
+      return 0.0 if days.empty?
+
       workouts = @user.workouts.where(performed_on: days.first..days.last).where.not(finished_at: nil).count
       protein = days.count do |d|
         r = FoodLog::DailySummary.call(user: @user, date: d)
@@ -132,7 +138,7 @@ module Game
     def close_season(boss)
       range = boss.started_on..boss.started_on.end_of_month
       weights = @user.body_measurements.where(measured_on: range).where.not(weight_kg: nil).pluck(:weight_kg)
-      held = weights.all? { (_1 - boss.from_value).abs <= SEASON_TOLERANCE_KG }
+      held = weights.any? && weights.all? { (_1 - boss.from_value).abs <= SEASON_TOLERANCE_KG }
       return boss.destroy! unless held && month_days(boss.started_on) >= SEASON_DAYS
 
       GameBoss.transaction do
