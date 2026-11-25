@@ -351,6 +351,13 @@ en:
   recipes:
     empty: "Recipes will show up here."
   game:
+    bosses:
+      title: "Bosses"
+      none: "Set a weight goal and a mode (lose or gain) on the measurements screen and the bosses will appear."
+      all_defeated: "All bosses defeated. You reached the goal."
+      life: "Life left: %{percent}%. You defeat it at %{kg} kg."
+      progress: "Defeated: %{done} of %{total}"
+      season: "Season: meal days %{days} of %{need}. Hold your weight within 1 kg of %{kg} kg until the end of the month."
     streak:
       title: "Streak"
       best: "Best: %{count}"
@@ -361,6 +368,8 @@ en:
         few: "%{count} days"
         many: "%{count} days"
         other: "%{count} days"
+      freezes_label: "Freezes"
+      freezes_hint: "A freeze saves your streak for one missed day. You earn one for every 7 days of streak."
       freezes:
         one: "Freezes: %{count} of %{max}"
         other: "Freezes: %{count} of %{max}"
@@ -398,6 +407,8 @@ en:
     kinds:
       quest_daily: "Daily quest"
       quest_weekly: "Weekly quest"
+      boss: "Boss"
+      boss_final: "Final boss"
       meal_eaten: "Meal eaten"
       product_logged: "Product logged"
       meal_rated: "Meal rated"

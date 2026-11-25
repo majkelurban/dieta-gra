@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_25_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -240,6 +240,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_090000) do
     t.check_constraint "kind::text = ANY (ARRAY['recipe'::character varying, 'product'::character varying]::text[])", name: "food_log_entries_kind_check"
     t.check_constraint "meal_type::text = ANY (ARRAY['breakfast'::character varying, 'lunch'::character varying, 'dinner'::character varying, 'snack'::character varying]::text[])", name: "food_log_entries_meal_type_check"
     t.check_constraint "protein >= 0::numeric AND protein <= 100000::numeric", name: "food_log_entries_protein_check"
+  end
+
+  create_table "game_bosses", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.integer "position", null: false
+    t.string "name", null: false
+    t.string "mode", null: false
+    t.boolean "final", default: false, null: false
+    t.decimal "from_value", precision: 6, scale: 1, null: false
+    t.decimal "to_value", precision: 6, scale: 1, null: false
+    t.date "started_on", null: false
+    t.date "defeated_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "position"], name: "index_game_bosses_on_user_id_and_position", unique: true
+    t.check_constraint "mode::text = ANY (ARRAY['lose'::character varying, 'gain'::character varying, 'maintain'::character varying]::text[])", name: "game_bosses_mode_check"
   end
 
   create_table "game_events", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -743,6 +759,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_090000) do
   add_foreign_key "food_log_entries", "products", on_delete: :nullify
   add_foreign_key "food_log_entries", "recipes", on_delete: :nullify
   add_foreign_key "food_log_entries", "users", on_delete: :cascade
+  add_foreign_key "game_bosses", "users", on_delete: :cascade
   add_foreign_key "game_events", "users", on_delete: :cascade
   add_foreign_key "meal_plan_entries", "food_log_entries", on_delete: :nullify
   add_foreign_key "meal_plan_entries", "products", on_delete: :cascade

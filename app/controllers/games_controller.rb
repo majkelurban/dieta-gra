@@ -8,6 +8,14 @@ class GamesController < ApplicationController
     @events = Current.user.game_events.order(created_at: :desc).limit(15)
     @quests = Game::Quests.for(Current.user, FoodLog::Entries.today_for(Current.user))
     @streak = Game::Streak.call(user: Current.user) if @enabled
+    if @enabled
+      Game::Hooks.bosses(Current.user)
+      @bosses = Current.user.game_bosses.order(:position).to_a
+      game_bosses = Game::Bosses.new(user: Current.user)
+      live = @bosses.find { !_1.defeated? }
+      @boss_best = game_bosses.progress_value(live&.mode) if live && live.mode != "maintain"
+      @season_days = game_bosses.season_days(live) if live&.mode == "maintain"
+    end
     @training_days = Current.user.user_goal&.training_days.to_a
   end
 

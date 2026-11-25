@@ -351,6 +351,13 @@ pl:
   recipes:
     empty: "Tu pojawią się przepisy."
   game:
+    bosses:
+      title: "Bossy"
+      none: "Ustaw cel wagi i tryb (chudnięcie albo masa) na ekranie pomiarów, a zjawią się bossy."
+      all_defeated: "Wszyscy bossy pokonani. Jesteś u celu."
+      life: "Zostało życia: %{percent}%. Pokonasz go przy %{kg} kg."
+      progress: "Pokonane: %{done} z %{total}"
+      season: "Sezon: dni z posiłkami %{days} z %{need}. Utrzymaj wagę w granicach 1 kg od %{kg} kg do końca miesiąca."
     streak:
       title: "Seria"
       best: "Rekord: %{count}"
@@ -361,6 +368,8 @@ pl:
         few: "%{count} dni"
         many: "%{count} dni"
         other: "%{count} dni"
+      freezes_label: "Zamrożenia"
+      freezes_hint: "Zamrożenie ratuje serię za jeden opuszczony dzień. Dostajesz je za każde 7 dni serii."
       freezes:
         one: "Zamrożenia: %{count} z %{max}"
         other: "Zamrożenia: %{count} z %{max}"
@@ -398,6 +407,8 @@ pl:
     kinds:
       quest_daily: "Quest dnia"
       quest_weekly: "Quest tygodnia"
+      boss: "Boss"
+      boss_final: "Boss finałowy"
       meal_eaten: "Zjedzony posiłek"
       product_logged: "Dodany produkt"
       meal_rated: "Ocena posiłku"

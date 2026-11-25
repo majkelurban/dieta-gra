@@ -28,7 +28,17 @@ module Game
 
       def personal_record(user, record, workout) = award(user, :personal_record, "record:#{record.id}:#{workout.id}", workout.performed_on)
 
-      def measurement(user, measurement) = award(user, :measurement, "measurement:#{measurement.measured_on}", measurement.measured_on)
+      def measurement(user, measurement)
+        award(user, :measurement, "measurement:#{measurement.measured_on}", measurement.measured_on)
+        bosses(user)
+      end
+
+      # Builds or rebuilds the bosses after a goal change and defeats the ones the weight has passed. No-op with the module off.
+      def bosses(user)
+        return unless user&.module_enabled?(:gamification)
+
+        safely { Bosses.call(user:) }
+      end
 
       # Half of the steps goal pays 10 XP, the whole goal 20. Recounted on every save, so correcting steps down takes XP back.
       def steps(user, log)
