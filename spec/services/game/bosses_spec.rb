@@ -85,6 +85,39 @@ RSpec.describe Game::Bosses do
     expect(user.game_bosses.pluck(:position)).to eq((1..user.game_bosses.count).to_a)
   end
 
+  it "does not defeat old lose bosses with a gain weight after a mode switch" do
+    weigh(90)
+    set_goal(mode: "lose", kg: 80)
+    described_class.call(user:)
+    weigh(92, on: today + 1)
+    set_goal(mode: "gain", kg: 100)
+    described_class.call(user:)
+    expect(user.game_bosses.alive.pluck(:mode).uniq).to eq([ "gain" ])
+    expect(user.game_events.where(kind: %w[boss boss_final])).to be_empty
+  end
+
+  it "drops live bosses when the new goal is already reached" do
+    weigh(90)
+    set_goal(mode: "lose", kg: 80)
+    described_class.call(user:)
+    set_goal(mode: "lose", kg: 95)
+    described_class.call(user:)
+    expect(user.game_bosses.alive).to be_empty
+  end
+
+  it "continues the names after defeated bosses when the goal changes" do
+    weigh(90)
+    set_goal(mode: "lose", kg: 80)
+    described_class.call(user:)
+    weigh(86)
+    described_class.call(user:)
+    set_goal(mode: "lose", kg: 70)
+    described_class.call(user:)
+    alive = user.game_bosses.alive.order(:position)
+    expect(alive.first.name).not_to eq(Game::BossNames::LOSE.first)
+    expect(alive.last.name).to eq(Game::BossNames::LOSE.last)
+  end
+
   it "does nothing through the hook when the module is off" do
     weigh(90)
     set_goal(mode: "lose", kg: 80)

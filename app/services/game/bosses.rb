@@ -16,13 +16,15 @@ module Game
     end
 
     def call
-      goal = @user.user_goal
-      mode = mode_for(goal&.goal_mode)
-      weight = latest_weight
-      return unless mode && goal.weight_goal_kg && weight
+      @user.with_lock do
+        goal = @user.user_goal
+        mode = mode_for(goal&.goal_mode)
+        weight = latest_weight
+        next unless mode && goal.weight_goal_kg && weight
 
-      rebuild(mode, goal.weight_goal_kg, weight) if stale?(mode, goal.weight_goal_kg)
-      defeat(mode)
+        rebuild(mode, goal.weight_goal_kg, weight) if stale?(mode, goal.weight_goal_kg)
+        defeat(mode)
+      end
     end
 
     # Best weight since the live bosses started (lowest for lose, highest for gain), else the latest one.
@@ -56,13 +58,13 @@ module Game
     end
 
     def rebuild(mode, target, weight)
+      @user.game_bosses.alive.delete_all
       return if reached?(mode, target)
 
       @user.game_bosses.transaction do
-        @user.game_bosses.alive.delete_all
         taken = @user.game_bosses.maximum(:position).to_i
         count = self.class.count_for((weight - target).abs)
-        names = BossNames.pick(mode, count)
+        names = BossNames.pick(mode, count + taken_names(taken))[taken_names(taken), count]
         step = (target - weight).to_d / count
         count.times do |i|
           @user.game_bosses.create!(position: taken + i + 1, name: names[i], mode:, final: i == count - 1,
@@ -72,15 +74,20 @@ module Game
       end
     end
 
+    # Names continue after the defeated ones, so a goal change does not bring the weakest boss back.
+    def taken_names(taken) = [ taken, 0 ].max.clamp(0, 25 - MIN)
+
     def defeat(mode)
       value = best(mode)
       return unless value
 
-      @user.game_bosses.alive.order(:position).each do |boss|
+      @user.game_bosses.alive.where(mode:).order(:position).each do |boss|
         break unless mode == "lose" ? value <= boss.to_value : value >= boss.to_value
 
-        boss.update!(defeated_on: FoodLog::Entries.today_for(@user))
-        Award.call(user: @user, kind: boss.final ? :boss_final : :boss, key: "boss:#{boss.id}", date: boss.defeated_on)
+        GameBoss.transaction do
+          boss.update!(defeated_on: FoodLog::Entries.today_for(@user))
+          Award.call(user: @user, kind: boss.final ? :boss_final : :boss, key: "boss:#{boss.id}", date: boss.defeated_on)
+        end
       end
     end
   end

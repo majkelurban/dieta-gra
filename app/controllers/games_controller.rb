@@ -11,7 +11,7 @@ class GamesController < ApplicationController
     if @enabled
       Game::Hooks.bosses(Current.user)
       @bosses = Current.user.game_bosses.order(:position).to_a
-      @boss_best = Game::Bosses.new(user: Current.user).best(@bosses.first&.mode)
+      @boss_best = Game::Bosses.new(user: Current.user).best(@bosses.find { !_1.defeated? }&.mode)
     end
     @training_days = Current.user.user_goal&.training_days.to_a
   end
