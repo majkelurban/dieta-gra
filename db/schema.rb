@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_25_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -236,8 +236,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_100000) do
     t.check_constraint "fiber >= 0::numeric AND fiber <= 100000::numeric", name: "food_log_entries_fiber_check"
     t.check_constraint "grams > 0::numeric AND grams <= 100000::numeric", name: "food_log_entries_grams_check"
     t.check_constraint "kcal >= 0::numeric AND kcal <= 100000::numeric", name: "food_log_entries_kcal_check"
-    t.check_constraint "kind::text = 'recipe'::text AND product_id IS NULL OR kind::text = 'product'::text AND recipe_id IS NULL", name: "food_log_entries_kind_links_check"
-    t.check_constraint "kind::text = ANY (ARRAY['recipe'::character varying, 'product'::character varying]::text[])", name: "food_log_entries_kind_check"
+    t.check_constraint "kind::text = 'recipe'::text AND product_id IS NULL OR kind::text = 'product'::text AND recipe_id IS NULL OR kind::text = 'cheat'::text AND recipe_id IS NULL AND product_id IS NULL", name: "food_log_entries_kind_links_check"
+    t.check_constraint "kind::text = ANY (ARRAY['recipe'::character varying, 'product'::character varying, 'cheat'::character varying]::text[])", name: "food_log_entries_kind_check"
     t.check_constraint "meal_type::text = ANY (ARRAY['breakfast'::character varying, 'lunch'::character varying, 'dinner'::character varying, 'snack'::character varying]::text[])", name: "food_log_entries_meal_type_check"
     t.check_constraint "protein >= 0::numeric AND protein <= 100000::numeric", name: "food_log_entries_protein_check"
   end

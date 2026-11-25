@@ -5,7 +5,7 @@ module Game
   module Hooks
     class << self
       def meal_logged(entry)
-        kind = entry.kind == "recipe" ? :meal_eaten : :product_logged
+        kind = entry.kind == "product" ? :product_logged : :meal_eaten
         award(entry.user, kind, "food:#{entry.id}", entry.eaten_on)
       end
 

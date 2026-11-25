@@ -368,6 +368,8 @@ pl:
         few: "%{count} dni"
         many: "%{count} dni"
         other: "%{count} dni"
+      cheats_label: "Cheat meale"
+      cheats_hint: "Zjedz, co chcesz, a posiłek i tak się zalicza. Dostajesz go za każde 14 dni serii (max 3)."
       freezes_label: "Zamrożenia"
       freezes_hint: "Zamrożenie ratuje serię za jeden opuszczony dzień. Dostajesz je za każde 7 dni serii."
       freezes:
@@ -462,6 +464,11 @@ pl:
     totals: "Wartości odżywcze"
     adjusted: "Dopasowane do %{kcal} kcal"
     open_named: "Otwórz posiłek: %{name}"
+  cheat_meals:
+    button: "🍕 Cheat meal (zostało: %{count})"
+    button_named: "Wpisz cheat meal jako: %{meal}"
+  food_log:
+    cheat_name: "Cheat meal"
   product_logs:
     suggest_piece: "Znasz wagę jednej sztuki tego produktu? Podaj ją (g), twórca sprawdzi."
     suggest_send: "Zgłoś"
@@ -544,6 +551,11 @@ pl:
       removed: "Usunięto ze spiżarni."
       remove_failed: "Nie udało się usunąć."
       update_failed: "Nie udało się zmienić ilości."
+    cheat_meals:
+      logged: "Cheat meal wpisany. Jedz, co chcesz, posiłek się zalicza."
+      none: "Nie masz cheat meala w zapasie. Dostajesz go za każde 14 dni serii."
+      only_today: "Cheat meal można wpisać tylko na dziś."
+      failed: "Nie udało się wpisać cheat meala."
     product_logs:
       logged: "Zapisano jako zjedzone: %{name}."
       planned: "Dodano do planu: %{name}."

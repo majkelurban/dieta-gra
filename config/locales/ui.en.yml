@@ -368,6 +368,8 @@ en:
         few: "%{count} days"
         many: "%{count} days"
         other: "%{count} days"
+      cheats_label: "Cheat meals"
+      cheats_hint: "Eat whatever you want and the meal still counts. You earn one for every 14 days of streak (max 3)."
       freezes_label: "Freezes"
       freezes_hint: "A freeze saves your streak for one missed day. You earn one for every 7 days of streak."
       freezes:
@@ -462,6 +464,11 @@ en:
     totals: "Nutrition"
     adjusted: "Adjusted to %{kcal} kcal"
     open_named: "Open meal: %{name}"
+  cheat_meals:
+    button: "🍕 Cheat meal (left: %{count})"
+    button_named: "Log a cheat meal as: %{meal}"
+  food_log:
+    cheat_name: "Cheat meal"
   product_logs:
     suggest_piece: "Know the weight of one piece? Enter it (g), a creator will review it."
     suggest_send: "Submit"
@@ -544,6 +551,11 @@ en:
       removed: "Removed from the pantry."
       remove_failed: "Could not remove it."
       update_failed: "Could not change the amount."
+    cheat_meals:
+      logged: "Cheat meal logged. Eat what you want, the meal counts."
+      none: "No cheat meal in stock. You earn one for every 14 days of streak."
+      only_today: "A cheat meal can only be logged for today."
+      failed: "Could not log the cheat meal."
     product_logs:
       logged: "Saved as eaten: %{name}."
       planned: "Added to the plan: %{name}."
