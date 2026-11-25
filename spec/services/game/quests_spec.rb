@@ -95,6 +95,16 @@ RSpec.describe Game::SyncQuests do
     expect(user.game_events.where(kind: "quest_daily")).to be_empty
   end
 
+  it "gives no quest XP for days older than 7 days back" do
+    product = create_product(owner: nil)
+    old = date - 8
+    3.times { FoodLog::LogProduct.call(user:, product:, grams: 100, meal_type: "lunch", eaten_on: old) }
+    expect(user.game_events.where(kind: "quest_daily")).to be_empty
+    recent = date - 6
+    3.times { FoodLog::LogProduct.call(user:, product:, grams: 100, meal_type: "lunch", eaten_on: recent) }
+    expect(user.game_events.where(kind: "quest_daily").count).to eq(1)
+  end
+
   it "pays nothing when the module is off" do
     Users::SetModule.call(user:, name: "gamification", enabled: false)
     Measurements::Record.call(user:, weight_kg: "80")

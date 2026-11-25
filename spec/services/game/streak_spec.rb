@@ -50,6 +50,12 @@ RSpec.describe Game::Streak do
     expect(streak).to have_attributes(current: 0, best: 7, freezes: 0)
   end
 
+  it "does not rewrite past days when a third daily quest appears later" do
+    user.user_goal.update!(goal_mode: "gain", protein_goal_g: 130)
+    (-3..-1).each { finish_day(_1) }
+    expect(streak.current).to eq(3)
+  end
+
   it "needs one freeze per missed day: two missed days are saved by two freezes" do
     (-23..-3).each { finish_day(_1) }
     expect(streak).to have_attributes(current: 21, freezes: 0)

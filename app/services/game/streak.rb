@@ -6,6 +6,7 @@ module Game
   # it only adds a day once it is done.
   class Streak
     MIN_QUESTS = 3
+    PAST_MIN_QUESTS = 2
     FREEZE_EVERY = 7
     MAX_FREEZES = 2
 
@@ -23,7 +24,9 @@ module Game
       done = events.group(:occurred_on).count
       meals = events.where("key LIKE ?", "quest:daily:%:meals").group(:occurred_on).count
       required = [ MIN_QUESTS, Quests.daily(@user, @today).size ].min
-      qualifies = ->(day) { meals.key?(day) && done[day].to_i >= required }
+      # Past days are judged by the lowest bar, so adding a supplement later does not rewrite history.
+      past_required = [ required, PAST_MIN_QUESTS ].min
+      qualifies = ->(day) { meals.key?(day) && done[day].to_i >= (day == @today ? required : past_required) }
       first = done.keys.min
       return Result.new(0, 0, 0, false, required) unless first
 
