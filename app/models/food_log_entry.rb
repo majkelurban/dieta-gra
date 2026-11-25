@@ -1,7 +1,7 @@
 # One eaten portion, stored as a snapshot (name and numbers), so later edits or deletion of the
 # recipe or product never change history.
 class FoodLogEntry < ApplicationRecord
-  KINDS = %w[recipe product].freeze
+  KINDS = %w[recipe product cheat].freeze
 
   belongs_to :user, inverse_of: :food_log_entries
   belongs_to :recipe, optional: true
@@ -25,5 +25,6 @@ class FoodLogEntry < ApplicationRecord
   def links_match_kind
     errors.add(:product, :present) if kind == "recipe" && product_id
     errors.add(:recipe, :present) if kind == "product" && recipe_id
+    errors.add(:product, :present) if kind == "cheat" && (recipe_id || product_id)
   end
 end

@@ -25,6 +25,13 @@
       <span class="sr-only"><%= t("game.streak.freezes", count: @streak.freezes, max: Game::Streak::MAX_FREEZES) %></span>
     </div>
     <p class="mt-1 text-xs text-muted"><%= t("game.streak.freezes_hint") %></p>
+    <div class="mt-3 flex items-center gap-2" data-streak-cheats="<%= @streak.cheats %>" title="<%= t("game.streak.cheats_hint") %>">
+      <span class="text-sm text-muted"><%= t("game.streak.cheats_label") %></span>
+      <% Game::Streak::MAX_CHEATS.times do |i| %>
+        <span class="text-xl <%= "opacity-25 grayscale" if i >= @streak.cheats %>" aria-hidden="true">🍕</span>
+      <% end %>
+    </div>
+    <p class="mt-1 text-xs text-muted"><%= t("game.streak.cheats_hint") %></p>
     <p class="mt-2 text-xs text-muted"><%= @streak.today_done ? t("game.streak.today_done") : t("game.streak.today_todo", count: @streak.required) %></p>
   </div>
   <div class="card mt-3" data-game-bosses>

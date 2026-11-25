@@ -88,6 +88,7 @@ Rails.application.routes.draw do
   end
   resources :meal_additions, only: %i[new create]
   resources :product_logs, only: %i[new create destroy]
+  resources :cheat_meals, only: :create
   resources :product_piece_suggestions, only: :create
   resources :products, only: %i[new create]
   resource :fit_to_goal, only: %i[new create]
