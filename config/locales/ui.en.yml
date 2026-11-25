@@ -351,6 +351,19 @@ en:
   recipes:
     empty: "Recipes will show up here."
   game:
+    streak:
+      title: "Streak"
+      best: "Best: %{count}"
+      today_done: "Today counts."
+      today_todo: "To count a day: log meals and finish at least %{count} daily quests together. A freeze saves the streak when you skip a day."
+      days:
+        one: "%{count} day"
+        few: "%{count} days"
+        many: "%{count} days"
+        other: "%{count} days"
+      freezes:
+        one: "Freezes: %{count} of %{max}"
+        other: "Freezes: %{count} of %{max}"
     quests_daily: "Daily quests"
     quests_weekly: "Weekly quests"
     training_days: "Training days"

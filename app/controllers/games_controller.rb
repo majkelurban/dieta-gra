@@ -7,6 +7,7 @@ class GamesController < ApplicationController
     @progress = Game::Level.progress(@profile.xp_total)
     @events = Current.user.game_events.order(created_at: :desc).limit(15)
     @quests = Game::Quests.for(Current.user, FoodLog::Entries.today_for(Current.user))
+    @streak = Game::Streak.call(user: Current.user) if @enabled
     @training_days = Current.user.user_goal&.training_days.to_a
   end
 

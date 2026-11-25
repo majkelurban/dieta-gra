@@ -27,6 +27,11 @@ RSpec.describe "Game screen" do
     expect(response.body).to include("data-energy-info")
   end
 
+  it "shows the streak card" do
+    get game_path
+    expect(response.body).to include("data-game-streak").and include("0 dni").and include("Zamrożenia: 0 z 2")
+  end
+
   it "lists daily and weekly quests and saves the training days" do
     get game_path
     expect(response.body).to include('data-game-quests="daily"').and include('data-game-quests="weekly"')
