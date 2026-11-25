@@ -26,6 +26,20 @@ RSpec.describe FoodLog::LogCheat do
     expect(described_class.call(user:, meal_type: "lunch")).not_to be_success
   end
 
+  it "only logs for today, so a backdated cheat cannot dodge the stock or rescue a missed day" do
+    earn_cheat
+    result = described_class.call(user:, meal_type: "dinner", eaten_on: today - 3)
+    expect(result).not_to be_success
+    expect(result.entry.errors.of_kind?(:base, :only_today)).to be(true)
+    expect(user.food_log_entries).to be_empty
+  end
+
+  it "does not log twice with a stock of one" do
+    earn_cheat
+    2.times { described_class.call(user:, meal_type: "dinner") }
+    expect(user.food_log_entries.where(kind: "cheat").count).to eq(1)
+  end
+
   it "rejects a future date and a bad meal type" do
     earn_cheat
     expect(described_class.call(user:, meal_type: "dinner", eaten_on: today + 1)).not_to be_success

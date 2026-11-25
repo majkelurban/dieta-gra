@@ -10,7 +10,10 @@ class CheatMealsController < ApplicationController
     if result.success?
       redirect_to root_path(date:), notice: t("flash.cheat_meals.logged"), status: :see_other
     else
-      key = result.entry.errors.of_kind?(:base, :no_cheats) ? "flash.cheat_meals.none" : "flash.cheat_meals.failed"
+      key = if result.entry.errors.of_kind?(:base, :no_cheats) then "flash.cheat_meals.none"
+      elsif result.entry.errors.of_kind?(:base, :only_today) then "flash.cheat_meals.only_today"
+      else "flash.cheat_meals.failed"
+      end
       redirect_to root_path(date:), alert: t(key), status: :see_other
     end
   end

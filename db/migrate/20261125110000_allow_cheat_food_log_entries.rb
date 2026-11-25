@@ -9,6 +9,7 @@ class AllowCheatFoodLogEntries < ActiveRecord::Migration[8.1]
                          name: "food_log_entries_kind_links_check"
   end
 
+  # Down deletes the cheat entries (they cannot exist under the old constraints).
   def down
     execute "DELETE FROM food_log_entries WHERE kind = 'cheat'"
     remove_check_constraint :food_log_entries, name: "food_log_entries_kind_check"

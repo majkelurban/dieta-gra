@@ -554,6 +554,7 @@ en:
     cheat_meals:
       logged: "Cheat meal logged. Eat what you want, the meal counts."
       none: "No cheat meal in stock. You earn one for every 14 days of streak."
+      only_today: "A cheat meal can only be logged for today."
       failed: "Could not log the cheat meal."
     product_logs:
       logged: "Saved as eaten: %{name}."

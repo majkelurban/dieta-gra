@@ -25,6 +25,6 @@ class FoodLogEntry < ApplicationRecord
   def links_match_kind
     errors.add(:product, :present) if kind == "recipe" && product_id
     errors.add(:recipe, :present) if kind == "product" && recipe_id
-    errors.add(:product, :present) if kind == "cheat" && (recipe_id || product_id)
+    errors.add(:base, :invalid) if kind == "cheat" && (recipe_id || product_id)
   end
 end
