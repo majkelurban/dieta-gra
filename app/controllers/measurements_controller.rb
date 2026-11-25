@@ -29,6 +29,7 @@ class MeasurementsController < ApplicationController
     goal = Current.user.user_goal
     attrs = (params.permit(goal: %i[weight_goal_kg waist_goal_cm belly_goal_cm goal_mode steps_goal])[:goal] || {}).to_h.transform_values { _1.to_s.gsub(/[[:space:]]/, "").tr(",", ".").presence }
     if goal.update(attrs)
+      Game::Hooks.bosses(Current.user)
       redirect_to measurements_path, notice: t("measurements.goals_saved"), status: :see_other
     else
       fields = goal.errors.attribute_names.map { |a| t("measurements.goal_fields.#{a}", default: a.to_s) }.join(", ")

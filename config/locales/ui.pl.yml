@@ -351,6 +351,12 @@ pl:
   recipes:
     empty: "Tu pojawią się przepisy."
   game:
+    bosses:
+      title: "Bossy"
+      none: "Ustaw cel wagi i tryb (chudnięcie albo masa) na ekranie pomiarów, a zjawią się bossy."
+      all_defeated: "Wszyscy bossy pokonani. Jesteś u celu."
+      life: "Zostało życia: %{percent}%. Pokonasz go przy %{kg} kg."
+      progress: "Pokonane: %{done} z %{total}"
     streak:
       title: "Seria"
       best: "Rekord: %{count}"
@@ -398,6 +404,8 @@ pl:
     kinds:
       quest_daily: "Quest dnia"
       quest_weekly: "Quest tygodnia"
+      boss: "Boss"
+      boss_final: "Boss finałowy"
       meal_eaten: "Zjedzony posiłek"
       product_logged: "Dodany produkt"
       meal_rated: "Ocena posiłku"
