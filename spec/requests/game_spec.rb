@@ -29,7 +29,7 @@ RSpec.describe "Game screen" do
 
   it "shows the streak card" do
     get game_path
-    expect(response.body).to include("data-game-streak").and include("0 dni").and include("Zamrożenia: 0 z 2")
+    expect(response.body).to include("data-game-streak").and include("0 dni").and include('data-streak-freezes="0"').and include("Zamrożenia")
   end
 
   it "lists daily and weekly quests and saves the training days" do

@@ -368,6 +368,8 @@ pl:
         few: "%{count} dni"
         many: "%{count} dni"
         other: "%{count} dni"
+      freezes_label: "Zamrożenia"
+      freezes_hint: "Zamrożenie ratuje serię za jeden opuszczony dzień. Dostajesz je za każde 7 dni serii."
       freezes:
         one: "Zamrożenia: %{count} z %{max}"
         other: "Zamrożenia: %{count} z %{max}"

@@ -368,6 +368,8 @@ en:
         few: "%{count} days"
         many: "%{count} days"
         other: "%{count} days"
+      freezes_label: "Freezes"
+      freezes_hint: "A freeze saves your streak for one missed day. You earn one for every 7 days of streak."
       freezes:
         one: "Freezes: %{count} of %{max}"
         other: "Freezes: %{count} of %{max}"

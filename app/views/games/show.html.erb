@@ -17,7 +17,14 @@
       <span class="text-xs text-muted"><%= t("game.streak.best", count: @streak.best) %></span>
     </div>
     <p class="mt-1 text-2xl font-bold" data-streak-current><%= t("game.streak.days", count: @streak.current) %></p>
-    <p class="mt-1 text-sm text-muted" data-streak-freezes>❄ <%= t("game.streak.freezes", count: @streak.freezes, max: Game::Streak::MAX_FREEZES) %></p>
+    <div class="mt-2 flex items-center gap-2" data-streak-freezes="<%= @streak.freezes %>" title="<%= t("game.streak.freezes_hint") %>">
+      <span class="text-sm text-muted"><%= t("game.streak.freezes_label") %></span>
+      <% Game::Streak::MAX_FREEZES.times do |i| %>
+        <span class="text-xl <%= "opacity-25 grayscale" if i >= @streak.freezes %>" <%= "data-freeze-owned" if i < @streak.freezes %> aria-hidden="true">❄️</span>
+      <% end %>
+      <span class="sr-only"><%= t("game.streak.freezes", count: @streak.freezes, max: Game::Streak::MAX_FREEZES) %></span>
+    </div>
+    <p class="mt-1 text-xs text-muted"><%= t("game.streak.freezes_hint") %></p>
     <p class="mt-2 text-xs text-muted"><%= @streak.today_done ? t("game.streak.today_done") : t("game.streak.today_todo", count: @streak.required) %></p>
   </div>
   <div class="card mt-3" data-game-bosses>
