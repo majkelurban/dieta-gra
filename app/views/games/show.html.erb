@@ -30,12 +30,17 @@
     <% else %>
       <div data-boss-current="<%= current.position %>">
         <p class="mt-1 text-lg font-bold"><%= current.name %><%= " 👑" if current.final %></p>
-        <div class="mt-1 h-2 overflow-hidden rounded-full bg-surface-2"><div class="h-full bg-accent" style="width: <%= current.life_percent(@boss_best || current.from_value) %>%"></div></div>
-        <p class="mt-1 text-xs text-muted"><%= t("game.bosses.life", percent: current.life_percent(@boss_best || current.from_value), kg: number_with_precision(current.to_value, precision: 1, strip_insignificant_zeros: true)) %></p>
+        <% if current.mode == "maintain" %>
+          <div class="mt-1 h-2 overflow-hidden rounded-full bg-surface-2"><div class="h-full bg-accent" style="width: <%= [ @season_days.to_i * 100 / Game::Bosses::SEASON_DAYS, 100 ].min %>%"></div></div>
+          <p class="mt-1 text-xs text-muted" data-season><%= t("game.bosses.season", days: @season_days.to_i, need: Game::Bosses::SEASON_DAYS, kg: number_with_precision(current.from_value, precision: 1, strip_insignificant_zeros: true)) %></p>
+        <% else %>
+          <div class="mt-1 h-2 overflow-hidden rounded-full bg-surface-2"><div class="h-full bg-accent" style="width: <%= current.life_percent(@boss_best || current.from_value) %>%"></div></div>
+          <p class="mt-1 text-xs text-muted"><%= t("game.bosses.life", percent: current.life_percent(@boss_best || current.from_value), kg: number_with_precision(current.to_value, precision: 1, strip_insignificant_zeros: true)) %></p>
+        <% end %>
       </div>
     <% end %>
     <% unless @bosses.empty? %>
-      <p class="mt-2 text-xs text-muted"><%= t("game.bosses.progress", done: @bosses.count(&:defeated?), total: @bosses.size) %></p>
+      <p class="mt-2 text-xs text-muted" <%= "hidden" if current&.mode == "maintain" %>><%= t("game.bosses.progress", done: @bosses.count(&:defeated?), total: @bosses.size) %></p>
       <ul class="mt-2 space-y-1 text-sm">
         <% @bosses.select(&:defeated?).last(3).reverse.each do |boss| %>
           <li data-boss-defeated>✓ <%= boss.name %></li>

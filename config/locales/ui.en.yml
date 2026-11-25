@@ -357,6 +357,7 @@ en:
       all_defeated: "All bosses defeated. You reached the goal."
       life: "Life left: %{percent}%. You defeat it at %{kg} kg."
       progress: "Defeated: %{done} of %{total}"
+      season: "Season: meal days %{days} of %{need}. Hold your weight within 1 kg of %{kg} kg until the end of the month."
     streak:
       title: "Streak"
       best: "Best: %{count}"

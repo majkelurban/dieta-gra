@@ -118,6 +118,43 @@ RSpec.describe Game::Bosses do
     expect(alive.last.name).to eq(Game::BossNames::LOSE.last)
   end
 
+  it "adds bonus damage from a smaller waist (lose)" do
+    weigh(90)
+    user.body_measurements.find_by!(measured_on: today).update!(waist_cm: 100)
+    set_goal(mode: "lose", kg: 80)
+    described_class.call(user:)
+    user.body_measurements.find_by!(measured_on: today).update!(waist_cm: 100)
+    m = user.body_measurements.create!(measured_on: today + 1, weight_kg: 90, waist_cm: 94)
+    expect(described_class.new(user:).progress_value("lose")).to eq(87)
+    expect(m).to be_persisted
+  end
+
+  it "adds bonus damage from workouts and the protein goal (gain)" do
+    weigh(70)
+    set_goal(mode: "gain", kg: 75)
+    described_class.call(user:)
+    user.workouts.create!(performed_on: today, started_at: Time.current, finished_at: Time.current)
+    expect(described_class.new(user:).progress_value("gain")).to be > 70
+  end
+
+  it "builds a season boss for maintain and closes it at month end with held weight and meal days" do
+    weigh(80, on: today.beginning_of_month)
+    set_goal(mode: "maintain", kg: nil)
+    described_class.call(user:)
+    boss = user.game_bosses.alive.sole
+    expect(boss).to have_attributes(mode: "maintain", name: Game::BossNames::SEASONS[today.month - 1])
+    described_class.call(user:)
+    expect(user.game_bosses.count).to eq(1)
+    boss.update!(started_on: today.beginning_of_month - 1.month)
+    boss.update!(started_on: (today - 1.month).beginning_of_month)
+    stub = (1..Game::Bosses::SEASON_DAYS).each { |i| user.game_events.create!(kind: "quest_daily", key: "quest:daily:#{boss.started_on + i}:meals", xp: 15, occurred_on: boss.started_on + i) }
+    expect(stub).to be_present
+    user.body_measurements.create!(measured_on: boss.started_on + 2, weight_kg: boss.from_value)
+    described_class.call(user:)
+    expect(boss.reload).to be_defeated
+    expect(user.game_bosses.alive.sole.started_on).to eq(today.beginning_of_month)
+  end
+
   it "does nothing through the hook when the module is off" do
     weigh(90)
     set_goal(mode: "lose", kg: 80)

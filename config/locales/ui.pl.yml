@@ -357,6 +357,7 @@ pl:
       all_defeated: "Wszyscy bossy pokonani. Jesteś u celu."
       life: "Zostało życia: %{percent}%. Pokonasz go przy %{kg} kg."
       progress: "Pokonane: %{done} z %{total}"
+      season: "Sezon: dni z posiłkami %{days} z %{need}. Utrzymaj wagę w granicach 1 kg od %{kg} kg do końca miesiąca."
     streak:
       title: "Seria"
       best: "Rekord: %{count}"
