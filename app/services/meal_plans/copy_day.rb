@@ -4,8 +4,8 @@ module MealPlans
   # both plannable); `meal_types` limits the slots (default all four). Everything is copied as NOT
   # eaten, whatever the state of the source.
   #
-  # A slot that already has any entry on the target day is left alone and listed in `skipped`
-  # (nothing is replaced). A recipe or product that is no longer visible to the user is skipped
+  # A slot that already has entries on the target day gets the copies next to them (nothing is
+  # replaced; the user removes what they do not want). A recipe or product that is no longer visible to the user is skipped
   # silently. All or nothing: one transaction under the per-user lock shared with Generate.
   #
   # Result: `entries` (created), `skipped` (meal types), `error` and `success?`. Failures:
@@ -48,19 +48,18 @@ module MealPlans
     private
 
     def copy(from, to, types)
-      taken = MealPlanEntry.where(user_id: @user.id, planned_on: to, meal_type: types).distinct.pluck(:meal_type)
-      sources = MealPlanEntry.where(user_id: @user.id, planned_on: from, meal_type: types - taken)
+      sources = MealPlanEntry.where(user_id: @user.id, planned_on: from, meal_type: types)
                              .ordered.includes(:exclusions, :recipe, :product).to_a
       created = []
       sources.each do |src|
         res = add(src, to)
         next if res.nil?
-        return Result.new(entries: [], skipped: taken, error: :copy_failed) unless res.success?
+        return Result.new(entries: [], skipped: [], error: :copy_failed) unless res.success?
 
         carry_exclusions(src, res.entry)
         created << res.entry
       end
-      Result.new(entries: created, skipped: taken, error: nil)
+      Result.new(entries: created, skipped: [], error: nil)
     end
 
     # Keeps "no onion" on the copy (only ingredients the recipe still has).
