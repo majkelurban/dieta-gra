@@ -34,6 +34,13 @@ RSpec.describe MealPlans::CopyDay do
     expect(call(meal_types: [ "breakfast" ]).entries).to be_empty
   end
 
+  it "puts the copy after what the slot already holds" do
+    old = create_plan_entry(user:, recipe:, planned_on: next_day, meal_type: "lunch")
+    copied = call.entries.find { _1.meal_type == "lunch" }
+    ids = MealPlanEntry.where(planned_on: next_day, meal_type: "lunch").order(:position).map(&:id)
+    expect(ids).to eq([ old.id, copied.id ])
+  end
+
   it "refuses bad input without changing anything" do
     expect(described_class.call(user: nil, from: day, to: next_day).error).to eq(:user_required)
     expect(call(meal_types: [ "brunch" ]).error).to eq(:invalid_meal_type)

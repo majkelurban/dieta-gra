@@ -5,10 +5,10 @@ module MealPlans
   # eaten, whatever the state of the source.
   #
   # A slot that already has entries on the target day gets the copies next to them (nothing is
-  # replaced; the user removes what they do not want). A recipe or product that is no longer visible to the user is skipped
-  # silently. All or nothing: one transaction under the per-user lock shared with Generate.
+  # replaced; the user removes what they do not want). A recipe or product that is no longer
+  # visible to the user is skipped silently. All or nothing: one transaction under the per-user lock shared with Generate.
   #
-  # Result: `entries` (created), `skipped` (meal types), `error` and `success?`. Failures:
+  # Result: `entries` (created), `skipped` (always empty, kept for compatibility), `error` and `success?`. Failures:
   # :user_required, :invalid_date, :same_day, :invalid_meal_type, :copy_failed.
   class CopyDay
     Result = Data.define(:entries, :skipped, :error) do

@@ -294,7 +294,7 @@ pl:
     food_progress: "zjedzone %{done} z %{total} · %{kcal} kcal"
     copy_other: "Skopiuj inny dzień"
     copy_title: "Skopiuj inny dzień"
-    copy_hint: "Ostatnie 2 tygodnie. Sloty, które już coś mają, zostają bez zmian."
+    copy_hint: "Ostatnie 2 tygodnie. Skopiowane posiłki dochodzą obok tych, które już są w slocie."
     copy_none: "Brak zaplanowanych dni z ostatnich 2 tygodni."
     copy_pick: "Skopiuj ten dzień"
     copy_pick_named: "Skopiuj dzień %{date}"

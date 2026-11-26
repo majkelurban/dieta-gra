@@ -294,7 +294,7 @@ en:
     food_progress: "eaten %{done} of %{total} · %{kcal} kcal"
     copy_other: "Copy another day"
     copy_title: "Copy another day"
-    copy_hint: "The last 2 weeks. Slots that already have something stay as they are."
+    copy_hint: "The last 2 weeks. Copies are added next to what a slot already has."
     copy_none: "No planned days in the last 2 weeks."
     copy_pick: "Copy this day"
     copy_pick_named: "Copy the day %{date}"
