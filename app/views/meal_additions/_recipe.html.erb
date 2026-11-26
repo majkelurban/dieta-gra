@@ -65,6 +65,6 @@
     <%= label_tag :days, t("additions.days"), class: "text-sm font-semibold" %>
     <%= select_tag :days, options_for_select((1..MealPlans::AddEntries::MAX_DAYS).to_a, days), class: "field !w-24" %>
   </div>
-  <% if meal_type == "snack" %><p class="mt-2 text-xs text-muted"><%= t("additions.snack_note") %></p><% end %>
+  <p class="mt-2 text-xs text-muted"><%= t("additions.snack_note") %></p>
   <%= submit_tag t("additions.submit"), class: "btn-primary mt-4 w-full" %>
 <% end %>

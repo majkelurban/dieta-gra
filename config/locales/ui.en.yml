@@ -616,7 +616,7 @@ en:
     back: "‹ Back to the plan"
     heading: "Add: %{meal}"
     days: "For how many days?"
-    snack_note: "Snacks are added next to the others, with no limit."
+    snack_note: "A meal is added next to the others in this slot, with no limit. Swap one on its entry."
     submit: "Add to the plan"
     search: "Search recipes"
     none: "No recipes in this category."

@@ -14,9 +14,9 @@ module MealPlans
   # A day whose slot has ANY eaten entry is never touched: it is skipped and listed in `skipped`,
   # since eaten entries link to the food log.
   #
-  # Snacks are different: any number of them fit in a day, so for the snack slot (or with
-  # `append: true`) the entries are simply added next to what is there. No conflicts, nothing is
-  # replaced, and days with eaten entries are not skipped. `append: false` forces the replace flow.
+  # By default (every slot) entries are simply added next to what is there: a lunch can be a dish
+  # plus a salad. No conflicts, nothing is replaced, and days with eaten entries are not skipped.
+  # `append: false` forces the replace flow above (a single meal per slot).
   #
   # All or nothing: one transaction under the per-user lock shared with Generate. With `replace`
   # the pantry rows and then the entries (by id) are locked first, the order used everywhere else.
@@ -84,7 +84,7 @@ module MealPlans
     end
 
     def run(dates, meal_type)
-      append = @append.nil? ? meal_type == "snack" : @append
+      append = @append.nil? ? true : @append
       return add(dates, meal_type, [], []) if append
 
       existing = read_slot(dates, meal_type).group_by(&:planned_on)

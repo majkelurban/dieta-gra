@@ -188,9 +188,9 @@ RSpec.describe "Product entries in the plan" do
     it "AddEntries does not treat a product as a conflict, and replace keeps products" do
       add_product(planned_on: tomorrow)
       meal = create_plan_entry(user:, recipe:, planned_on: tomorrow, meal_type: "breakfast", position: 5)
-      r = MealPlans::AddEntries.call(user:, recipe:, from: tomorrow, days: 1, meal_type: "breakfast")
+      r = MealPlans::AddEntries.call(user:, recipe:, from: tomorrow, days: 1, meal_type: "breakfast", append: false)
       expect(r.conflicts.flat_map { |_, es| es }).to eq([ meal ])
-      r = MealPlans::AddEntries.call(user:, recipe:, from: tomorrow, days: 1, meal_type: "breakfast", replace: true)
+      r = MealPlans::AddEntries.call(user:, recipe:, from: tomorrow, days: 1, meal_type: "breakfast", replace: true, append: false)
       expect(r).to be_success
       expect(MealPlanEntry.where(planned_on: tomorrow, meal_type: "breakfast").pluck(:product_id).compact).to eq([ eggs.id ])
     end

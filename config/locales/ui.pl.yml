@@ -616,7 +616,7 @@ pl:
     back: "‹ Wróć do planu"
     heading: "Dodaj: %{meal}"
     days: "Na ile dni?"
-    snack_note: "Przekąski dodają się obok innych, bez limitu."
+    snack_note: "Posiłek dodaje się obok innych w tej porze dnia, bez limitu. Zamienić możesz go na wpisie."
     submit: "Dodaj do planu"
     search: "Szukaj przepisu"
     none: "Brak przepisów w tej kategorii."

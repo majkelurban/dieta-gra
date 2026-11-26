@@ -113,28 +113,13 @@ RSpec.describe "Adding meals to the plan", type: :request do
       expect(user.meal_plan_entries.count).to eq(0)
     end
 
-    it "asks before replacing and replaces only after the confirmation" do
+    it "adds next to a meal already in the slot, without asking" do
       old = create_plan_entry(user:, recipe: bowl, planned_on: today, meal_type: "lunch")
       add(days: 2)
-      expect(response).to have_http_status(:ok)
-      doc = Nokogiri::HTML(response.body)
-      expect(doc.css("[data-conflicts] li").size).to eq(1)
-      expect(user.meal_plan_entries.pluck(:id)).to eq([ old.id ])
-
-      ids = doc.css("input[name='confirmed_ids[]']").map { _1["value"] }
-      expect(ids).to eq([ old.id ])
-      add(days: 2, replace: "1", confirmed_ids: ids)
       expect(response).to redirect_to(root_path(date: today))
-      expect(user.meal_plan_entries.pluck(:planned_on)).to match_array([ today, today + 1 ])
-      expect(MealPlanEntry.exists?(old.id)).to be(false)
-    end
-
-    it "does not replace entries that appeared after the confirmation page" do
-      add(days: 1)
-      appeared = create_plan_entry(user:, recipe: bowl, planned_on: today + 5, meal_type: "lunch")
-      post meal_additions_path, params: { recipe_id: bowl.id, meal_type: "lunch", date: (today + 5).iso8601, days: 1, replace: "1", confirmed_ids: [ SecureRandom.uuid ] }
-      expect(response).to have_http_status(:ok)
-      expect(MealPlanEntry.exists?(appeared.id)).to be(true)
+      expect(MealPlanEntry.exists?(old.id)).to be(true)
+      expect(user.meal_plan_entries.where(meal_type: "lunch").count).to eq(3)
+      expect(user.meal_plan_entries.where(planned_on: today, meal_type: "lunch").count).to eq(2)
     end
 
     it "adds snacks without limit and without questions" do
@@ -143,12 +128,12 @@ RSpec.describe "Adding meals to the plan", type: :request do
       expect(user.meal_plan_entries.where(meal_type: "snack").count).to eq(2)
     end
 
-    it "mentions skipped days that already have an eaten entry" do
+    it "adds also on a day where the slot already has an eaten meal" do
       eaten = create_plan_entry(user:, recipe: bowl, planned_on: today, meal_type: "lunch")
       MealPlans::MarkEaten.call(user:, entry: eaten)
       add(days: 2)
-      expect(response).to have_http_status(:ok).or redirect_to(root_path(date: today))
-      expect(user.meal_plan_entries.where(planned_on: today).count).to eq(1)
+      expect(response).to redirect_to(root_path(date: today))
+      expect(user.meal_plan_entries.where(planned_on: today).count).to eq(2)
     end
 
     it "returns 404 for a recipe the user cannot see" do
@@ -191,16 +176,6 @@ RSpec.describe "Adding meals to the plan", type: :request do
       expect(user.meal_plan_entries.count).to eq(1)
     end
 
-    it "asks again when replace is sent without confirmed ids, and does not replace a snack" do
-      old = create_plan_entry(user:, recipe: bowl, planned_on: today, meal_type: "lunch")
-      post meal_additions_path, params: { recipe_id: bowl.id, meal_type: "lunch", date: today.iso8601, days: 1, replace: "1" }
-      expect(response).to have_http_status(:ok)
-      expect(MealPlanEntry.exists?(old.id)).to be(true)
-      create_plan_entry(user:, recipe: skyr, planned_on: today, meal_type: "snack")
-      post meal_additions_path, params: { recipe_id: skyr.id, meal_type: "snack", date: today.iso8601, days: 1, replace: "1" }
-      expect(user.meal_plan_entries.where(meal_type: "snack").count).to eq(2)
-    end
-
     it "returns 404 on create for a recipe the user cannot see" do
       hidden = create_recipe(author: create_user(email_address: "o@example.com"), name: "Hidden", meal_type: "lunch")
       post meal_additions_path, params: { recipe_id: hidden.id, meal_type: "lunch", date: today.iso8601, days: 1 }
@@ -238,11 +213,11 @@ RSpec.describe "Add or replace button on the plan", type: :request do
     Nokogiri::HTML(response.body).at_css("a[href='#{href}']").text.strip
   end
 
-  it "says Replace for a filled single slot and Add for empty slots and snacks" do
+  it "says Add for every slot, also a filled one" do
     create_plan_entry(user:, recipe:, meal_type: "lunch")
     create_plan_entry(user:, recipe:, meal_type: "snack")
     get root_path
-    expect(label_for("lunch")).to eq(I18n.t("plan.replace_meal"))
+    expect(label_for("lunch")).to eq(I18n.t("plan.add_meal"))
     expect(label_for("dinner")).to eq(I18n.t("plan.add_meal"))
     expect(label_for("snack")).to eq(I18n.t("plan.add_meal"))
   end
