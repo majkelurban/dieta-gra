@@ -1,6 +1,6 @@
 # Adding a recipe to the plan: browse recipes (search, tag filter), open one (photo, ingredients,
-# steps), pick a ready-made kcal variant and add it; confirm a replacement when the slot is
-# taken. The work itself is MealPlans::AddEntries.
+# steps), pick a ready-made kcal variant and add it next to what the slot already holds.
+# The work itself is MealPlans::AddEntries.
 class MealAdditionsController < ApplicationController
   MAX_TAG_FILTERS = 5
 
@@ -23,18 +23,14 @@ class MealAdditionsController < ApplicationController
     return render_error(:invalid_target) if target == :invalid
 
     result = MealPlans::AddEntries.call(user: Current.user, recipe:, from: @date, days: @days,
-                                        meal_type: @meal_type, target_kcal: target,
-                                        replace: params[:replace] == "1", confirmed_ids: confirmed_ids)
+                                        meal_type: @meal_type, target_kcal: target)
     respond_to_result(result)
   end
 
   private
 
   def respond_to_result(result)
-    if result.needs_confirmation?
-      @conflicts = result.conflicts
-      render :confirm
-    elsif result.success?
+    if result.success?
       redirect_to root_path(date: @date), notice: added_notice(result), status: :see_other
     else
       render_error(result.error)
@@ -82,8 +78,6 @@ class MealAdditionsController < ApplicationController
     target = BigDecimal(raw, exception: false)
     @variants.find { _1.target_kcal == target }&.target_kcal || :invalid
   end
-
-  def confirmed_ids = Array(params[:confirmed_ids]).map(&:to_s)
 
   def added_notice(result)
     notice = t("flash.additions.added", count: result.entries.size)

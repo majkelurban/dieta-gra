@@ -8,7 +8,7 @@ RSpec.describe MealPlans::AddEntries do
   let!(:dinner) { create_recipe(author: user, name: "Dinner", meal_type: "dinner").tap { |r| add_ingredient(recipe: r, product: chicken, grams: 100) } }
   let!(:soup) { create_recipe(author: user, name: "Soup", meal_type: "dinner").tap { |r| add_ingredient(recipe: r, product: chicken, grams: 100) } }
 
-  def call(**o) = described_class.call(user:, recipe: dinner, from: today, days: 3, **o)
+  def call(**o) = described_class.call(user:, recipe: dinner, from: today, days: 3, **{ append: false }.merge(o))
 
   it "plans the recipe on consecutive days in its slot" do
     res = call
