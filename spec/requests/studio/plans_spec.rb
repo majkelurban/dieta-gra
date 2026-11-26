@@ -53,7 +53,7 @@ RSpec.describe "Studio creator plans", type: :request do
     expect(p.entries.count).to eq(0)
   end
 
-  it "applies a public plan over the calendar as creator_plan entries, skipping occupied slots" do
+  it "applies a public plan over the calendar as creator_plan entries, next to meals already in the slot" do
     p = plan(days: 2)
     CreatorPlans::AddEntry.call(user: creator, plan: p, recipe_id: pub.id, day_index: 1, meal_type: "lunch")
     CreatorPlans::AddEntry.call(user: creator, plan: p, recipe_id: pub.id, day_index: 2, meal_type: "lunch")
@@ -66,7 +66,8 @@ RSpec.describe "Studio creator plans", type: :request do
     post apply_creator_plan_path(p), params: { from: start.iso8601 }
     expect(response).to have_http_status(:see_other)
     entries = plain.meal_plan_entries.where(source: "creator_plan")
-    expect(entries.map(&:planned_on)).to eq([ start + 1 ])
+    expect(entries.map(&:planned_on)).to match_array([ start, start + 1 ])
+    expect(plain.meal_plan_entries.where(planned_on: start, meal_type: "lunch").count).to eq(2)
     post apply_creator_plan_path(p), params: { from: (start + 400).iso8601 }
     expect(response).to redirect_to(creator_plan_path(p))
   end

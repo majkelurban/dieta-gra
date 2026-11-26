@@ -1,7 +1,7 @@
 module MealPlans
   # Lays a creator plan over the user's calendar starting on `from` (day 1 = from). Entries go in with
-  # source "creator_plan", so they stay swappable like any other. A slot that already has an entry that day is
-  # left alone and counted in `skipped` (nothing is replaced). All or nothing under the per-user lock.
+  # source "creator_plan", so they stay swappable like any other. A slot that already has an entry that day gets
+  # the plan's meal next to it (nothing is replaced, `skipped` stays 0). All or nothing under the per-user lock.
   # Errors: :user_required, :plan_not_visible, :invalid_date, :apply_failed.
   class ApplyCreatorPlan
     Result = Data.define(:entries, :skipped, :error) do
@@ -40,15 +40,10 @@ module MealPlans
     private
 
     def run(plan, from)
-      taken = MealPlanEntry.where(user_id: @user.id, planned_on: from...(from + plan.days_count), product_id: nil).pluck(:planned_on, :meal_type).to_set
       entries = []
       skipped = 0
       plan.entries.includes(:recipe).each do |e|
         date = from + (e.day_index - 1)
-        if taken.include?([ date, e.meal_type ]) && e.meal_type != "snack"
-          skipped += 1
-          next
-        end
         res = AddEntry.call(user: @user, recipe: e.recipe, planned_on: date, meal_type: e.meal_type, source: "creator_plan")
         return Result.new([], skipped, :apply_failed) unless res.success?
 
