@@ -6,5 +6,5 @@
   <rect x="106" y="203" width="20" height="106" rx="12" fill="#caa008"/>
   <rect x="386" y="203" width="20" height="106" rx="12" fill="#caa008"/>
   <rect x="181" y="246" width="150" height="8" rx="4" fill="#facc15"/>
-  <polygon points="381,69 391,106 428,116 391,126 381,163 371,126 334,116 371,106" fill="#facc15"/>
+  <polygon points="338,92 345,118 371,125 345,132 338,158 331,132 305,125 331,118" fill="#facc15"/>
 </svg>
