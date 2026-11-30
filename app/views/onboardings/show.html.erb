@@ -1,0 +1,51 @@
+<% content_for :title, t("onboarding.title") %>
+<% v = @values || {} %>
+<% val = ->(key, current = nil) { v.key?(key.to_s) ? v[key.to_s] : current } %>
+<% mode = val.(:goal_mode, @goal.goal_mode) %>
+<h1 class="text-2xl text-accent"><%= t("onboarding.title") %></h1>
+<p class="mt-1 text-muted"><%= t("onboarding.intro") %></p>
+
+<%= form_with url: onboarding_path, method: :patch, class: "mt-4 space-y-4", data: { turbo: false, onboarding_form: true } do %>
+  <section class="card space-y-3">
+    <h2 class="font-semibold"><%= t("onboarding.sections.required") %></h2>
+    <div><%= label_tag :weight_kg, t("onboarding.fields.weight_kg"), class: "text-sm" %><%= text_field_tag :weight_kg, val.(:weight_kg), inputmode: "decimal", required: true, placeholder: "80,5", class: "field w-28 block" %></div>
+    <div><%= label_tag :height_cm, t("onboarding.fields.height_cm"), class: "text-sm" %><%= text_field_tag :height_cm, val.(:height_cm, @goal.height_cm), inputmode: "numeric", required: true, placeholder: "175", class: "field w-28 block" %></div>
+    <div><%= label_tag :birth_year, t("onboarding.fields.birth_year"), class: "text-sm" %><%= text_field_tag :birth_year, val.(:birth_year, @goal.birth_year), inputmode: "numeric", required: true, placeholder: "1990", class: "field w-28 block" %></div>
+    <div><%= label_tag :sex, t("onboarding.fields.sex"), class: "text-sm" %>
+      <%= select_tag :sex, options_for_select([ [ t("body_profile.sexes.male"), "male" ], [ t("body_profile.sexes.female"), "female" ], [ t("body_profile.sexes.unspecified"), "unspecified" ] ], val.(:sex, @goal.sex)), class: "field block" %></div>
+  </section>
+
+  <section class="card space-y-3">
+    <h2 class="font-semibold"><%= t("onboarding.sections.goal") %></h2>
+    <div><%= label_tag :goal_mode, t("onboarding.fields.goal_mode"), class: "text-sm" %>
+      <%= select_tag :goal_mode, options_for_select(UserGoal::MODES.map { [ t("onboarding.modes.#{_1}"), _1 ] }, mode || "lose"), class: "field block w-full" %></div>
+    <div><%= label_tag :weight_goal_kg, t("onboarding.fields.weight_goal_kg"), class: "text-sm" %><%= text_field_tag :weight_goal_kg, val.(:weight_goal_kg, @goal.weight_goal_kg&.to_f), inputmode: "decimal", placeholder: "75", class: "field w-28 block" %>
+      <p class="mt-1 text-xs text-muted"><%= t("onboarding.hints.weight_goal") %></p></div>
+    <div>
+      <p class="text-sm"><%= t("onboarding.fields.training_days") %></p>
+      <div class="mt-1 flex flex-wrap gap-2" role="group">
+        <% picked = Array(v["training_days"] || @goal.training_days).map(&:to_i) %>
+        <% [ 1, 2, 3, 4, 5, 6, 0 ].each do |d| %>
+          <label class="has-[:checked]:border-accent has-[:checked]:bg-accent/10 flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-line px-3 text-sm">
+            <%= check_box_tag "training_days[]", d, picked.include?(d), id: "training_day_#{d}", class: "sr-only" %><%= t("onboarding.weekdays")[d] %>
+          </label>
+        <% end %>
+      </div>
+      <p class="mt-1 text-xs text-muted"><%= t("onboarding.hints.training_days") %></p>
+    </div>
+  </section>
+
+  <details class="card group">
+    <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold"><%= t("onboarding.sections.optional") %><span aria-hidden="true" class="transition group-open:rotate-90">›</span></summary>
+    <p class="mt-2 text-xs text-muted"><%= t("onboarding.hints.optional") %></p>
+    <div class="mt-3 space-y-3">
+      <% BodyMeasurement::CIRCUMFERENCES.each do |f| %>
+        <div><%= label_tag f, t("onboarding.fields.#{f}"), class: "text-sm" %><%= text_field_tag f, val.(f), inputmode: "decimal", class: "field w-28 block" %></div>
+      <% end %>
+      <div><%= label_tag :calorie_goal, t("onboarding.fields.calorie_goal"), class: "text-sm" %><%= text_field_tag :calorie_goal, val.(:calorie_goal), inputmode: "numeric", placeholder: t("onboarding.hints.auto"), class: "field w-28 block" %></div>
+      <div><%= label_tag :steps_goal, t("onboarding.fields.steps_goal"), class: "text-sm" %><%= text_field_tag :steps_goal, val.(:steps_goal), inputmode: "numeric", placeholder: "7000", class: "field w-28 block" %></div>
+    </div>
+  </details>
+
+  <%= submit_tag t("onboarding.submit"), data: { disable_with: t("onboarding.submit") }, class: "btn-primary w-full" %>
+<% end %>

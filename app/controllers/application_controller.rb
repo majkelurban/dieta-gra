@@ -1,5 +1,6 @@
 class ApplicationController < ActionController::Base
   include Authentication
+  before_action :require_onboarding
   after_action :stash_xp_toast
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
@@ -8,6 +9,11 @@ class ApplicationController < ActionController::Base
   stale_when_importmap_changes
 
   private
+
+  # A new account fills in the start survey first (goals, weight); guests never get here (authentication runs first).
+  def require_onboarding
+    redirect_to onboarding_path if Current.user && !Current.user.onboarded?
+  end
 
   # XP earned in this request is shown as a toast on the next page (most actions redirect).
   def stash_xp_toast

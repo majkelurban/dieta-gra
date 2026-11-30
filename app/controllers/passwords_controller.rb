@@ -1,6 +1,7 @@
 class PasswordsController < ApplicationController
   layout "auth"
   allow_unauthenticated_access
+  skip_before_action :require_onboarding
   before_action :set_user_by_token, only: %i[ edit update ]
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_password_path, alert: I18n.t("flash.passwords.try_again_later") }
 
