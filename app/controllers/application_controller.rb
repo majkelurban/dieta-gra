@@ -17,8 +17,9 @@ class ApplicationController < ActionController::Base
 
   # XP earned in this request is shown as a toast on the next page (most actions redirect).
   def stash_xp_toast
-    return unless response.redirect? && Current.xp_gained.to_i.positive?
+    return unless response.redirect?
 
-    flash[:xp] = { "xp" => Current.xp_gained, "level" => Current.level_up }
+    flash[:xp] = { "xp" => Current.xp_gained, "level" => Current.level_up } if Current.xp_gained.to_i.positive?
+    flash[:badges] = Array(Current.badges_gained).uniq if Current.badges_gained.present?
   end
 end
