@@ -11,7 +11,6 @@
 <%= render "profiles/link", path: supplements_path, icon: "💊", label: t("supplements.title"), data: { supplements_link: true } %>
 <% end %>
 <%= render "profiles/link", path: game_path, icon: "🎮", label: t("game.title"), data: { game_link: true } %>
-<%= render "profiles/link", path: creator_plans_path, icon: "📋", label: t("profile.links.creator_plans"), data: { creator_plans_link: true } %>
 <%= render "profiles/link", path: challenges_path, icon: "🏁", label: t("profile.links.challenges"), data: { challenges_link: true } %>
 <% if Current.user.can_edit_catalog? %>
 <%= render "profiles/link", path: studio_root_path, icon: "🛠️", label: "Studio", data: { studio_link: true } %>
