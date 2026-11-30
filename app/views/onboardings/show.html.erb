@@ -47,5 +47,5 @@
     </div>
   </details>
 
-  <%= submit_tag t("onboarding.submit"), class: "btn-primary w-full" %>
+  <%= submit_tag t("onboarding.submit"), data: { disable_with: t("onboarding.submit") }, class: "btn-primary w-full" %>
 <% end %>

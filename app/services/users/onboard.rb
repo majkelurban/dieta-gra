@@ -31,22 +31,32 @@ module Users
       missing << :weight_goal_kg if %w[lose lose_fast gain].include?(clean(:goal_mode)) && clean(:weight_goal_kg).nil?
       return failure(:missing, missing) if missing.any?
 
+      bad = bad_fields
+      return failure(:invalid, bad) if bad.any?
+
       weight = number(:weight_kg)
-      return failure(:invalid, [ :weight_kg ]) if weight.nil?
 
       goal = @user.user_goal || @user.build_user_goal
       goal.assign_attributes(profile_attributes(goal, weight))
       return failure(:invalid, goal.errors.attribute_names) unless goal.valid?
 
       measured = BodyMeasurement::CIRCUMFERENCES.to_h { [ _1, @params[_1] ] }.merge(weight_kg: @params[:weight_kg])
-      ActiveRecord::Base.transaction(requires_new: true) do
-        goal.save!
-        result = Measurements::Record.call(user: @user, **measured)
-        raise ActiveRecord::Rollback, "measurement" unless result.success?
+      failed = nil
+      @user.with_lock do
+        next if @user.onboarded?
 
-        @user.update!(onboarded_at: Time.current)
+        ActiveRecord::Base.transaction(requires_new: true) do
+          goal.save!
+          result = Measurements::Record.call(user: @user, **measured)
+          unless result.success?
+            failed = result.measurement&.errors&.attribute_names.presence || [ :weight_kg ]
+            raise ActiveRecord::Rollback
+          end
+
+          @user.update_column(:onboarded_at, Time.current)
+        end
       end
-      return failure(:invalid, [ :weight_kg ]) unless @user.reload.onboarded?
+      return failure(:invalid, failed) if failed
 
       Result.new(user: @user, error: nil, fields: [])
     end
@@ -73,6 +83,17 @@ module Users
       pace = [ pace, (weight * Energy::Target::MAX_WEEKLY_FRACTION).round(2) ].min if mode.start_with?("lose")
       delta = (mode == "gain" ? 1 : -1) * pace * Energy::Target::KCAL_PER_KG / 7.0
       [ (bmr * ACTIVITY + delta).round(-1), bmr.round, MIN_KCAL ].max.to_i
+    end
+
+    # Fields that were given but are not usable (not a number, or outside the allowed range).
+    def bad_fields
+      bad = %i[weight_kg weight_goal_kg].select { clean(_1) && number(_1).nil? }
+      bad += %i[height_cm birth_year steps_goal calorie_goal].select { clean(_1) && int(_1).nil? }
+      (BodyMeasurement::CIRCUMFERENCES + [ :weight_kg ]).each do |f|
+        value = number(f)
+        bad << f if value && !BodyMeasurement::RANGES.fetch(f).cover?(value)
+      end
+      bad.uniq
     end
 
     def days

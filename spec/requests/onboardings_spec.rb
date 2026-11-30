@@ -79,3 +79,26 @@ RSpec.describe "Onboarding for an existing account", type: :request do
     expect(response).to redirect_to(new_session_path)
   end
 end
+
+RSpec.describe "Onboarding input validation", type: :request do
+  let(:user) { create_user(onboarded: false) }
+  let(:valid) { { weight_kg: "100", height_cm: "168", birth_year: "1997", sex: "male", goal_mode: "lose", weight_goal_kg: "80" } }
+
+  before { sign_in(user) }
+
+  %w[height_cm birth_year weight_goal_kg steps_goal calorie_goal].each do |field|
+    it "rejects garbage in #{field}" do
+      patch onboarding_path, params: valid.merge(field => "abc")
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(user.reload).not_to be_onboarded
+    end
+  end
+
+  it "blames the circumference, not the weight, and saves nothing" do
+    patch onboarding_path, params: valid.merge(waist_cm: "5")
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("Talia")
+    expect(user.reload).not_to be_onboarded
+    expect(user.body_measurements).to be_empty
+  end
+end
