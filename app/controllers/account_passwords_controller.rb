@@ -1,14 +1,21 @@
 # Changes the signed-in user's password. Needs the current password; other sessions are signed out.
 class AccountPasswordsController < ApplicationController
+  rate_limit to: 10, within: 3.minutes, only: :update, with: -> { redirect_to profile_path, alert: t("account_password.errors.try_again_later"), status: :see_other }
+
   def update
     user = Current.user
-    if !user.authenticate(params[:current_password].to_s)
+    current, pw, conf = params.values_at(:current_password, :password, :password_confirmation)
+    return fail_with(:invalid) unless [ current, pw, conf ].all?(String)
+
+    if !user.authenticate(current)
       fail_with(:wrong_current)
-    elsif params[:password].to_s.length < User::MIN_PASSWORD_LENGTH
+    elsif pw.length < User::MIN_PASSWORD_LENGTH
       fail_with(:too_short)
-    elsif params[:password] != params[:password_confirmation]
+    elsif pw.bytesize > 72
+      fail_with(:too_long)
+    elsif pw != conf
       fail_with(:mismatch)
-    elsif user.update(password: params[:password], password_confirmation: params[:password_confirmation])
+    elsif user.update(password: pw, password_confirmation: conf)
       user.sessions.where.not(id: Current.session.id).destroy_all
       redirect_to profile_path, notice: t("account_password.done"), status: :see_other
     else

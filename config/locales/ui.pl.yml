@@ -1102,3 +1102,5 @@ pl:
       too_short: "Nowe hasło jest za krótkie (min. %{min} znaków)."
       mismatch: "Nowe hasła nie są takie same."
       invalid: "Nie udało się zmienić hasła."
+      too_long: "Nowe hasło jest za długie (max 72 bajty, polskie litery liczą się podwójnie)."
+      try_again_later: "Za dużo prób. Spróbuj za kilka minut."

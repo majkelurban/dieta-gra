@@ -31,6 +31,17 @@ RSpec.describe "Account password", type: :request do
     expect(user.reload.authenticate("secret123")).to be_truthy
   end
 
+  it "rejects non-string parameters" do
+    patch account_password_path, params: { current_password: "secret123", password: { a: "xxxxxxxxxxxx" }, password_confirmation: { a: "xxxxxxxxxxxx" } }
+    expect(user.reload.authenticate("secret123")).to be_truthy
+  end
+
+  it "rejects a password over 72 bytes" do
+    long = "ł" * 40
+    patch account_password_path, params: good.merge(password: long, password_confirmation: long)
+    expect(user.reload.authenticate("secret123")).to be_truthy
+  end
+
   it "requires sign in" do
     delete session_path
     patch account_password_path, params: good

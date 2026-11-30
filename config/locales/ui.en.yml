@@ -1102,3 +1102,5 @@ en:
       too_short: "New password is too short (min. %{min} characters)."
       mismatch: "New passwords do not match."
       invalid: "Could not change the password."
+      too_long: "New password is too long (max 72 bytes)."
+      try_again_later: "Too many attempts. Try again in a few minutes."
