@@ -2,6 +2,8 @@ class User < ApplicationRecord
   ROLES = %w[user creator admin].freeze
 
   has_secure_password
+
+  def onboarded? = onboarded_at.present?
   has_many :sessions, dependent: :destroy
   has_one :user_goal, dependent: :destroy, inverse_of: :user
   has_many :user_modules, dependent: :destroy, inverse_of: :user

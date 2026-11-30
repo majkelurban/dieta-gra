@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_010146) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -680,6 +680,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_110000) do
     t.string "display_name", default: "", null: false
     t.string "role", default: "user", null: false
     t.string "time_zone", default: "Europe/Warsaw", null: false
+    t.datetime "onboarded_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.check_constraint "role::text = ANY (ARRAY['user'::character varying, 'creator'::character varying, 'admin'::character varying]::text[])", name: "users_role_check"
   end
