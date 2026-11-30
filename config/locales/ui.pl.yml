@@ -1090,3 +1090,15 @@ pl:
       right_thigh_cm: "Udo prawe (cm)"
       left_calf_cm: "Łydka lewa (cm)"
       right_calf_cm: "Łydka prawa (cm)"
+  account_password:
+    title: "Zmień hasło"
+    current: "Obecne hasło"
+    new: "Nowe hasło (min. %{min} znaków)"
+    confirm: "Powtórz nowe hasło"
+    save: "Zmień hasło"
+    done: "Hasło zmienione. Inne sesje wylogowane."
+    errors:
+      wrong_current: "Obecne hasło się nie zgadza."
+      too_short: "Nowe hasło jest za krótkie (min. %{min} znaków)."
+      mismatch: "Nowe hasła nie są takie same."
+      invalid: "Nie udało się zmienić hasła."

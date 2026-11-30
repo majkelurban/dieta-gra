@@ -40,6 +40,15 @@
     <%= submit_tag t("body_profile.save"), class: "btn-primary w-full" %>
   <% end %>
 </details>
+<details class="card mt-3 group" data-change-password>
+  <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold"><%= t("account_password.title") %><span aria-hidden="true" class="transition group-open:rotate-90">›</span></summary>
+  <%= form_with url: account_password_path, method: :patch, class: "mt-2 space-y-3", data: { turbo: false } do %>
+    <%= password_field_tag :current_password, nil, autocomplete: "current-password", required: true, maxlength: 72, placeholder: t("account_password.current"), class: "field block w-full" %>
+    <%= password_field_tag :password, nil, autocomplete: "new-password", required: true, minlength: User::MIN_PASSWORD_LENGTH, maxlength: 72, placeholder: t("account_password.new", min: User::MIN_PASSWORD_LENGTH), class: "field block w-full" %>
+    <%= password_field_tag :password_confirmation, nil, autocomplete: "new-password", required: true, maxlength: 72, placeholder: t("account_password.confirm"), class: "field block w-full" %>
+    <%= submit_tag t("account_password.save"), class: "btn-primary w-full" %>
+  <% end %>
+</details>
 <%= link_to pantry_items_path, class: "card mt-3 flex min-h-14 items-center justify-between gap-3", data: { pantry_link: true } do %>
   <span class="font-medium"><%= t("pantry.title") %></span><span class="text-muted" aria-hidden="true">›</span>
 <% end %>

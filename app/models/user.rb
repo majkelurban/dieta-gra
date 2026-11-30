@@ -2,6 +2,7 @@ class User < ApplicationRecord
   ROLES = %w[user creator admin].freeze
 
   has_secure_password
+  MIN_PASSWORD_LENGTH = 10
 
   def onboarded? = onboarded_at.present?
   has_many :sessions, dependent: :destroy
