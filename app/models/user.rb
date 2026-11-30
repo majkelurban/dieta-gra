@@ -10,6 +10,7 @@ class User < ApplicationRecord
   has_many :user_modules, dependent: :destroy, inverse_of: :user
   has_many :game_events, dependent: :destroy
   has_many :game_bosses, dependent: :destroy
+  has_many :achievements, class_name: "UserAchievement", dependent: :destroy, inverse_of: :user
   has_one :game_profile, class_name: "UserGameProfile", dependent: :destroy, inverse_of: :user
   has_many :pantry_items, dependent: :destroy, inverse_of: :user
   has_many :supplements, dependent: :destroy, inverse_of: :user

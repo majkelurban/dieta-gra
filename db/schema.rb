@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_010146) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_092028) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -620,6 +620,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_010146) do
     t.check_constraint "units_per_day > 0::numeric AND units_per_day <= 100::numeric", name: "supplements_units_per_day_check"
   end
 
+  create_table "user_achievements", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "slug", null: false
+    t.date "earned_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "slug"], name: "index_user_achievements_on_user_id_and_slug", unique: true
+    t.check_constraint "btrim(slug::text) <> ''::text AND char_length(slug::text) <= 64", name: "user_achievements_slug_check"
+  end
+
   create_table "user_game_profiles", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.integer "xp_total", default: 0, null: false
@@ -797,6 +807,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_010146) do
   add_foreign_key "supplement_logs", "supplements", on_delete: :cascade
   add_foreign_key "supplement_logs", "users", on_delete: :cascade
   add_foreign_key "supplements", "users", on_delete: :cascade
+  add_foreign_key "user_achievements", "users", on_delete: :cascade
   add_foreign_key "user_game_profiles", "users", on_delete: :cascade
   add_foreign_key "user_goals", "users", on_delete: :cascade
   add_foreign_key "user_modules", "users", on_delete: :cascade

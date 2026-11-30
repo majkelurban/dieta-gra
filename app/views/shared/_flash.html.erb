@@ -7,3 +7,8 @@
     <% if flash[:xp]["level"].present? %> · <%= t("game.level_up", level: flash[:xp]["level"], title: t("game.titles")[Game::Level.title_index(flash[:xp]["level"].to_i)]) %><% end %>
   </div>
 <% end %>
+<% if flash[:badges].present? %>
+  <div class="mb-3 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-sm text-accent" role="status" data-turbo-temporary data-badge-toast>
+    🏅 <%= t("game.unlocked", names: Array(flash[:badges]).filter_map { |slug| t("game.badges.names.#{slug}") if Game::Achievements::BY_SLUG.key?(slug) }.join(", ")) %>
+  </div>
+<% end %>
