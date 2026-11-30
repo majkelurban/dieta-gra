@@ -1,7 +1,8 @@
 module Game
   # The badge catalogue and the check that hands them out. Badges are computed from existing data, only the earned ones
   # are stored (UserAchievement) and they are never taken back: no penalties. They pay no XP.
-  # Called after every award or revoke (Game::Hooks.sync), a no-op when the module is off. Safe to call any number of times.
+  # Called after every award (Game::Hooks.sync) and after the bosses are rebuilt; a no-op when the module is off. Safe to call
+  # any number of times; it stops early when everything is earned and evaluates only the badges still pending.
   class Achievements
     Badge = Data.define(:slug, :rarity, :hidden, :rule)
 
@@ -41,7 +42,7 @@ module Game
 
     # Everything the rules look at, each fact read lazily once.
     class Facts
-      NIGHT_HOUR = 23
+      COUNTED_KINDS = %w[list_finished workout_finished personal_record measurement].freeze
 
       def initialize(user)
         @user = user
@@ -61,16 +62,15 @@ module Game
 
       def waist_change = @waist_change ||= (Measurements::Compare.call(user: @user)[:waist_cm]&.fetch(:delta) || 0)
 
-      # Meals logged late in the evening, by the user's own clock (the time the entry was made, not the day it is for).
+      # Meals logged between 23:00 and 04:59 by the user's own clock (the time the entry was made, not the day it is for).
       def night_meals
-        @night_meals ||= @user.food_log_entries.where(kind: %w[recipe product]).pluck(:created_at).count do |at|
-          at.in_time_zone(@user.time_zone).hour >= NIGHT_HOUR
-        end
+        @night_meals ||= @user.food_log_entries.where(kind: %w[recipe product])
+          .where("EXTRACT(HOUR FROM created_at AT TIME ZONE 'UTC' AT TIME ZONE ?) NOT BETWEEN 5 AND 22", @user.time_zone).count
       end
 
       private
 
-      def counts = @counts ||= @user.game_events.group(:kind).count
+      def counts = @counts ||= @user.game_events.where(kind: COUNTED_KINDS).group(:kind).count
     end
 
     # Returns the badges earned by this call.
@@ -84,6 +84,8 @@ module Game
       return [] unless @user&.module_enabled?(:gamification)
 
       have = @user.achievements.pluck(:slug).to_set
+      return [] if have.size >= CATALOGUE.size
+
       facts = Facts.new(@user)
       today = FoodLog::Entries.today_for(@user)
       CATALOGUE.filter_map do |badge|
@@ -99,7 +101,7 @@ module Game
       UserAchievement.transaction(requires_new: true) { @user.achievements.create!(slug: badge.slug, earned_on: today) }
       Current.badges_gained = Array(Current.badges_gained) + [ badge.slug ]
       badge
-    rescue ActiveRecord::RecordNotUnique
+    rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
       nil
     end
   end

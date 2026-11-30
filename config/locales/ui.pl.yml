@@ -352,6 +352,8 @@ pl:
     badges:
       title: "Odznaki"
       count: "%{earned} z %{total}"
+      state_earned: "Zdobyta"
+      state_locked: "Zablokowana"
       secret: "Ukryta odznaka"
       secret_hint: "Odkryjesz ją, gdy ją zdobędziesz."
       rarity:
@@ -414,7 +416,7 @@ pl:
         first_boss: "Pokonaj pierwszego bossa."
         bosses_5: "Pokonaj 5 bossów."
         level_10: "Osiągnij 10. poziom."
-        night_owl: "Zapisz posiłek po 23:00."
+        night_owl: "Zapisz posiłek po 23:00 (do 4:59)."
         first_cheat: "Wykorzystaj pierwszego cheat meala."
     unlocked: "Nowa odznaka: %{names}"
     bosses:

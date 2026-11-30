@@ -352,6 +352,8 @@ en:
     badges:
       title: "Badges"
       count: "%{earned} of %{total}"
+      state_earned: "Earned"
+      state_locked: "Locked"
       secret: "Hidden badge"
       secret_hint: "You will find out when you earn it."
       rarity:
@@ -414,7 +416,7 @@ en:
         first_boss: "Defeat your first boss."
         bosses_5: "Defeat 5 bosses."
         level_10: "Reach level 10."
-        night_owl: "Log a meal after 11 pm."
+        night_owl: "Log a meal between 11 pm and 5 am."
         first_cheat: "Use your first cheat meal."
     unlocked: "New badge: %{names}"
     bosses:

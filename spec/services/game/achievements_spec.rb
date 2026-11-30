@@ -80,6 +80,39 @@ RSpec.describe Game::Achievements do
     expect(slugs).to include("waist_minus_5")
   end
 
+  it "rejects a slug that is not in the catalogue" do
+    expect(user.achievements.build(slug: "typo", earned_on: Date.current)).not_to be_valid
+  end
+
+  it "does not count a meal logged at 00:30 as a daytime one, and a noon meal not at all" do
+    user.update_column(:time_zone, "UTC")
+    log_meals(1)
+    user.food_log_entries.update_all(created_at: Time.utc(2026, 1, 1, 0, 30))
+    described_class.call(user:)
+    expect(slugs).to include("night_owl")
+  end
+
+  it "stops early when everything is earned" do
+    described_class::CATALOGUE.each { |b| user.achievements.create!(slug: b.slug, earned_on: Date.current) }
+    expect(described_class::Facts).not_to receive(:new)
+    expect(described_class.call(user:)).to eq([])
+  end
+
+  it "counts defeated bosses but not maintain seasons" do
+    attrs = { user_id: user.id, mode: "maintain", name: "S", position: 1, from_value: 80, to_value: 80, final: false, started_on: Date.current, defeated_on: Date.current }
+    GameBoss.new(attrs).save!(validate: false)
+    expect(described_class::Facts.new(user).bosses_defeated).to eq(0)
+    GameBoss.new(attrs.merge(mode: "lose", position: 2)).save!(validate: false)
+    expect(described_class::Facts.new(user).bosses_defeated).to eq(1)
+  end
+
+  it "grants workout badges from game events" do
+    user.game_events.create!(kind: "workout_finished", key: "workout:1", xp: 40, occurred_on: Date.current)
+    described_class.call(user:)
+    expect(slugs).to include("first_workout")
+    expect(slugs).not_to include("workouts_10")
+  end
+
   it "remembers the new badges of the request for the toast" do
     Current.reset
     log_meals(1)

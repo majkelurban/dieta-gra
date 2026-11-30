@@ -20,6 +20,6 @@ class ApplicationController < ActionController::Base
     return unless response.redirect?
 
     flash[:xp] = { "xp" => Current.xp_gained, "level" => Current.level_up } if Current.xp_gained.to_i.positive?
-    flash[:badges] = Array(Current.badges_gained) if Current.badges_gained.present?
+    flash[:badges] = Array(Current.badges_gained).uniq if Current.badges_gained.present?
   end
 end

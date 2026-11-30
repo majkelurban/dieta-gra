@@ -37,10 +37,8 @@ module Game
       def bosses(user)
         return unless user&.module_enabled?(:gamification)
 
-        safely do
-          Bosses.call(user:)
-          Achievements.call(user:)
-        end
+        safely { Bosses.call(user:) }
+        safely { Achievements.call(user:) }
       end
 
       # Half of the steps goal pays 10 XP, the whole goal 20. Recounted on every save, so correcting steps down takes XP back.
@@ -70,14 +68,14 @@ module Game
       def revoke(user, key, date = nil)
         safely do
           Revoke.call(user:, key:)
-          sync(user, date)
+          sync(user, date, badges: false)
         end
       end
 
       # Quests of the day the change belongs to and of today (a past-day edit must not leave stale quest XP).
-      def sync(user, date)
+      def sync(user, date, badges: true)
         [ date, today(user) ].compact.uniq.each { SyncQuests.call(user:, date: _1) }
-        Achievements.call(user:)
+        safely { Achievements.call(user:) } if badges
       end
 
       def safely

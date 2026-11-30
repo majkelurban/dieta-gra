@@ -93,17 +93,17 @@
   <% end %>
   <div class="card mt-3" data-game-badges>
     <div class="flex items-baseline justify-between gap-3">
-      <h2 class="font-semibold"><%= t("game.badges.title") %></h2>
+      <h2 id="badges-title" class="font-semibold"><%= t("game.badges.title") %></h2>
       <span class="text-xs text-muted"><%= t("game.badges.count", earned: @earned.size, total: Game::Achievements::CATALOGUE.size) %></span>
     </div>
-    <ul class="mt-3 grid grid-cols-2 gap-2">
+    <ul class="mt-3 grid grid-cols-2 gap-2" aria-labelledby="badges-title">
       <% Game::Achievements::CATALOGUE.each do |badge| %>
         <% got = @earned[badge.slug] %>
-        <li class="rounded-xl border p-3 <%= got ? Game::Achievements::RARITY_CLASSES.fetch(badge.rarity) : "border-line opacity-60" %>" data-badge="<%= badge.slug %>" data-earned="<%= got.present? %>">
-          <p class="text-2xl <%= "grayscale" unless got %>" aria-hidden="true"><%= got ? t("game.badges.icons.#{badge.slug}") : "🔒" %></p>
-          <p class="mt-1 text-sm font-semibold"><%= got || !badge.hidden ? t("game.badges.names.#{badge.slug}") : t("game.badges.secret") %></p>
+        <li class="rounded-xl border p-3 <%= got ? Game::Achievements::RARITY_CLASSES.fetch(badge.rarity) : "border-line" %>" data-badge="<%= got || !badge.hidden ? badge.slug : "hidden" %>" data-earned="<%= got.present? %>">
+          <p class="text-2xl <%= "opacity-40 grayscale" unless got %>" aria-hidden="true"><%= got ? t("game.badges.icons.#{badge.slug}") : "🔒" %></p>
+          <p class="mt-1 text-sm font-semibold"><span class="sr-only"><%= t(got ? "game.badges.state_earned" : "game.badges.state_locked") %>: </span><%= got || !badge.hidden ? t("game.badges.names.#{badge.slug}") : t("game.badges.secret") %></p>
           <p class="text-xs text-muted"><%= got || !badge.hidden ? t("game.badges.hints.#{badge.slug}") : t("game.badges.secret_hint") %></p>
-          <p class="mt-1 text-xs text-muted"><%= t("game.badges.rarity.#{badge.rarity}") %><%= " · #{l(got.earned_on, format: :short)}" if got %></p>
+          <p class="mt-1 text-xs text-muted"><%= t("game.badges.rarity.#{badge.rarity}") if got || !badge.hidden %><%= " · #{l(got.earned_on, format: :short)}" if got %></p>
         </li>
       <% end %>
     </ul>

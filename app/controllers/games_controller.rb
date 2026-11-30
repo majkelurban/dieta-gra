@@ -16,7 +16,7 @@ class GamesController < ApplicationController
       @boss_best = game_bosses.progress_value(live&.mode) if live && live.mode != "maintain"
       @season_days = game_bosses.season_days(live) if live&.mode == "maintain"
     end
-    @earned = Current.user.achievements.index_by(&:slug) if @enabled
+    @earned = Current.user.achievements.index_by(&:slug).slice(*Game::Achievements::BY_SLUG.keys) if @enabled
     @training_days = Current.user.user_goal&.training_days.to_a
   end
 
