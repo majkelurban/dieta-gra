@@ -4,34 +4,21 @@
   <p class="text-muted"><%= Current.user.email_address %></p>
   <%= button_to t("profile.sign_out"), session_path, method: :delete, class: "btn-ghost mt-4" %>
 </div>
-<%= link_to creator_plans_path, class: "card mt-3 flex min-h-14 items-center justify-between gap-3", data: { creator_plans_link: true } do %>
-  <span class="font-medium"><%= t("profile.links.creator_plans") %></span><span class="text-muted" aria-hidden="true">›</span>
-<% end %>
-<%= link_to challenges_path, class: "card mt-3 flex min-h-14 items-center justify-between gap-3", data: { challenges_link: true } do %>
-  <span class="font-medium"><%= t("profile.links.challenges") %></span><span class="text-muted" aria-hidden="true">›</span>
-<% end %>
-<% if Current.user.can_edit_catalog? %>
-<%= link_to studio_root_path, class: "card mt-3 flex min-h-14 items-center justify-between gap-3", data: { studio_link: true } do %>
-  <span class="font-medium">Studio</span><span class="text-muted" aria-hidden="true">›</span>
-<% end %>
-<% end %>
-<%= link_to game_path, class: "card mt-3 flex min-h-14 items-center justify-between gap-3", data: { game_link: true } do %>
-  <span class="font-medium"><%= t("game.title") %></span><span class="text-muted" aria-hidden="true">›</span>
-<% end %>
-<%= link_to shopping_lists_path, class: "card mt-3 flex min-h-14 items-center justify-between gap-3", data: { shopping_link: true } do %>
-  <span class="font-medium"><%= t("shopping.title") %></span><span class="text-muted" aria-hidden="true">›</span>
-<% end %>
+<%= render "profiles/link", path: pantry_items_path, icon: "🥫", label: t("pantry.title"), data: { pantry_link: true } %>
+<%= render "profiles/link", path: shopping_lists_path, icon: "🛒", label: t("shopping.title"), data: { shopping_link: true } %>
+<%= render "profiles/link", path: measurements_path, icon: "📏", label: t("measurements.title"), data: { measurements_link: true } %>
 <% if Current.user.module_enabled?(:supplements) %>
-<%= link_to supplements_path, class: "card mt-3 flex min-h-14 items-center justify-between gap-3", data: { supplements_link: true } do %>
-  <span class="font-medium"><%= t("supplements.title") %></span><span class="text-muted" aria-hidden="true">›</span>
+<%= render "profiles/link", path: supplements_path, icon: "💊", label: t("supplements.title"), data: { supplements_link: true } %>
 <% end %>
-<% end %>
-<%= link_to measurements_path, class: "card mt-3 flex min-h-14 items-center justify-between gap-3", data: { measurements_link: true } do %>
-  <span class="font-medium"><%= t("measurements.title") %></span><span class="text-muted" aria-hidden="true">›</span>
+<%= render "profiles/link", path: game_path, icon: "🎮", label: t("game.title"), data: { game_link: true } %>
+<%= render "profiles/link", path: creator_plans_path, icon: "📋", label: t("profile.links.creator_plans"), data: { creator_plans_link: true } %>
+<%= render "profiles/link", path: challenges_path, icon: "🏁", label: t("profile.links.challenges"), data: { challenges_link: true } %>
+<% if Current.user.can_edit_catalog? %>
+<%= render "profiles/link", path: studio_root_path, icon: "🛠️", label: "Studio", data: { studio_link: true } %>
 <% end %>
 <% g = Current.user.user_goal %>
 <details class="card mt-3 group" data-body-profile>
-  <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold"><%= t("body_profile.title") %><span aria-hidden="true" class="transition group-open:rotate-90">›</span></summary>
+  <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold"><span class="flex items-center gap-3"><span class="flex size-9 items-center justify-center rounded-xl bg-surface-2 text-xl" aria-hidden="true">🧍</span><%= t("body_profile.title") %></span><span aria-hidden="true" class="transition group-open:rotate-90">›</span></summary>
   <p class="mt-2 text-xs text-muted"><%= t("body_profile.why") %></p>
   <%= form_with url: body_profile_path, method: :patch, class: "mt-2 space-y-3" do %>
     <div><%= label_tag :height_cm, t("body_profile.height"), class: "text-sm" %><%= text_field_tag :height_cm, g&.height_cm, inputmode: "numeric", placeholder: "175", class: "field w-28 block" %></div>
@@ -41,7 +28,7 @@
   <% end %>
 </details>
 <details class="card mt-3 group" data-change-password>
-  <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold"><%= t("account_password.title") %><span aria-hidden="true" class="transition group-open:rotate-90">›</span></summary>
+  <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold"><span class="flex items-center gap-3"><span class="flex size-9 items-center justify-center rounded-xl bg-surface-2 text-xl" aria-hidden="true">🔑</span><%= t("account_password.title") %></span><span aria-hidden="true" class="transition group-open:rotate-90">›</span></summary>
   <%= form_with url: account_password_path, method: :patch, class: "mt-2 space-y-3", data: { turbo: false } do %>
     <%= password_field_tag :current_password, nil, autocomplete: "current-password", required: true, maxlength: 72, placeholder: t("account_password.current"), class: "field block w-full" %>
     <%= password_field_tag :password, nil, autocomplete: "new-password", required: true, minlength: User::MIN_PASSWORD_LENGTH, maxlength: 72, placeholder: t("account_password.new", min: User::MIN_PASSWORD_LENGTH), class: "field block w-full" %>
@@ -49,6 +36,3 @@
     <%= submit_tag t("account_password.save"), class: "btn-primary w-full" %>
   <% end %>
 </details>
-<%= link_to pantry_items_path, class: "card mt-3 flex min-h-14 items-center justify-between gap-3", data: { pantry_link: true } do %>
-  <span class="font-medium"><%= t("pantry.title") %></span><span class="text-muted" aria-hidden="true">›</span>
-<% end %>
