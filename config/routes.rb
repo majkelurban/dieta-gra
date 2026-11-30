@@ -103,5 +103,6 @@ Rails.application.routes.draw do
   resources :activity_logs, only: %i[create destroy]
   resources :recipes, only: :index
   resource :profile, only: :show
+  resource :account_password, only: :update
   resource :game, only: %i[show update]
 end

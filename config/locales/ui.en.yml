@@ -1090,3 +1090,17 @@ en:
       right_thigh_cm: "Right thigh (cm)"
       left_calf_cm: "Left calf (cm)"
       right_calf_cm: "Right calf (cm)"
+  account_password:
+    title: "Change password"
+    current: "Current password"
+    new: "New password (min. %{min} characters)"
+    confirm: "Repeat new password"
+    save: "Change password"
+    done: "Password changed. Other sessions signed out."
+    errors:
+      wrong_current: "Current password is wrong."
+      too_short: "New password is too short (min. %{min} characters)."
+      mismatch: "New passwords do not match."
+      invalid: "Could not change the password."
+      too_long: "New password is too long (max 72 bytes)."
+      try_again_later: "Too many attempts. Try again in a few minutes."
