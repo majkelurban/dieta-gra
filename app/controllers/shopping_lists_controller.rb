@@ -66,7 +66,7 @@ class ShoppingListsController < ApplicationController
       q = f["quantity"].to_s.strip.tr(",", ".")
       quantity = q.empty? ? nil : (q.match?(/\A\d{1,6}(\.\d{1,2})?\z/) ? BigDecimal(q) : :bad)
       date = f["expires_on"].to_s.strip.empty? ? nil : (Date.iso8601(f["expires_on"].to_s) rescue :bad)
-      return nil if quantity == :bad || date == :bad || quantity&.zero?
+      return nil if quantity == :bad || date == :bad
 
       [ id.to_s, { quantity:, expires_on: date } ]
     end

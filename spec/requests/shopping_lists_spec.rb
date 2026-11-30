@@ -139,6 +139,17 @@ RSpec.describe "Shopping lists, finishing shopping", type: :request do
     expect(list.reload.status).to eq("open")
   end
 
+  it "zero amount keeps the item out of the pantry, a partial amount adds only that much" do
+    patch shopping_list_item_path(list, item)
+    post complete_shopping_list_path(list), params: { items: { item.id => { quantity: "0", expires_on: "" } } }
+    expect(flash[:alert]).to be_blank
+    expect(user.pantry_items.count).to eq(0)
+    post complete_shopping_list_path(list), params: { items: { item.id => { quantity: "30", expires_on: "" } } }
+    expect(user.pantry_items.sole.quantity).to eq(30)
+    post complete_shopping_list_path(list), params: { items: { item.id => { quantity: "0", expires_on: "" } } }
+    expect(user.pantry_items.count).to eq(0)
+  end
+
   it "blank amount falls back to the planned one, junk is rejected, manual items are skipped" do
     patch shopping_list_item_path(list, item)
     post complete_shopping_list_path(list), params: { items: { item.id => { quantity: "abc", expires_on: "" } } }

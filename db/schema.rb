@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_092028) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -555,7 +555,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_092028) do
     t.date "stocked_expires_on"
     t.index ["product_id"], name: "index_shopping_list_items_on_product_id"
     t.index ["shopping_list_id"], name: "index_shopping_list_items_on_shopping_list_id"
-    t.check_constraint "bought_quantity IS NULL OR bought_quantity > 0::numeric AND bought_quantity <= 1000000::numeric", name: "shopping_list_items_bought_quantity_check"
+    t.check_constraint "bought_quantity IS NULL OR bought_quantity >= 0::numeric AND bought_quantity <= 1000000::numeric", name: "shopping_list_items_bought_quantity_check"
     t.check_constraint "btrim(name::text) <> ''::text AND char_length(name::text) <= 255", name: "shopping_list_items_name_check"
     t.check_constraint "quantity IS NULL OR quantity > 0::numeric AND quantity <= 1000000::numeric", name: "shopping_list_items_quantity_check"
     t.check_constraint "unit::text = ANY (ARRAY['g'::character varying, 'piece'::character varying]::text[])", name: "shopping_list_items_unit_check"
