@@ -24,12 +24,21 @@ RSpec.describe MealPlans::CopyDay do
     expect(copied["snack"]).to have_attributes(product_id: product.id, grams: 150)
   end
 
-  it "limits to the asked meal types and leaves taken slots alone" do
-    create_plan_entry(user:, recipe:, planned_on: next_day, meal_type: "lunch")
+  it "adds next to what a taken slot already holds and limits to the asked meal types" do
+    old = create_plan_entry(user:, recipe:, planned_on: next_day, meal_type: "lunch")
     result = call
-    expect(result.skipped).to eq([ "lunch" ])
-    expect(result.entries.map(&:meal_type)).to eq([ "snack" ])
+    expect(result.skipped).to be_empty
+    expect(result.entries.map(&:meal_type)).to match_array(%w[lunch snack])
+    expect(MealPlanEntry.exists?(old.id)).to be(true)
+    expect(MealPlanEntry.where(planned_on: next_day, meal_type: "lunch").count).to eq(2)
     expect(call(meal_types: [ "breakfast" ]).entries).to be_empty
+  end
+
+  it "puts the copy after what the slot already holds" do
+    old = create_plan_entry(user:, recipe:, planned_on: next_day, meal_type: "lunch")
+    copied = call.entries.find { _1.meal_type == "lunch" }
+    ids = MealPlanEntry.where(planned_on: next_day, meal_type: "lunch").order(:position).map(&:id)
+    expect(ids).to eq([ old.id, copied.id ])
   end
 
   it "refuses bad input without changing anything" do
