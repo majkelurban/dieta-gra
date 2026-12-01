@@ -12,6 +12,6 @@ class ShoppingListItem < ApplicationRecord
 
   validates :name, presence: true, length: { maximum: 255 }
   validates :unit, inclusion: { in: UNITS }
-  validates :bought_quantity, numericality: { greater_than: 0, less_than_or_equal_to: 1_000_000 }, allow_nil: true
+  validates :bought_quantity, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 1_000_000 }, allow_nil: true
   validates :quantity, numericality: { greater_than: 0, less_than_or_equal_to: 1_000_000 }, allow_nil: true
 end

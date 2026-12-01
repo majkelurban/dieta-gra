@@ -10,7 +10,7 @@ pl:
   shopping:
     finish: "Zakończ zakupy"
     back_to_list: "Wróć do listy"
-    finish_hint: "Wpisz, ile faktycznie kupiłeś, i datę ważności (opcjonalnie, można dodać później w Spiżarni). Zapis dodaje do spiżarni. Listę można potem poprawić i zapisać ponownie."
+    finish_hint: "Wpisz, ile faktycznie kupiłeś (0 = mam w domu, nie dodawaj do spiżarni), i datę ważności (opcjonalnie, można dodać później w Spiżarni). Zapis dodaje do spiżarni. Listę można potem poprawić i zapisać ponownie."
     planned: "planowane"
     finish_empty: "Nic nie jest odhaczone. Zapis zabierze ze spiżarni to, co wcześniej stąd dodano."
     finish_save: "Dodaj do spiżarni"

@@ -10,7 +10,7 @@ en:
   shopping:
     finish: "Finish shopping"
     back_to_list: "Back to the list"
-    finish_hint: "Enter what you actually bought and an optional expiry date (can be added later in the pantry). Saving adds to the pantry. You can fix the list and save again."
+    finish_hint: "Enter what you actually bought (0 = already at home, do not add to the pantry) and an optional expiry date (can be added later in the pantry). Saving adds to the pantry. You can fix the list and save again."
     planned: "planned"
     finish_empty: "Nothing is ticked. Saving will take back what was added from here earlier."
     finish_save: "Add to pantry"
