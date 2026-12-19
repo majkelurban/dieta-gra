@@ -1,7 +1,12 @@
 require "rails_helper"
 
 RSpec.describe Game::Achievements do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:user) { create_user }
+
+  # Meals are created "now"; pin the clock to midday so the night-owl window (23:00-04:59) cannot leak into these specs.
+  around { |example| travel_to(Time.zone.now.change(hour: 12)) { example.run } }
 
   def slugs = user.achievements.reload.pluck(:slug)
 
@@ -10,7 +15,7 @@ RSpec.describe Game::Achievements do
   end
 
   def entry_attrs(i)
-    { user_id: user.id, eaten_on: Date.current, meal_type: "snack", kind: "product", name: "Apple #{i}", grams: 100, kcal: 50, protein: 0, fat: 0, carbs: 10 }
+    { user_id: user.id, eaten_on: Date.current, meal_type: "snack", kind: "product", name: "Apple #{i}", grams: 100, kcal: 50, protein: 0, fat: 0, carbs: 10, created_at: Time.current, updated_at: Time.current }
   end
 
   it "grants nothing for an empty account" do
