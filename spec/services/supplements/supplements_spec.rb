@@ -3,17 +3,17 @@ require "rails_helper"
 RSpec.describe "Supplements services" do
   let!(:user) { create_user }
 
-  def make(**attrs) = Supplements::Save.call(user:, name: "Vit D", **attrs).supplement
+  def make(**attrs) = Supplements::Save.call(user:, name: "Vit D", morning_units: "1", **attrs).supplement
 
   it "creates, rejects duplicates among active ones and blank names" do
-    expect(Supplements::Save.call(user:, name: " Vit  D ", stock: "30", units_per_day: "1,5").supplement).to have_attributes(name: "Vit D", stock: 30, units_per_day: 1.5)
+    expect(Supplements::Save.call(user:, name: " Vit  D ", stock: "30", morning_units: "1,5").supplement).to have_attributes(name: "Vit D", stock: 30, units_per_day: 1.5)
     expect(Supplements::Save.call(user:, name: "vit d")).not_to be_success
     expect(Supplements::Save.call(user:, name: " ")).not_to be_success
     expect(Supplements::Save.call(user:, name: "X", stock: "")).to be_success
   end
 
   it "ticks and unticks, moving the stock and refusing old dates" do
-    s = make(stock: "10", units_per_day: "2")
+    s = make(stock: "10", morning_units: "2")
     expect(Supplements::Toggle.call(user:, supplement: s)).to be_success
     expect(s.reload.stock).to eq(8)
     expect(Supplements::Toggle.call(user:, supplement: s)).to be_success
@@ -24,7 +24,7 @@ RSpec.describe "Supplements services" do
   end
 
   it "never takes the stock below zero and gives back only what was taken" do
-    s = make(stock: "1", units_per_day: "2")
+    s = make(stock: "1", morning_units: "2")
     Supplements::Toggle.call(user:, supplement: s)
     expect(s.reload.stock).to eq(0)
     Supplements::Toggle.call(user:, supplement: s)
@@ -39,7 +39,7 @@ RSpec.describe "Supplements services" do
   end
 
   it "warns when the days left drop to the threshold" do
-    s = make(stock: "14", units_per_day: "2", reorder_days: "7")
+    s = make(stock: "14", morning_units: "1", evening_units: "1", reorder_days: "7")
     expect(s.days_left).to eq(7)
     expect(Supplements::DayStatus.call(user:).low).to eq([ s ])
     Supplements::Restock.call(user:, supplement: s, quantity: "10")
@@ -64,7 +64,7 @@ RSpec.describe "Supplements screen", type: :request do
   it "lists, ticks, warns about low stock and adds to a shopping list" do
     user = create_user
     sign_in(user)
-    s = Supplements::Save.call(user:, name: "Magnesium", stock: "3", units_per_day: "1").supplement
+    s = Supplements::Save.call(user:, name: "Magnesium", stock: "3", morning_units: "1").supplement
     list = user.shopping_lists.create!(name: "Week", from_date: Date.current, to_date: Date.current)
     get supplements_path
     doc = Nokogiri::HTML(response.body)
@@ -76,8 +76,8 @@ RSpec.describe "Supplements screen", type: :request do
     expect(list.items.sole.name).to eq("Magnesium")
     post restock_supplement_path(s, quantity: "30")
     expect(s.reload.stock).to eq(32)
-    patch supplement_path(s, supplement: { name: "Mg", time_of_day: "evening" })
-    expect(s.reload).to have_attributes(name: "Mg", time_of_day: "evening")
+    patch supplement_path(s, supplement: { name: "Mg", morning_units: "0", evening_units: "1" })
+    expect(s.reload).to have_attributes(name: "Mg", slots: %w[evening])
     get profile_path
     expect(response.body).to include("data-supplements-link")
     delete supplement_path(s)
@@ -111,12 +111,38 @@ RSpec.describe "Supplement form labels", type: :request do
   end
 end
 
+RSpec.describe "Supplement slots" do
+  let!(:user) { create_user }
+
+  it "ticks each slot alone, takes that slot's units off the stock and gives them back" do
+    s = Supplements::Save.call(user:, name: "Omega-3", morning_units: "1", noon_units: "1", stock: "180").supplement
+    expect(s).to have_attributes(units_per_day: 2, slots: %w[morning noon], days_left: 90)
+    expect(Supplements::Toggle.call(user:, supplement: s, slot: "noon")).to be_success
+    expect(s.reload.stock).to eq(179)
+    expect(Supplements::DayStatus.call(user:).rows.map { [ _1.slot, _1.taken ] }).to eq([ [ "morning", false ], [ "noon", true ] ])
+    expect(Supplements::Toggle.call(user:, supplement: s, slot: "evening").error).to eq(:bad_slot)
+    expect(Supplements::Toggle.call(user:, supplement: s, slot: "morning")).to be_success
+    expect(SupplementLog.count).to eq(2)
+    Supplements::Toggle.call(user:, supplement: s, slot: "noon")
+    Supplements::Toggle.call(user:, supplement: s, slot: "morning")
+    expect([ s.reload.stock, SupplementLog.count ]).to eq([ 180, 0 ])
+  end
+
+  it "allows zero units in every slot (nothing to take yet) and rejects negatives" do
+    s = Supplements::Save.call(user:, name: "Zinc", morning_units: "0").supplement
+    expect(s).to be_persisted
+    expect(s.days_left).to be_nil
+    expect(Supplements::DayStatus.call(user:).rows).to be_empty
+    expect(Supplements::Save.call(user:, name: "Mg", noon_units: "-1")).not_to be_success
+  end
+end
+
 RSpec.describe "Supplements on the day view", type: :request do
   it "ticks on the plan, not on the supplements tab" do
     user = create_user
     sign_in(user)
     today = FoodLog::Entries.today_for(user)
-    s = Supplements::Save.call(user:, name: "Omega", stock: "5").supplement
+    s = Supplements::Save.call(user:, name: "Omega", morning_units: "1", stock: "5").supplement
     get supplements_path
     expect(response.body).not_to include(toggle_supplement_path(s))
     get root_path
@@ -137,9 +163,9 @@ RSpec.describe "Supplements by time of day on the day view", type: :request do
   it "is collapsible, below food, and ticks a whole time of day" do
     user = create_user
     sign_in(user)
-    a = Supplements::Save.call(user:, name: "A", time_of_day: "morning", stock: "5").supplement
-    b = Supplements::Save.call(user:, name: "B", time_of_day: "morning", stock: "5").supplement
-    c = Supplements::Save.call(user:, name: "C", time_of_day: "evening").supplement
+    a = Supplements::Save.call(user:, name: "A", morning_units: "1", stock: "5").supplement
+    b = Supplements::Save.call(user:, name: "B", morning_units: "1", stock: "5").supplement
+    c = Supplements::Save.call(user:, name: "C", morning_units: "0", evening_units: "1").supplement
     today = FoodLog::Entries.today_for(user)
     get root_path(date: today - 1)
     doc = Nokogiri::HTML(response.body)

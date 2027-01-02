@@ -37,7 +37,7 @@
           <div class="flex min-h-14 items-center gap-3 px-3 py-2" data-taken="<%= row.taken %>">
             <span class="min-w-0 flex-1">
               <span class="block truncate font-medium"><%= s.name %></span>
-              <span class="block truncate text-xs text-muted"><%= [ s.dose, (t("supplements.days_left", count: s.days_left) unless s.days_left.nil?) ].compact.join(" · ") %></span>
+              <span class="block truncate text-xs text-muted"><%= [ "× #{row.units.to_f.to_s.sub(/\.0\z/, "")}", s.dose, (t("supplements.days_left", count: s.days_left) unless s.days_left.nil?) ].compact.join(" · ") %></span>
             </span>
             <%= link_to "⋯", edit_supplement_path(s), class: "btn-ghost w-11", "aria-label": t("supplements.edit_named", name: s.name) %>
           </div>

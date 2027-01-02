@@ -8,14 +8,15 @@
     <%= f.label :dose, t("supplements.dose"), class: "block text-xs uppercase tracking-wide text-muted" %>
     <%= f.text_field :dose, maxlength: 100, class: "mt-1 w-full" %>
   </div>
-  <div>
-    <%= f.label :time_of_day, t("supplements.time_of_day"), class: "block text-xs uppercase tracking-wide text-muted" %>
-    <%= f.select :time_of_day, Supplement::TIMES.map { [ t("supplements.times.#{_1}"), _1 ] }, {}, class: "mt-1 w-full" %>
-  </div>
-  <div>
-    <%= f.label :units_per_day, t("supplements.units_per_day"), class: "block text-xs uppercase tracking-wide text-muted" %>
-    <%= f.text_field :units_per_day, inputmode: "decimal", class: "mt-1 w-full" %>
-  </div>
+  <fieldset class="grid grid-cols-3 gap-2">
+    <legend class="block text-xs uppercase tracking-wide text-muted"><%= t("supplements.units_per_slot") %></legend>
+    <% Supplement::TIMES.each do |time| %>
+      <div>
+        <%= f.label :"#{time}_units", t("supplements.times.#{time}"), class: "block text-xs text-muted" %>
+        <%= f.text_field :"#{time}_units", value: supplement.units_for(time).to_f.to_s.sub(/\.0\z/, ""), inputmode: "decimal", class: "mt-1 w-full" %>
+      </div>
+    <% end %>
+  </fieldset>
   <div>
     <%= f.label :stock, t("supplements.stock"), class: "block text-xs uppercase tracking-wide text-muted" %>
     <%= f.text_field :stock, inputmode: "decimal", class: "mt-1 w-full", aria: { describedby: "stock_hint" } %>

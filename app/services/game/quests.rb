@@ -27,10 +27,10 @@ module Game
         target = full ? steps_goal : (steps_goal / 2.0).ceil
         list << Quest.new(:steps, :daily, user.step_logs.where(logged_on: date).sum(:steps), target, date, full ? :steps_full : :steps_half)
       end
-      supplements = user.supplements.active.count
-      if supplements.positive?
-        taken = user.supplement_logs.where(taken_on: date, supplement_id: user.supplements.active.select(:id)).distinct.count(:supplement_id)
-        list << Quest.new(:supplements, :daily, taken, supplements, date, :supplements)
+      slots = user.supplements.active.sum { _1.slots.size }
+      if slots.positive?
+        taken = user.supplement_logs.where(taken_on: date, supplement_id: user.supplements.active.select(:id)).count
+        list << Quest.new(:supplements, :daily, taken, slots, date, :supplements)
       end
       if goal&.goal_mode == "gain" && goal.protein_goal_g.to_i.positive?
         list << Quest.new(:protein, :daily, user.food_log_entries.where(eaten_on: date).sum(:protein).round, goal.protein_goal_g, date, :protein)

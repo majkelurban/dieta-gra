@@ -9,7 +9,7 @@ class SupplementsController < ApplicationController
   end
 
   def new
-    @supplement = Current.user.supplements.build
+    @supplement = Current.user.supplements.build(morning_units: 1)
   end
 
   def create
@@ -41,7 +41,7 @@ class SupplementsController < ApplicationController
 
   def toggle
     record = Current.user.supplements.active.find(params[:id])
-    result = Supplements::Toggle.call(user: Current.user, supplement: record, date: parse_date(params[:date]))
+    result = Supplements::Toggle.call(user: Current.user, supplement: record, slot: params[:slot].to_s, date: parse_date(params[:date]))
     redirect_back_or_to supplements_path, status: :see_other, **(result.success? ? {} : { alert: t("supplements.toggle_failed") })
   end
 
@@ -83,6 +83,6 @@ class SupplementsController < ApplicationController
   end
 
   def supplement_params
-    params.expect(supplement: %i[name dose time_of_day units_per_day stock reorder_days]).to_h.symbolize_keys
+    params.expect(supplement: %i[name dose morning_units noon_units evening_units stock reorder_days]).to_h.symbolize_keys
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_02_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -594,16 +594,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.decimal "amount", precision: 8, scale: 2, default: "0.0", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["supplement_id", "taken_on"], name: "index_supplement_logs_on_supplement_id_and_taken_on", unique: true
+    t.string "slot", default: "morning", null: false
+    t.index ["supplement_id", "taken_on", "slot"], name: "index_supplement_logs_on_supplement_day_slot", unique: true
     t.index ["user_id", "taken_on"], name: "index_supplement_logs_on_user_id_and_taken_on"
     t.check_constraint "amount >= 0::numeric", name: "supplement_logs_amount_check"
+    t.check_constraint "slot::text = ANY (ARRAY['morning'::character varying, 'noon'::character varying, 'evening'::character varying]::text[])", name: "supplement_logs_slot_check"
   end
 
   create_table "supplements", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.string "name", null: false
     t.string "dose"
-    t.string "time_of_day", default: "any", null: false
     t.boolean "active", default: true, null: false
     t.integer "position", default: 0, null: false
     t.decimal "units_per_day", precision: 6, scale: 2, default: "1.0", null: false
@@ -611,13 +612,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.integer "reorder_days", default: 7, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "morning_units", precision: 6, scale: 2, default: "0.0", null: false
+    t.decimal "noon_units", precision: 6, scale: 2, default: "0.0", null: false
+    t.decimal "evening_units", precision: 6, scale: 2, default: "0.0", null: false
     t.index ["user_id", "name"], name: "index_supplements_on_user_and_name_active", unique: true, where: "active"
     t.index ["user_id"], name: "index_supplements_on_user_id"
     t.check_constraint "btrim(name::text) <> ''::text AND char_length(name::text) <= 255", name: "supplements_name_check"
+    t.check_constraint "evening_units >= 0::numeric AND evening_units <= 100::numeric", name: "supplements_evening_units_check"
+    t.check_constraint "morning_units >= 0::numeric AND morning_units <= 100::numeric", name: "supplements_morning_units_check"
+    t.check_constraint "noon_units >= 0::numeric AND noon_units <= 100::numeric", name: "supplements_noon_units_check"
     t.check_constraint "reorder_days >= 0 AND reorder_days <= 365", name: "supplements_reorder_days_check"
     t.check_constraint "stock IS NULL OR stock >= 0::numeric AND stock <= 100000::numeric", name: "supplements_stock_check"
-    t.check_constraint "time_of_day::text = ANY (ARRAY['morning'::character varying, 'noon'::character varying, 'evening'::character varying, 'any'::character varying]::text[])", name: "supplements_time_of_day_check"
-    t.check_constraint "units_per_day > 0::numeric AND units_per_day <= 100::numeric", name: "supplements_units_per_day_check"
+    t.check_constraint "units_per_day >= 0::numeric AND units_per_day <= 300::numeric", name: "supplements_units_per_day_check"
   end
 
   create_table "user_achievements", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|

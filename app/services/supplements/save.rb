@@ -2,7 +2,7 @@ module Supplements
   # Creates (supplement: nil) or updates one of the user's supplements. Numbers arrive as strings from the form;
   # a blank `stock` means "not tracked". Errors: :user_required, :not_found, :invalid.
   class Save
-    ATTRS = %i[name dose time_of_day units_per_day stock reorder_days].freeze
+    ATTRS = %i[name dose morning_units noon_units evening_units stock reorder_days].freeze
 
     def self.call(...) = new(...).call
 

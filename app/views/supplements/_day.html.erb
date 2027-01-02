@@ -16,9 +16,9 @@
           <% rows.each do |row| %>
             <% s = row.supplement %>
             <li class="flex min-h-12 items-center gap-3" data-supplement-id="<%= s.id %>" data-taken="<%= row.taken %>">
-              <%= button_to toggle_supplement_path(s, date: date), method: :post, class: "btn-ghost w-11 #{"bg-accent text-black" if row.taken}", aria: { label: t(row.taken ? "supplements.untick_named" : "supplements.tick_named", name: s.name), pressed: row.taken.to_s } do %><span aria-hidden="true"><%= row.taken ? "✓" : "○" %></span><% end %>
+              <%= button_to toggle_supplement_path(s, date: date, slot: time), method: :post, class: "btn-ghost w-11 #{"bg-accent text-black" if row.taken}", aria: { label: t(row.taken ? "supplements.untick_named" : "supplements.tick_named", name: s.name), pressed: row.taken.to_s } do %><span aria-hidden="true"><%= row.taken ? "✓" : "○" %></span><% end %>
               <span class="min-w-0 flex-1">
-                <span class="block truncate <%= "line-through text-muted" if row.taken %>"><%= s.name %></span>
+                <span class="block truncate <%= "line-through text-muted" if row.taken %>"><%= s.name %> <span class="text-xs text-muted">× <%= row.units.to_f.to_s.sub(/\.0\z/, "") %></span></span>
                 <% if s.dose %><span class="block truncate text-xs text-muted"><%= s.dose %></span><% end %>
               </span>
             </li>
