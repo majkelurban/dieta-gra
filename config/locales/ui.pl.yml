@@ -513,6 +513,9 @@ pl:
     email: "E-mail"
     password: "Hasło"
   meal:
+    portions: "Ile porcji gotujesz"
+    portions_apply: "Pokaż"
+    portions_hint: "Składniki na %{count} porcji. W planie nadal liczy się jedna porcja."
     ingredient_removed: "usunięty"
     ingredient_edit: "Zmień składniki"
     ingredient_drop: "Usuń"
