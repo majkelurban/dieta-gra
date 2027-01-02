@@ -58,29 +58,36 @@
 
   <section class="card mt-4">
     <h2 class="text-sm font-semibold"><%= t(entry.eaten? ? "meal.ingredients_plan" : "additions.ingredients") %></h2>
-    <%= render "meal_additions/lines", lines: d.lines %>
-    <% unless entry.eaten? || entry.product? %>
-      <% if recipe.ingredients.size > 1 %>
-        <h3 class="mt-3 text-xs uppercase tracking-wide text-muted"><%= t("meal.ingredient_edit") %></h3>
-        <ul class="mt-1 divide-y divide-line" data-ingredient-edit>
-          <% excluded = entry.excluded_ingredient_ids %>
-          <% recipe.ingredients.sort_by { _1.product.name }.each do |ing| %>
-            <% out = excluded.include?(ing.id) %>
-            <% last = !out && recipe.ingredients.size - excluded.size <= 1 %>
-            <li class="flex items-center justify-between gap-3 py-2 text-sm">
-              <span class="<%= "line-through text-muted" if out %>"><%= ing.product.name %><% if out %><span class="sr-only"> (<%= t("meal.ingredient_removed") %>)</span><% end %></span>
-              <% unless last %>
-              <%= button_to (out ? t("meal.ingredient_restore") : t("meal.ingredient_drop")), ingredient_plan_entry_path(entry),
-                            method: :patch, params: { ingredient_id: ing.id, restore: (out ? "1" : nil) }.compact,
-                            class: "btn-ghost", form_class: "shrink-0",
-                            aria: { label: t(out ? "meal.ingredient_restore_named" : "meal.ingredient_drop_named", name: ing.product.name) } %>
-              <% end %>
-            </li>
-          <% end %>
-        </ul>
-        <p class="mt-2 text-xs text-muted"><%= t("meal.ingredient_hint") %></p>
-      <% end %>
+    <%= form_with url: plan_entry_path(entry), method: :get, class: "mt-2 flex items-center gap-2 text-sm", data: { turbo: false, portions_form: true } do %>
+      <%= label_tag :portions, t("meal.portions"), class: "grow" %>
+      <%= number_field_tag :portions, @portions, min: 1, max: PlanEntriesController::MAX_PORTIONS, step: 1, inputmode: "numeric", class: "field w-20" %>
+      <%= submit_tag t("meal.portions_apply"), name: nil, class: "btn-ghost px-3" %>
     <% end %>
+    <% if @portions > 1 %><p class="mt-1 text-xs text-muted"><%= t("meal.portions_hint", count: @portions) %></p><% end %>
+
+    <% editable = !(entry.eaten? || entry.product?) && recipe.ingredients.size > 1 %>
+    <% excluded = entry.excluded_ingredient_ids %>
+    <% by_id = d.lines.index_by { _1.ingredient.id } %>
+    <ul class="mt-2 divide-y divide-line" <%= "data-ingredient-edit".html_safe if editable %>>
+      <% (editable ? recipe.ingredients.sort_by { _1.product.name } : d.lines.map(&:ingredient)).each do |ing| %>
+        <% line = by_id[ing.id] %>
+        <% out = line.nil? %>
+        <% last = !out && recipe.ingredients.size - excluded.size <= 1 %>
+        <li class="flex items-center justify-between gap-3 py-2 text-sm">
+          <span class="min-w-0 <%= "line-through text-muted" if out %>"><%= ing.product.name %><% if out %><span class="sr-only"> (<%= t("meal.ingredient_removed") %>)</span><% end %></span>
+          <% if line %>
+            <span class="ml-auto shrink-0 font-semibold text-text"><%= line.pieces ? t("additions.pieces", pieces: number_with_precision(line.pieces * @portions, precision: 1, strip_insignificant_zeros: true), grams: number_with_precision(line.grams * @portions, precision: 0)) : t("additions.grams", grams: number_with_precision(line.grams * @portions, precision: 0)) %></span>
+          <% end %>
+          <% if editable && !last %>
+            <%= button_to (out ? t("meal.ingredient_restore") : t("meal.ingredient_drop")), ingredient_plan_entry_path(entry),
+                          method: :patch, params: { ingredient_id: ing.id, restore: (out ? "1" : nil), portions: (@portions > 1 ? @portions : nil) }.compact,
+                          class: "btn-ghost", form_class: "shrink-0",
+                          aria: { label: t(out ? "meal.ingredient_restore_named" : "meal.ingredient_drop_named", name: ing.product.name) } %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <% if editable %><p class="mt-2 text-xs text-muted"><%= t("meal.ingredient_hint") %></p><% end %>
   </section>
 
   <% if recipe.steps.any? %>

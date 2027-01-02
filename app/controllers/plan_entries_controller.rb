@@ -1,11 +1,15 @@
 # Actions on single plan entries.
 class PlanEntriesController < ApplicationController
+  MAX_PORTIONS = 30
+
   # The meal of a plan entry: photo, ingredients as they are now, steps and the actions.
   def show
     entry = Current.user.meal_plan_entries.find(params[:id])
     @detail = MealPlans::EntryDetail.call(user: Current.user, entry:)
     raise ActiveRecord::RecordNotFound if %i[not_found product_entry].include?(@detail.error)
 
+    # Only for the ingredient list: how many portions the user cooks at once. Nothing is stored.
+    @portions = params[:portions].to_s.to_i.clamp(1, MAX_PORTIONS)
     @today = FoodLog::Entries.today_for(Current.user)
     @rating = entry.recipe && Current.user.recipe_ratings.find_by(recipe_id: entry.recipe_id) if entry.eaten?
     @variants = entry.eaten? ? [] : Recipes::KcalVariants.call(recipe: @detail.recipe, exclude: entry.excluded_ingredient_ids).variants if @detail.success?
@@ -47,11 +51,12 @@ class PlanEntriesController < ApplicationController
     entry = Current.user.meal_plan_entries.find(params[:id])
     result = MealPlans::ExcludeIngredient.call(user: Current.user, entry:, ingredient_id: params[:ingredient_id].to_s,
                                                restore: params[:restore].to_s == "1")
+    back = plan_entry_path(entry, portions: params[:portions].presence)
     if result.success?
-      redirect_to plan_entry_path(entry), status: :see_other
+      redirect_to back, status: :see_other
     else
       key = result.entry.errors.of_kind?(:base, :last_ingredient) ? "flash.plan.ingredient_last" : "flash.plan.ingredient_failed"
-      redirect_to plan_entry_path(entry), alert: t(key), status: :see_other
+      redirect_to back, alert: t(key), status: :see_other
     end
   end
 

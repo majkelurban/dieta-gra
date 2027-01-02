@@ -280,6 +280,28 @@ RSpec.describe "Leaving an ingredient out", type: :request do
 
   before { sign_in(user) }
 
+  it "multiplies the ingredient amounts by the chosen number of portions and lists each ingredient once" do
+    get plan_entry_path(entry)
+    one = Nokogiri::HTML(response.body)
+    expect(one.css("[data-ingredient-edit] li").size).to eq(2)
+    expect(one.text).to include("200 g")
+    get plan_entry_path(entry, portions: 3)
+    three = Nokogiri::HTML(response.body)
+    expect(three.css("[data-ingredient-edit] li").size).to eq(2)
+    expect(three.text).to include("600 g", "150 g")
+    expect(three.text.scan("Rice").size).to eq(1)
+  end
+
+  it "keeps the chosen portions after removing an ingredient and refuses absurd values" do
+    onion_id = recipe.ingredients.find { _1.product_id == onion.id }.id
+    patch ingredient_plan_entry_path(entry), params: { ingredient_id: onion_id, portions: "4" }
+    expect(response).to redirect_to(plan_entry_path(entry, portions: "4"))
+    get plan_entry_path(entry, portions: 9999)
+    expect(response.body).to include("6000 g")
+    get plan_entry_path(entry, portions: "abc")
+    expect(response).to have_http_status(:ok)
+  end
+
   it "shows named buttons, removes an ingredient and offers to put it back" do
     get plan_entry_path(entry)
     doc = Nokogiri::HTML(response.body)
