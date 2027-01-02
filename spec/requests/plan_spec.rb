@@ -332,7 +332,7 @@ RSpec.describe "Copy another day", type: :request do
     get root_path(date: "2026-11-13")
     doc = Nokogiri::HTML(response.body)
     expect(doc.css("[data-copy-empty]")).not_to be_empty
-    expect(doc.css("details[data-food-section] section").size).to eq(4)
+    expect(doc.css("details[data-food-section] details[data-slot]").size).to eq(4)
     post day_copies_path, params: { date: "2026-11-13", from: "nope" }
     expect(flash[:alert]).to eq(I18n.t("flash.plan.invalid_date"))
   end
@@ -379,5 +379,49 @@ RSpec.describe "Expiring bar hiding and food summary", type: :request do
     create_plan_entry(user:, recipe:, planned_on: Date.current, meal_type: "lunch")
     get root_path
     expect(Nokogiri::HTML(response.body).at_css("[data-food-progress]").text).to include("zjedzone 0 z 1")
+  end
+end
+
+
+RSpec.describe "Folding meals and eating a whole meal at once", type: :request do
+  let(:user) { create_user }
+  let(:rice) { create_product(owner: user, name: "Rice", kcal_100g: 100) }
+  let(:recipe) { create_recipe(author: user, name: "Bowl", meal_type: "lunch").tap { add_ingredient(recipe: _1, product: rice, grams: 200) } }
+  let(:today) { FoodLog::Entries.today_for(user) }
+  let!(:first) { create_plan_entry(user:, recipe:, planned_on: today, meal_type: "lunch", target_kcal: 300) }
+  let!(:second) { create_plan_entry(user:, recipe:, planned_on: today, meal_type: "lunch", target_kcal: 300) }
+
+  before { sign_in(user) }
+
+  it "keeps a slot with something left open, offers one button for all of it, and folds the slot once everything is eaten" do
+    get root_path
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.at_css("details[data-slot=lunch]")["open"]).not_to be_nil
+    expect(doc.css("form[action='#{eat_all_plan_entries_path(date: today.iso8601, meal_type: "lunch")}']").size).to eq(1)
+
+    post eat_all_plan_entries_path(date: today.iso8601, meal_type: "lunch")
+    expect(response).to have_http_status(:see_other)
+    expect([ first, second ].map { _1.reload.eaten? }).to eq([ true, true ])
+
+    get root_path
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.at_css("details[data-slot=lunch]")["open"]).to be_nil
+    expect(doc.at_css("details[data-slot=lunch] [data-slot-summary]").text).to include("2/2")
+    expect(doc.css("[data-eat-all=lunch]")).to be_empty
+  end
+
+  it "does not log the same meal twice, skips other slots, and refuses future days and junk" do
+    post eat_all_plan_entries_path(date: today.iso8601, meal_type: "lunch")
+    post eat_all_plan_entries_path(date: today.iso8601, meal_type: "lunch")
+    expect(FoodLogEntry.where(user:).count).to eq(2)
+    dinner = create_plan_entry(user:, recipe:, planned_on: today, meal_type: "dinner", target_kcal: 300)
+    post eat_all_plan_entries_path(date: today.iso8601, meal_type: "lunch")
+    expect(dinner.reload.eaten?).to be(false)
+    post eat_all_plan_entries_path(date: (today + 1).iso8601, meal_type: "lunch")
+    expect(flash[:alert]).to be_present
+    post eat_all_plan_entries_path(date: "nope", meal_type: "lunch")
+    expect(flash[:alert]).to be_present
+    post eat_all_plan_entries_path(date: today.iso8601, meal_type: "brunch")
+    expect(flash[:alert]).to be_present
   end
 end

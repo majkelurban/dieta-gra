@@ -82,7 +82,42 @@ RSpec.describe Energy::DailyBurn do
   end
 end
 
+RSpec.describe Energy::DailyBurn, "progress through the day" do
+  include ActiveSupport::Testing::TimeHelpers
+
+  let!(:user) { create_user }
+
+  before do
+    user.user_goal.update!(height_cm: 180, birth_year: Date.current.year - 30, sex: "male")
+    BodyMeasurement.create!(user:, measured_on: Date.current - 400, weight_kg: 80)
+  end
+
+  def at(hour, min, &) = travel_to(Time.use_zone(user.time_zone) { Time.zone.now.change(hour:, min:) }, &)
+
+  it "counts the resting burn only for the full quarters of an hour passed today" do
+    at(0, 14) { expect(described_class.call(user:).bmr_now).to eq(0) }
+    at(6, 0) { expect(described_class.call(user:).bmr_now).to be_within(0.001).of(1780 * 24 / 96.0) }
+    at(6, 14) { expect(described_class.call(user:).bmr_now).to be_within(0.001).of(1780 * 24 / 96.0) }
+    at(6, 15) { expect(described_class.call(user:).bmr_now).to be_within(0.001).of(1780 * 25 / 96.0) }
+    at(23, 59) { expect(described_class.call(user:).bmr_now).to be_within(0.001).of(1780 * 95 / 96.0) }
+  end
+
+  it "counts a whole past day and nothing of a future day, and keeps logged steps in full" do
+    Steps::Record.call(user:, steps: "6000", date: Date.current)
+    at(3, 0) do
+      expect(described_class.call(user:, date: Date.current - 1).bmr_now).to eq(1780)
+      expect(described_class.call(user:, date: Date.current + 1).bmr_now).to eq(0)
+      r = described_class.call(user:)
+      expect(r.total_now).to be_within(0.001).of(1780 * 12 / 96.0 + 200)
+      expect(r.total).to eq(1980)
+      expect(r.balance_now).to be_within(0.001).of(r.eaten - r.total_now)
+    end
+  end
+end
+
 RSpec.describe "Burned kcal on the day screen and the body profile", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let!(:user) { create_user }
 
   before { sign_in(user) }
@@ -98,10 +133,13 @@ RSpec.describe "Burned kcal on the day screen and the body profile", type: :requ
     BodyMeasurement.create!(user:, measured_on: Date.current, weight_kg: 80)
     patch body_profile_path, params: { height_cm: "180", birth_year: (Date.current.year - 30).to_s, sex: "male" }
     expect(user.user_goal.reload).to have_attributes(height_cm: 180, sex: "male")
-    get root_path
+    # Resting burn counts only the quarters of an hour gone so far: at noon sharp, half of the day.
+    travel_to(Time.use_zone(user.time_zone) { Time.zone.now.change(hour: 12, min: 7) }) do
+      get root_path
+    end
     doc = Nokogiri::HTML(response.body)
-    expect(doc.at_css("[data-ring=burned]").text).to include("~1 780")
-    expect(doc.at_css("[data-energy-balance]").text).to include("−1 780")
+    expect(doc.at_css("[data-ring=burned]").text).to include("~890")
+    expect(doc.at_css("[data-energy-balance]").text).to include("−890")
     expect(doc.css("[data-energy-missing]")).to be_empty
   end
 

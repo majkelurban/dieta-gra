@@ -289,6 +289,10 @@ pl:
       invalid_expiry: "Nieprawidłowa data ważności."
       add_failed: "Nie udało się dodać do spiżarni."
   plan:
+    slot_summary: "%{done}/%{total} · %{kcal} kcal"
+    eat_all: "Zjedzone całe"
+    eat_all_named: "Zjedzone całe: %{meal}"
+    eat_all_confirm: "Oznaczyć jako zjedzone %{count} pozycji?"
     food: "Jedzenie"
     food_progress: "zjedzone %{done} z %{total} · %{kcal} kcal"
     copy_other: "Skopiuj inny dzień"

@@ -69,6 +69,27 @@ class PlanEntriesController < ApplicationController
     end
   end
 
+  # Marks every not yet eaten entry of one meal slot (day + meal type) as eaten, in one tap.
+  def eat_all
+    date = FoodLog::Entries.parse_date(params[:date]) rescue nil
+    meal = params[:meal_type].to_s
+    today = FoodLog::Entries.today_for(Current.user)
+    return redirect_to root_path, alert: t("flash.plan.eat_failed"), status: :see_other if date.nil? || date > today || Recipe::MEAL_TYPES.exclude?(meal)
+
+    entries = Current.user.meal_plan_entries.where(planned_on: date, meal_type: meal, food_log_entry_id: nil).order(:position, :id)
+    results = entries.map { |e| MealPlans::MarkEaten.call(user: Current.user, entry: e) }
+    failed = results.count { !_1.success? }
+    shortfalls = results.flat_map { _1.shortfalls.to_a }.map { _1.product.name }.uniq
+    back = root_path(date:)
+    if failed.positive?
+      redirect_to back, alert: t("flash.plan.eat_failed"), status: :see_other
+    elsif shortfalls.any?
+      redirect_to back, notice: t("flash.plan.eaten_with_shortfalls", items: shortfalls.to_sentence), status: :see_other
+    else
+      redirect_to back, notice: t("flash.plan.eaten"), status: :see_other
+    end
+  end
+
   def uneat
     entry = Current.user.meal_plan_entries.find(params[:id])
     result = MealPlans::UnmarkEaten.call(user: Current.user, entry:)

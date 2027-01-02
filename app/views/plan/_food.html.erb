@@ -34,9 +34,18 @@
   <% end %>
 </div>
 <% day.slots.each do |meal, items| %>
-  <section class="mt-6" aria-labelledby="slot-<%= meal %>">
-    <h2 id="slot-<%= meal %>" class="mb-2 text-sm uppercase tracking-wide text-muted"><%= t("plan.meals.#{meal}") %></h2>
-    <% extras = day.extras.fetch(meal, []) %>
+  <% extras = day.extras.fetch(meal, []) %>
+  <% all_items = items.size + extras.size %>
+  <% pending = items.reject(&:eaten?) %>
+  <% slot_kcal = items.sum { _1.macros&.kcal.to_f } + extras.sum { _1.kcal.to_f } %>
+  <%# A slot with everything eaten folds up, so a long day does not need endless scrolling; a slot with something left stays open. %>
+  <details class="mt-6 group/slot" data-slot="<%= meal %>" <%= "open" if pending.any? || all_items.zero? %>>
+    <summary class="mb-2 flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+      <h2 id="slot-<%= meal %>" class="text-sm uppercase tracking-wide text-muted"><%= t("plan.meals.#{meal}") %>
+        <% if all_items.positive? %><span class="normal-case tracking-normal" data-slot-summary>· <%= t("plan.slot_summary", done: items.count(&:eaten?) + extras.size, total: all_items, kcal: slot_kcal.round) %></span><% end %>
+      </h2>
+      <span class="text-muted transition-transform group-open/slot:rotate-90" aria-hidden="true">›</span>
+    </summary>
     <% if items.empty? && extras.empty? %>
       <p class="card text-sm text-muted"><%= t("plan.slot_empty") %></p>
     <% else %>
@@ -84,6 +93,9 @@
         <% end %>
       </ul>
     <% end %>
+    <% if pending.size > 1 && !day.future? && pending.all?(&:macros) %>
+      <%= button_to t("plan.eat_all"), eat_all_plan_entries_path(date: date.iso8601, meal_type: meal), method: :post, class: "btn-primary mt-2 w-full", data: { eat_all: meal }, aria: { label: t("plan.eat_all_named", meal: t("plan.meals.#{meal}")) }, form: { data: { turbo_confirm: t("plan.eat_all_confirm", count: pending.size) } } %>
+    <% end %>
     <%# Any slot holds many meals (a dish plus a salad); the button always adds, swapping one is done on the entry. %>
     <% meal_label = t("plan.meals.#{meal}") %>
     <% meal_link = new_meal_addition_path(date: date.iso8601, meal_type: meal) %>
@@ -95,6 +107,6 @@
         <%= button_to t("cheat_meals.button", count: cheats), cheat_meals_path(date: date.iso8601, meal_type: meal), method: :post, class: "btn-ghost col-span-2 w-full", form_class: "col-span-2", data: { cheat_meal: meal }, aria: { label: t("cheat_meals.button_named", meal: meal_label) } %>
       <% end %>
     </div>
-  </section>
+  </details>
 <% end %>
 </details>

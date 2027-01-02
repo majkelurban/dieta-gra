@@ -57,6 +57,7 @@ Rails.application.routes.draw do
     patch :sharing, on: :member
   end
   resources :plan_entries, only: :show do
+    post :eat_all, on: :collection
     post :eat, on: :member
     post :uneat, on: :member
     patch :variant, on: :member

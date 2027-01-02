@@ -24,12 +24,15 @@
   <% if @burn.total %>
     <p class="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
       <span><span class="text-eaten">●</span> <%= t("energy.eaten") %> <b class="text-eaten"><%= @burn.eaten.round %></b></span>
-      <span><span class="text-burned">●</span> <%= t("energy.burned") %> <b class="text-burned">~<%= @burn.total.round %></b></span>
-      <% if @burn.balance %><span data-energy-balance class="rounded-full bg-surface-2 px-2 py-0.5"><%= t("energy.balance") %> <b><%= number_with_delimiter(@burn.balance.round, delimiter: " ").sub("-", "−") %></b></span><% end %>
+      <span><span class="text-burned">●</span> <%= t("energy.burned") %> <b class="text-burned">~<%= @burn.total_now.round %></b></span>
+      <% if @burn.balance_now %><span data-energy-balance class="rounded-full bg-surface-2 px-2 py-0.5"><%= t("energy.balance") %> <b><%= number_with_delimiter(@burn.balance_now.round, delimiter: " ").sub("-", "−") %></b></span><% end %>
     </p>
-    <% parts = [ [ "life", @burn.bmr.to_f ], [ "steps", @burn.steps ], [ "workouts", @burn.workouts.sum { _1[:kcal] } ] ].select { _2.positive? } %>
+    <%# The bar fills up through the day: its full length is the day's burn goal (or what is burned, if that is more). %>
+    <% goal_kcal = @target.target? ? @target.target_total : @burn.goal_total.to_f %>
+    <% bar_max = [ goal_kcal, @burn.total_now.to_f, 1 ].max %>
+    <% parts = [ [ "life", @burn.bmr_now.to_f ], [ "steps", @burn.steps ], [ "workouts", @burn.workouts.sum { _1[:kcal] } ] ].select { _2.positive? } %>
     <div class="mt-2 flex h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-      <% parts.each do |key, v| %><div class="<%= key == "life" ? "bg-burned" : (key == "steps" ? "bg-steps" : "bg-protein") %>" style="width: <%= (v * 100 / @burn.total).round(1) %>%" data-energy-part="<%= key %>"></div><% end %>
+      <% parts.each do |key, v| %><div class="<%= key == "life" ? "bg-burned" : (key == "steps" ? "bg-steps" : "bg-protein") %>" style="width: <%= (v * 100 / bar_max).round(1) %>%" data-energy-part="<%= key %>"></div><% end %>
     </div>
     <p class="mt-1 text-xs text-muted"><% parts.each do |k, v| %><span class="mr-3"><span class="<%= k == "life" ? "text-burned" : (k == "steps" ? "text-steps" : "text-protein") %>">■</span> <%= t("energy.parts.#{k}") %> ~<%= v.round %></span><% end %></p>
   <% end %>

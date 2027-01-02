@@ -289,6 +289,10 @@ en:
       invalid_expiry: "Invalid date."
       add_failed: "Could not add to the pantry."
   plan:
+    slot_summary: "%{done}/%{total} · %{kcal} kcal"
+    eat_all: "Eat the whole meal"
+    eat_all_named: "Eat the whole meal: %{meal}"
+    eat_all_confirm: "Mark %{count} items as eaten?"
     food: "Food"
     food_progress: "eaten %{done} of %{total} · %{kcal} kcal"
     copy_other: "Copy another day"
